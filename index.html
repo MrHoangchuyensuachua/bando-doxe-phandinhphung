@@ -372,7 +372,7 @@ details.more[open]>summary::before{transform:rotate(45deg)}
 .tchips button[aria-pressed=true]{background:#0b5cad;border-color:#0b5cad;color:#fff}
 .tpick{display:flex;gap:8px;flex-wrap:wrap}.tpick button{flex:1;border:0;border-radius:10px;padding:10px 12px;background:var(--sel);color:var(--selink);font-weight:600;font-size:13.5px;min-height:40px}
 #tPlace{width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;background:var(--bg);color:var(--ink)}
-.tsearch{position:relative}.tsug{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh2);z-index:5;max-height:300px;overflow:auto}.tsug button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-bottom:1px solid var(--line);color:var(--ink)}.tsug button:hover,.tsug button:focus-visible{background:var(--hover)}.tsug b{display:block;font-size:14px;font-weight:600}.tsug span{font-size:12px;color:var(--mute)}.tsm{padding:9px 12px;font-size:12.5px;color:var(--mute)}#tPartnerQ{width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;background:var(--bg);color:var(--ink)}
+.tsearch{position:relative}.tsug{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh2);z-index:5;max-height:300px;overflow:auto}.tsug button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-bottom:1px solid var(--line);color:var(--ink)}.tsug button:hover,.tsug button:focus-visible{background:var(--hover)}.tsug b{display:block;font-size:14px;font-weight:600}.tsug span{font-size:12px;color:var(--mute)}.tsm{padding:9px 12px;font-size:12.5px;color:var(--mute)}.tsm a{color:var(--blue);font-weight:600}#tPartnerQ{width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;background:var(--bg);color:var(--ink)}
 .tsel{font-size:12.5px;color:var(--mute);margin-top:6px}
 #tRad{width:100%;accent-color:#0b5cad}
 .tnum{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}.tnum button{width:36px;height:36px;border-radius:18px;border:1px solid var(--line);background:var(--bg);font-size:18px;color:var(--ink)}.tnum b{min-width:22px;text-align:center;font-size:16px}.tnum small{flex-basis:100%;color:var(--mute)}
@@ -1001,6 +1001,17 @@ const venSync=()=>{const on=map.getZoom()>=(isMobile()?16:15);on?VENL.addTo(map)
 /* ---- tìm địa chỉ bất kỳ (như Google Maps) ---- */
 const vnorm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
 let geoT=null,geoSeq=0;
+const OLC_A='23456789CFGHJMPQRVWX',OLC_R=[20,1,.05,.0025,.000125];
+function olcDecode(code){code=code.replace('+','').toUpperCase();let la=-90,ln=-180,sl=0,sn=0;
+ for(let i=0;i<5&&2*i+1<code.length;i++){const a=OLC_A.indexOf(code[2*i]),b=OLC_A.indexOf(code[2*i+1]);if(a<0||b<0)return null;la+=a*OLC_R[i];ln+=b*OLC_R[i];sl=sn=OLC_R[i]}
+ if(code.length>10){const g=OLC_A.indexOf(code[10]);if(g<0)return null;sl=OLC_R[4]/5;sn=OLC_R[4]/4;la+=Math.floor(g/4)*sl;ln+=(g%4)*sn}
+ return[la+sl/2,ln+sn/2]}
+function olcRecover(short,ref){const s=short.toUpperCase(),sep=s.indexOf('+');if(sep<0)return null;if(sep>=8)return olcDecode(s);
+ const pad=8-sep,res=Math.pow(20,2-pad/2),half=res/2;let la=ref[0]+90,ln=ref[1]+180,pre='';
+ for(let i=0;pre.length<pad;i++){const a=Math.floor(la/OLC_R[i]),b=Math.floor(ln/OLC_R[i]);la-=a*OLC_R[i];ln-=b*OLC_R[i];pre+=OLC_A[a]+OLC_A[b]}
+ const c=olcDecode(pre.slice(0,pad)+s);if(!c)return null;let[x,y]=c;
+ if(ref[0]+half<x&&x-res>=-90)x-=res;else if(ref[0]-half>x&&x+res<=90)x+=res;
+ if(ref[1]+half<y)y-=res;else if(ref[1]-half>y)y+=res;return[x,y]}
 const GKEY=(window.GMAPS_KEY||'').trim();
 const TN_BOX=[21.30,105.40,22.80,106.30];
 const inTN=c=>c[0]>=TN_BOX[0]&&c[0]<=TN_BOX[2]&&c[1]>=TN_BOX[1]&&c[1]<=TN_BOX[3];
@@ -1011,6 +1022,9 @@ async function geoGoogle(q){if(!GKEY)return[];try{const r=await fetch('https://p
  return (j.suggestions||[]).filter(x=>x.placePrediction).map(x=>{const p=x.placePrediction;return{n:p.structuredFormat?.mainText?.text||p.text.text,s:p.structuredFormat?.secondaryText?.text||'',pid:p.placeId,g:1}})}catch(_){return[]}}
 async function gPlaceLoc(pid){try{const r=await fetch(`https://places.googleapis.com/v1/places/${pid}`,{headers:{'X-Goog-Api-Key':GKEY,'X-Goog-FieldMask':'location'}});const j=await r.json();return j.location?[j.location.latitude,j.location.longitude]:null}catch(_){return null}}
 async function geoRemote(q){if(/goo\.gl|g\.co\//.test(q))return[{n:'Link rút gọn chưa đọc được',s:'Mở link này trên trình duyệt, đợi Google Maps hiện địa điểm rồi copy địa chỉ trên thanh trình duyệt dán lại vào đây',c:null,bad:1}];
+ const pm=q.match(/(?:^|\s)([23456789CFGHJMPQRVWX]{2,8}\+[23456789CFGHJMPQRVWX]{2,3})(?=\s|,|$)/i);
+ if(pm){const ref=/b[aắ]c k[aạ]n|ba b[eể]|ch[oợ] [đd][oồ]n|ng[aâ]n s[oơ]n|p[aá]c n[aặ]m|na r[iì]|b[aạ]ch th[oô]ng|ch[oợ] m[oớ]i/i.test(q)?[22.15,105.83]:[21.59,105.83];const c=olcRecover(pm[1],ref);
+  if(c)return[{n:'Mã vị trí '+pm[1].toUpperCase(),s:(q.replace(pm[1],'').replace(/^[\s,]+/,'')||'Từ Google Maps')+' · sai số ≤ 14 m',c}]}
  const pc=parseCoord(q);let pn=(q.match(/\/place\/([^/@]+)/)||[])[1];try{pn=pn&&decodeURIComponent(pn.replace(/\+/g,' '))}catch(_){}
  if(pc)return[{n:pn||'Vị trí từ link đã dán',s:pc.map(x=>x.toFixed(5)).join(', '),c:pc}];
  const g=await geoGoogle(q);if(g.length)return g;const out=[];
@@ -1021,7 +1035,7 @@ async function geoRemote(q){if(/goo\.gl|g\.co\//.test(q))return[{n:'Link rút g�
  return out.filter(x=>inTN(x.c))}
 function geoSuggest(inp){const q=inp.value.trim(),box=inp.nextElementSibling;clearTimeout(geoT);if(q.length<2){box.hidden=true;return}
  const nq=vnorm(q);const seen=new Set();const loc=[...DEST.map(d=>({n:d.n,s:CATS[d.cat]?.[0]||'',c:d.c})),...VEN.map(v=>({n:v.n,s:KN[v.k],c:v.c}))].filter(x=>{if(seen.has(x.n)||!vnorm(x.n).includes(nq))return false;seen.add(x.n);return true}).slice(0,4);
- const draw=(rem,busy)=>{const all=[...loc,...rem.filter(r=>!seen.has(r.n))];box.hidden=false;box.innerHTML=all.map((x,i)=>`<button type="button" data-gi="${i}"><b>${esc(x.n)}</b><span>${esc(x.s||'')}</span></button>`).join('')+(busy?'<div class="tsm">Đang tìm thêm địa chỉ…</div>':(all.length?'':'<div class="tsm">Không tìm thấy trong tỉnh Thái Nguyên.</div>')+(GKEY?'':'<div class="tsm">Không thấy chỗ cần tìm? Mở Google Maps, bấm Chia sẻ rồi dán link vào đây, hoặc dùng "Chọn trên bản đồ".</div>'));box._list=all};
+ const draw=(rem,busy)=>{const all=[...loc,...rem.filter(r=>!seen.has(r.n))];box.hidden=false;box.innerHTML=all.map((x,i)=>`<button type="button" data-gi="${i}"><b>${esc(x.n)}</b><span>${esc(x.s||'')}</span></button>`).join('')+(busy?'<div class="tsm">Đang tìm thêm địa chỉ…</div>':(all.length?'':'<div class="tsm">Không tìm thấy trong tỉnh Thái Nguyên.</div>')+(GKEY?'':`<div class="tsm">Không thấy? <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(q+' Thái Nguyên')}">Tìm "${esc(q)}" trên Google Maps</a>, mở địa điểm, chạm vào mã vị trí (dạng HRXP+7H7) để sao chép rồi dán vào ô này.</div>`));box._list=all};
  draw([],true);const my=++geoSeq;geoT=setTimeout(async()=>{const rem=await geoRemote(q);if(my===geoSeq)draw(rem,false)},380)}
 document.addEventListener('click',async e=>{const b=e.target.closest('.tsug [data-gi]');if(!b)return;const box=b.parentElement,inp=box.previousElementSibling,x=box._list[+b.dataset.gi];if(x.bad)return;box.hidden=true;inp.value=x.n;if(x.pid&&!x.c){x.c=await gPlaceLoc(x.pid);if(!x.c){toast('Không lấy được vị trí địa điểm này');return}}
  if(inp.dataset.for==='partner'){TR.partner=x.c;TR.partnerN=x.n;if(TR.pick){const R=await osrm(TR.pick,x.c);TR.corridor=R.g}}
