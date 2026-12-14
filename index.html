@@ -377,7 +377,7 @@ details.more[open]>summary::before{transform:rotate(45deg)}
 .lever.pull::before{animation:lvPull .7s ease-in-out}.lever.pull span{animation:lvKnob .7s ease-in-out}
 @keyframes lvPull{50%{transform:scaleY(-.2)}}@keyframes lvKnob{50%{transform:translateY(100px)}}
 .lever:disabled{cursor:default}
-.smsg{text-align:center;font-size:14px;margin:10px 0 4px;color:var(--ink)}
+.smsg{text-align:center;font-size:14px;margin:10px 0 4px;color:var(--ink);line-height:1.45}.smsg small{color:var(--mute)}.spull{display:inline-block;margin-top:6px}
 .sgo{margin-top:10px;font-size:18px;letter-spacing:.04em;animation:tfGlow 2s ease-in-out infinite}
 body.sloton .tripfab{display:none}
 @media(prefers-reduced-motion:reduce){.sgo,.slot.big.win .reel{animation:none}}
@@ -1049,7 +1049,7 @@ function spinView(mode='spin'){const S=TR.sets[TR.si];const m=openSlot();const K
  m.innerHTML=`<div class="slotc"><button class="tx sx" id="sClose" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button>
  <div class="sbox"><div class="slot big"><div class="sl-top">7 7 7</div><div class="reels">${[0,1,2].map(i=>`<div class="reel"><div class="strip" id="strip${i}">${mode==='idle'?'<div>?</div>':''}</div></div>`).join('')}</div><div class="sl-led"></div></div>
  <button class="lever" id="sLever" aria-label="Quay" ${mode==='idle'?'':'disabled'}><span></span></button></div>
- <div class="smsg" id="sMsg">${mode==='idle'?`Tìm thấy <b>${S.n}</b> ${KL} hợp tiêu chí trong ${String(S.r).replace('.',',')} km ${SCOPEN[TR.pool?.scope||'pick']}${S.relax?'<br><small>'+esc(S.relax)+'</small>':''}. Kéo cần hoặc bấm Quay!`:TR.si?'3 lựa chọn mới':'3 lựa chọn cho bạn'}</div>
+ <div class="smsg" id="sMsg">${mode==='idle'?`${(()=>{const P=TR.pool||{full:[],sug:[]};const tot=P.full.length+P.sug.length;const km=String(S.r).replace('.',',');return P.sug.length?`Đã có <b>${tot} lựa chọn</b> cho 2 lần quay: <b>${P.full.length}</b> ${KL} khớp hết tiêu chí trong ${km} km ${SCOPEN[P.scope||'pick']} + <b>${P.sug.length}</b> ${KL} gợi ý.<br><small>Quán gợi ý đã tránh món bạn không ăn được, ưu tiên nhiều đánh giá và điểm cao.</small>`:`Đã có <b>${tot} lựa chọn</b> khớp hết tiêu chí trong ${km} km ${SCOPEN[P.scope||'pick']}.${S.relax?'<br><small>'+esc(S.relax)+'</small>':''}`})()}<br><b class="spull">Kéo cần hoặc bấm Quay!</b>`:TR.si?'3 lựa chọn mới':'3 lựa chọn cho bạn'}</div>
  ${mode==='idle'?`<button class="tspin sgo" id="sGo">Quay!</button>`:''}
  ${S.relax&&mode!=='idle'?`<div class="tnote">${esc(S.relax)}</div>`:''}<div id="tCards" class="tcards"></div>
  <div class="tacts" id="tActs" hidden><button id="tAgain" ${TR.respin?'':'disabled'}>Quay lại${TR.respin?' (còn 1 lần)':''}</button><button id="tOne">Chọn giúp tôi 1 nơi</button>${TR.sets.length>1?`<button id="tPrev">${TR.si?'Xem 3 lựa chọn trước':'Xem 3 lựa chọn mới'}</button>`:''}<button id="tEdit">Sửa tiêu chí</button></div></div>`;
