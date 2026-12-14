@@ -439,7 +439,12 @@ body.sloton .tripfab{display:none}
 @keyframes tpDrop{0%{transform:translateY(-30px);opacity:0}100%{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.tpin .tp-ring,.tpin .tp-pin{animation:none}}
 .tripbox{margin:4px 22px 8px;padding:12px 14px;border-radius:14px;background:light-dark(#eef4fb,#1d2a3a)}
-.tripbox .trh{font-size:13.5px}.tripbox .row{padding:10px 0;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line)}.tripbox .row .t{display:flex;justify-content:space-between;gap:8px}
+.tripbox .trh{font-size:13.5px}
+.tstart{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;margin:10px 0 4px;border:0;border-radius:14px;background:linear-gradient(135deg,#0f7a36,#16a34a);color:#fff;font-weight:700;font-size:16px;box-shadow:0 6px 16px rgba(15,122,54,.35);animation:tfGlow 2.4s ease-in-out 3}
+.tstart svg{width:22px;height:22px;fill:#fff}
+.jlegs{margin:6px 0;font-size:13px;display:grid;gap:4px}.jlegs .jd{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}.jd.s{background:#0f7a36}.jd.l{background:#c2185b}
+.rflow{animation:rflow 1s linear infinite}@keyframes rflow{to{stroke-dashoffset:-16}}
+@media(prefers-reduced-motion:reduce){.rflow,.tstart{animation:none}}.tripbox .row{padding:10px 0;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line)}.tripbox .row .t{display:flex;justify-content:space-between;gap:8px}
 @media(max-width:860px){
  .tripfab{bottom:62px;height:52px;font-size:16px;padding:0 20px 0 14px;transition:bottom .32s}
  body:not(.sheetoff) .tripfab{bottom:calc(46vh + 14px)}
@@ -839,9 +844,9 @@ let FLY=false;
 function destBox(){const d=DEST[DESTI];
  const near=[];SL.forEach(s=>{const dd=dist(s.c,d.c);if(dd<=1200)near.push({s,dd,st:stat(s.p),fr:0})});near.sort((a,b)=>a.dd-b.dd);
  const ok=near.filter(x=>usable(x.st));ok.forEach(x=>x.fr=1-occAt(x.s.i));
- const NEED=15;const STEPS=[50,80,100];for(let r=120;r<=1200;r+=20)STEPS.push(r);
+ const JR=typeof TR!=='undefined'&&TR.journey&&TR.cur&&TR.cur.n===d.n;const NEED=JR?10:15;const RMAX=JR?200:1200;const STEPS=[50,80,100];for(let r=120;r<=RMAX;r+=20)STEPS.push(r);
  const freeIn=r=>ok.reduce((a,x)=>a+(x.dd<=r?x.fr:0),0);
- let R=STEPS.find(r=>freeIn(r)>=NEED)||1200;const top=ok.filter(x=>x.dd<=R);const fR=Math.round(freeIn(R));const occR=top.length?Math.round((1-fR/top.length)*100):0;
+ let R=STEPS.find(r=>freeIn(r)>=NEED)||RMAX;const top=ok.filter(x=>x.dd<=R);const fR=Math.round(freeIn(R));const occR=top.length?Math.round((1-fR/top.length)*100):0;
  NEAR={R,top,inside:near.filter(x=>x.dd<=R+3)};const nSmall=top.filter(x=>x.st==='small').length;const GR=[];const gm=new Map();top.forEach(x=>{const k=x.s.p.seg.id+':'+x.s.p.side;let g=gm.get(k);if(!g){g={seg:x.s.p.seg,side:x.s.p.side,n:0,f:0,d1:x.dd,d2:x.dd,c:x.s.c};gm.set(k,g);GR.push(g)}g.n++;g.f+=x.fr;g.d2=x.dd});NEAR.gr=GR;
  const ring=RINGS.map(r=>({r,n:0,f:0,roads:{}}));
  ok.forEach(x=>{for(const o of ring)if(x.dd<=o.r){o.n++;o.f+=x.fr;o.roads[x.s.p.road]=(o.roads[x.s.p.road]||0)+1}});
@@ -856,7 +861,7 @@ function destBox(){const d=DEST[DESTI];
  ${advHTML(adv)}
  <div class="bact"><a class="pri" href="${gmap(d.c)}" target="_blank" rel="noopener">Chỉ đường</a></div>
  ${barsHTML(adv,'Mức đông chỗ đỗ quanh đây theo giờ · '+DAYN[DAY])}
- ${fR>=NEED?'':`<div class="alert bad">Trong 1,2 km chỉ ước còn ${fR} chỗ trống lúc ${hm(T)} (cần 15).</div>`}
+ ${fR>=NEED?'':JR?`<div class="alert bad">Trong 200 m chỉ ước còn ${fR} chỗ trống lúc ${hm(T)} (chưa đủ 10). Xem thêm bãi đỗ gần đó hoặc đến sớm hơn.</div>`:`<div class="alert bad">Trong 1,2 km chỉ ước còn ${fR} chỗ trống lúc ${hm(T)} (cần 15).</div>`}
  <details class="more"${isMobile()?'':' open'}><summary>Vị trí đỗ gần nhất (${GR.length} đoạn)${nSmall?' · '+nSmall+' ô trên đường nhỏ':''}</summary>
  ${GR.map((o,n)=>`<button class="row" data-go="${o.c[0]},${o.c[1]},19.25"><span class="nbl">${n+1}</span><div class="tx"><div class="t"><span>${esc(o.seg.road)}</span><em>~${Math.round(o.f)}/${o.n} trống</em></div><div class="s">${Math.round(o.d1)}${o.d2>o.d1+1?'–'+Math.round(o.d2):''} m · đoạn ${o.seg.id} · ${o.side===1?'bên phải':'bên trái'} theo hướng ${esc(o.seg.frm)} → ${esc(o.seg.to)}</div></div></button>`).join('')}</details>
  <details style="margin:6px 0"><summary class="sec" style="cursor:pointer;color:var(--blue)">Sức chứa theo bán kính (cho 20 xe)</summary><table class="r"><tr><th>Bán kính</th><th>Ô hợp lệ</th><th>Ước còn trống</th></tr>${ring.map(o=>`<tr class="${first&&o.r===first.r?'hit':''}"><td>${o.r} m</td><td>${fmt(o.n)}</td><td>${fmt(Math.round(o.f))}</td></tr>`).join('')}</table></details>`;
@@ -926,6 +931,10 @@ const TR={x:{},xo:{},first:'food',pick:null,pickN:'',rad:3,who:'fam',n:4,partner
 const tKm=(a,b)=>dist(a,b)/1000;
 const segD=(p,a,b)=>{const ax=a[1]*KX,ay=a[0]*KY,bx=b[1]*KX,by=b[0]*KY,px=p[1]*KX,py=p[0]*KY,dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-ax-t*dx,py-ay-t*dy)};
 const lineD=(p,g)=>{let m=1e9;for(let i=1;i<g.length;i++)m=Math.min(m,segD(p,g[i-1],g[i]));return m};
+async function osrmM(pts){try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),6000);
+ const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${pts.map(p=>p[1]+','+p[0]).join(';')}?overview=full&geometries=geojson`,{signal:ctl.signal});clearTimeout(to);const j=await r.json();const R=j.routes[0];
+ return{g:R.geometry.coordinates.map(([x,y])=>[y,x]),km:R.distance/1000,min:Math.max(2,Math.round(R.duration/60*1.25)),legs:R.legs.map(l=>({km:l.distance/1000,min:Math.max(1,Math.round(l.duration/60*1.25))})),real:true}}
+ catch(_){const legs=pts.slice(1).map((p,i)=>{const km=tKm(pts[i],p)*1.35;return{km,min:Math.max(1,Math.round(km/22*60+2))}});return{g:pts,km:legs.reduce((a,l)=>a+l.km,0),min:legs.reduce((a,l)=>a+l.min,0),legs,real:false}}}
 async function osrm(a,b){try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),4500);
  const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`,{signal:ctl.signal});clearTimeout(to);const j=await r.json();const R=j.routes[0];
  return{g:R.geometry.coordinates.map(([x,y])=>[y,x]),km:R.distance/1000,min:Math.max(2,Math.round(R.duration/60*1.25)),real:true}}catch(_){const km=tKm(a,b)*1.35;return{g:[a,b],km,min:Math.max(2,Math.round(km/22*60+2)),real:false}}}
@@ -1012,16 +1021,28 @@ function drawTripPins(list){TRIPL.clearLayers();if(TR.pick)L.marker(TR.pick,{ico
  (list||[]).forEach((v,i)=>L.marker(v.c,{icon:pinI('num','',IC_NUM(i+1)),zIndexOffset:1800}).bindTooltip(esc(v.n),{direction:'top',className:'htip'}).addTo(TRIPL));
  const pts=[TR.pick,TR.partner,...(list||[]).map(v=>v.c)].filter(Boolean);if(pts.length>1&&!isMobile())map.fitBounds(L.latLngBounds(pts),{paddingTopLeft:[420,80],paddingBottomRight:[440,90]})}
 function destIdx(v){let i=DEST.findIndex(d=>d.n===v.n);if(i<0){DEST.push({n:v.n,k:vSub(v),cat:KCAT[v.k],c:v.c,rt:v.r,rc:v.rc,tier:v.rc>=200?'nhieu':v.rc>=30?'tb':'it',trip:1});i=DEST.length-1;if(typeof nearPois==='function')nearPois()}return i}
-async function chooseVenue(v,from){closeTrip();TR.cur=v;TR.legFrom=from||TR.pick;TR.route=null;const i=destIdx(v);showDest(i);
- const R=TR.legFrom?await osrm(TR.legFrom,v.c):null;TR.route=R;drawRoute();if(DESTI===i)destBox()}
-function drawRoute(){TRIPL.clearLayers();const R=TR.route;if(!R||!TR.cur)return;
- L.polyline(R.g,{color:'#fff',weight:9,opacity:.9}).addTo(TRIPL);L.polyline(R.g,{color:'#0b5cad',weight:5,opacity:.95}).addTo(TRIPL);
- L.marker(TR.legFrom,{icon:pinI('start',TR.legFrom===TR.pick?startLab():'Từ đây',IC_START),zIndexOffset:2000}).addTo(TRIPL)}
+async function chooseVenue(v,from){closeTrip();closeSlot();TR.cur=v;TR.legFrom=from||TR.pick;TR.route=null;TR.journey=false;const i=destIdx(v);TRIPL.clearLayers();
+ if(TR.legFrom)L.marker(TR.legFrom,{icon:pinI('start',TR.legFrom===TR.pick?startLab():'Từ đây',IC_START),zIndexOffset:2000}).addTo(TRIPL);showDest(i)}
+const jPts=()=>{const p=[TR.legFrom];if(TR.who==='date'&&TR.partner&&TR.legFrom===TR.pick)p.push(TR.partner);p.push(TR.cur.c);return p};
+async function startJourney(){if(!TR.cur||!TR.legFrom)return;TR.journey=true;TR.route=null;destBox();const pts=jPts();TR.route=await osrmM(pts);drawRoute();destBox();
+ const b=L.latLngBounds(TR.route.g);flyB?flyB(b):map.fitBounds(b,{padding:[60,60]})}
+function drawRoute(){TRIPL.clearLayers();const R=TR.route;if(!TR.cur)return;
+ if(R){L.polyline(R.g,{color:'#fff',weight:10,opacity:.95}).addTo(TRIPL);L.polyline(R.g,{color:'#0b5cad',weight:6,opacity:.95}).addTo(TRIPL);
+  L.polyline(R.g,{color:'#7fb8ff',weight:2,opacity:.9,dashArray:'2 14',className:'rflow'}).addTo(TRIPL)}
+ L.marker(TR.legFrom,{icon:pinI('start',TR.legFrom===TR.pick?startLab():'Từ đây',IC_START),zIndexOffset:2000}).addTo(TRIPL);
+ if(R&&jPts().length===3)L.marker(TR.partner,{icon:pinI('love','Đón người ấy',IC_LOVE),zIndexOffset:1900}).addTo(TRIPL);
+ L.marker(TR.cur.c,{icon:pinI('num','',IC_NUM('★')),zIndexOffset:1800}).addTo(TRIPL)}
 const NEXTK=[['cafe','Cà phê'],['fun','Vui chơi'],['cinema','Rạp phim'],['park','Công viên, đi dạo'],['hotel','Khách sạn, nhà nghỉ'],['food','Ăn uống']];
 function tripBox(){if(!TR.cur||DEST[DESTI]?.n!==TR.cur.n)return'';const R=TR.route,v=TR.cur;
- let h=`<div class="tripbox"><div class="trh">${R?`<b>${R.km.toFixed(1).replace('.',',')} km</b> · khoảng <b>${R.min} phút</b> đi ô tô từ ${TR.legFrom===TR.pick?'điểm đón':'điểm trước'}${R.real?'':' (ước tính theo đường thẳng)'}`:'Đang tìm đường…'}</div>
- ${v.sig&&v.sig.length?`<div class="tsig"><b>Món nổi bật:</b> ${esc(v.sig.join(', '))}</div>`:v.dish?`<div class="tsig"><b>Món chủ đạo:</b> ${esc(v.dish.join(', '))}</div>`:''}${v.k==='food'?`<div class="tcm">Giá: ${esc(prTxt(v))}/người</div>`:''}${v.note?`<div class="tcm">${v.chk?'⚠ ':''}${esc(v.note)}</div>`:''}
- <div class="bact" style="padding-left:0;padding-right:0">${TR.legFrom?`<a class="pri" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${TR.legFrom[0]},${TR.legFrom[1]}&destination=${v.c[0]},${v.c[1]}&travelmode=driving">Mở chỉ đường</a>`:''}<button data-trip="open">Quay lại vòng quay</button></div>
+ const pts=TR.legFrom?jPts():[];const fmtK=k=>k.toFixed(1).replace('.',',');const via=pts.length===3;
+ const gdir=TR.legFrom?`https://www.google.com/maps/dir/?api=1&origin=${TR.legFrom[0]},${TR.legFrom[1]}&destination=${v.c[0]},${v.c[1]}${via?`&waypoints=${TR.partner[0]},${TR.partner[1]}`:''}&travelmode=driving`:'';
+ let h=`<div class="tripbox">`;
+ if(!TR.legFrom)h+=`<div class="trh">Chưa có điểm đón. Mở "Hôm nay đi đâu?" để chọn điểm đón.</div>`;
+ else if(!TR.journey)h+=`<div class="trh">${TR.legFrom===TR.pick?'Từ điểm đón':'Từ điểm trước'}${via?' → nhà người ấy':''} → ${esc(v.n)}: khoảng <b>${fmtK(pts.slice(1).reduce((a,p,i)=>a+tKm(pts[i],p),0)*1.35)} km</b></div><button class="tstart" data-trip="go"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Bắt đầu hành trình</button>`;
+ else{h+=R?`<div class="trh"><b>${fmtK(R.km)} km</b> · khoảng <b>${R.min} phút</b> đi ô tô${R.real?'':' (ước tính theo đường thẳng)'}</div>${via?`<div class="jlegs"><div><span class="jd s"></span>Điểm đón → Nhà người ấy: ${fmtK(R.legs[0].km)} km · ${R.legs[0].min} phút</div><div><span class="jd l"></span>Nhà người ấy → ${esc(v.n)}: ${fmtK(R.legs[1].km)} km · ${R.legs[1].min} phút</div></div>`:''}<div class="tcm">Chỗ đỗ gợi ý: trong ${NEAR?NEAR.R:'…'} m quanh ${esc(v.n)} (tối đa 200 m hoặc đủ 10 chỗ trống) – xem danh sách bên dưới.</div>`:'<div class="trh">Đang tìm đường…</div>';
+  h+=`<div class="bact" style="padding-left:0;padding-right:0"><a class="pri" target="_blank" rel="noopener" href="${gdir}">Dẫn đường bằng Google Maps</a><button data-trip="park">Xem chỗ đỗ</button></div>`}
+ h+=`${v.sig&&v.sig.length?`<div class="tsig"><b>Món nổi bật:</b> ${esc(v.sig.join(', '))}</div>`:v.dish?`<div class="tsig"><b>Món chủ đạo:</b> ${esc(v.dish.join(', '))}</div>`:''}${v.k==='food'?`<div class="tcm">Giá: ${esc(prTxt(v))}/người</div>`:''}${v.note?`<div class="tcm">${v.chk?'⚠ ':''}${esc(v.note)}</div>`:''}
+ <div class="bact" style="padding-left:0;padding-right:0"><button data-trip="open">Quay lại vòng quay</button></div>
  <h4 style="margin:10px 0 6px">Điểm đến tiếp theo</h4><div class="tchips" data-name="nextk">${NEXTK.map(([k,t])=>`<button data-nk="${k}" aria-pressed="${TR.nk===k}">${t}</button>`).join('')}</div>`;
  if(TR.nk){const L5=VEN.filter(x=>(TR.nk==='fun'?x.k==='fun':x.k===TR.nk)&&x.n!==v.n&&tKm(v.c,x.c)<=5).map(x=>({x,s:(x.r||3.5)*1.2+Math.log10((x.rc||0)+1)*.9-tKm(v.c,x.c)*.35})).sort((a,b)=>b.s-a.s).slice(0,6);
   h+=L5.length?L5.map(({x})=>`<button class="row" data-next="${esc(x.n)}"><div class="tx"><div class="t"><span>${esc(x.n)}</span><em>${tKm(v.c,x.c).toFixed(1).replace('.',',')} km</em></div><div class="s">${x.r?`★ ${String(x.r).replace('.',',')} (${fmt(x.rc)}) · `:''}${esc(x.k==='food'?CUN[x.cu]+' · '+prTxt(x):x.st?x.st.join(', '):x.note||KN[x.k])}</div></div></button>`).join(''):`<div class="mu">Chưa có ${KN[TR.nk].toLowerCase()} nào trong 5 km quanh đây trong dữ liệu.</div>`}
@@ -1050,6 +1071,8 @@ document.addEventListener('click',async e=>{const t=e.target;
  if(t.closest('#tEdit')){closeSlot();openTrip();return}
  if(t.closest('#tOne')){const cs=[...document.querySelectorAll('#tCards .tcard')];if(cs.filter(c=>!c.classList.contains('out')).length<=1)return;const keep=Math.floor(Math.random()*cs.length);cs.forEach((c,i)=>{if(i!==keep)c.classList.add('out')});cs[keep].classList.add('win');toast('Chốt: '+TR.sets[TR.si].out[keep].n);return}
  const go=t.closest('[data-go]');if(go&&t.closest('#slotM')){closeSlot();chooseVenue(TR.sets[TR.si].out[+go.dataset.go]);return}
+ if(t.closest('[data-trip="go"]')){startJourney();return}
+ if(t.closest('[data-trip="park"]')){const d=DEST[DESTI];if(d&&NEAR)flyB(L.latLng(d.c).toBounds(NEAR.R*2.3));return}
  if(t.closest('[data-trip="open"]')){TR.legFrom=TR.pick;if(TR.sets.length)spinView('show');else openTrip();return}
  const nk=t.closest('[data-nk]');if(nk){TR.nk=nk.dataset.nk;destBox();return}
  const nx=t.closest('[data-next]');if(nx){const v=VEN.find(x=>x.n===nx.dataset.next);if(v){const from=TR.cur.c;TR.nk=null;chooseVenue(v,from)}return}
