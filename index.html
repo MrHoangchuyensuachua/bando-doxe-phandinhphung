@@ -1043,6 +1043,9 @@ async function geoRemote(q){const sl=q.match(/https?:\/\/(?:maps\.app\.goo\.gl|g
  const pm=q.match(/(?:^|\s)([23456789CFGHJMPQRVWX]{2,8}\+[23456789CFGHJMPQRVWX]{2,3})(?=\s|,|$)/i);
  if(pm){const ref=/b[aắ]c k[aạ]n|ba b[eể]|ch[oợ] [đd][oồ]n|ng[aâ]n s[oơ]n|p[aá]c n[aặ]m|na r[iì]|b[aạ]ch th[oô]ng|ch[oợ] m[oớ]i/i.test(q)?[22.15,105.83]:[21.59,105.83];const c=olcRecover(pm[1],ref);
   if(c)return[{n:'Mã vị trí '+pm[1].toUpperCase(),s:(q.replace(pm[1],'').replace(/^[\s,]+/,'')||'Từ Google Maps')+' · sai số ≤ 14 m',c}]}
+ if(/google\.[a-z.]+\/maps\/search\//.test(q)&&!/!3d-?\d/.test(q)){let sq=(q.match(/\/maps\/search\/([^/@?]+)/)||[])[1]||'';try{sq=decodeURIComponent(sq.replace(/\+/g,' '))}catch(_){}
+  const warn={n:'Link này là trang tìm kiếm, chưa có vị trí địa điểm',s:'Trong Google Maps, chạm vào tên "'+sq+'" để mở trang địa điểm (link đổi thành …/maps/place/…), rồi copy lại link dán vào đây',c:null,bad:1};
+  const more=sq?await geoRemote(sq):[];return[warn,...more.filter(x=>x.c)]}
  const pc=parseCoord(q);let pn=(q.match(/\/place\/([^/@]+)/)||[])[1];try{pn=pn&&decodeURIComponent(pn.replace(/\+/g,' '))}catch(_){}
  if(pc)return[{n:pn||'Vị trí từ link đã dán',s:pc.map(x=>x.toFixed(5)).join(', '),c:pc}];
  const g=await geoGoogle(q);if(g.length)return g;const out=[];
@@ -1053,7 +1056,7 @@ async function geoRemote(q){const sl=q.match(/https?:\/\/(?:maps\.app\.goo\.gl|g
  return out.filter(x=>inTN(x.c))}
 function geoSuggest(inp){const q=inp.value.trim(),box=inp.nextElementSibling;clearTimeout(geoT);if(q.length<2){box.hidden=true;return}
  const nq=vnorm(q);const seen=new Set();const loc=[...DEST.map(d=>({n:d.n,s:CATS[d.cat]?.[0]||'',c:d.c})),...VEN.map(v=>({n:v.n,s:KN[v.k],c:v.c}))].filter(x=>{if(seen.has(x.n)||!vnorm(x.n).includes(nq))return false;seen.add(x.n);return true}).slice(0,4);
- const draw=(rem,busy)=>{const all=[...loc,...rem.filter(r=>!seen.has(r.n))];box.hidden=false;box.innerHTML=all.map((x,i)=>`<button type="button" data-gi="${i}"><b>${esc(x.n)}</b><span>${esc(x.s||'')}</span></button>`).join('')+(busy?'<div class="tsm">Đang tìm thêm địa chỉ…</div>':(all.length?'':'<div class="tsm">Không tìm thấy trong tỉnh Thái Nguyên.</div>')+(GKEY||/https?:\/\//.test(q)?'':`<div class="tsm">Không thấy? <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(q+' Thái Nguyên')}">Tìm "${esc(q)}" trên Google Maps</a>, mở địa điểm, chạm vào mã vị trí (dạng HRXP+7H7) để sao chép rồi dán vào ô này.</div>`));box._list=all};
+ const draw=(rem,busy)=>{const all=[...loc,...rem.filter(r=>!seen.has(r.n))];box.hidden=false;box.innerHTML=all.map((x,i)=>`<button type="button" data-gi="${i}"><b>${esc(x.n)}</b><span>${esc(x.s||'')}</span></button>`).join('')+(busy?'<div class="tsm">Đang tìm thêm địa chỉ…</div>':(all.length?'':'<div class="tsm">Không tìm thấy trong tỉnh Thái Nguyên.</div>')+(GKEY||/https?:\/\//.test(q)?'':`<div class="tsm">Không thấy? <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(q+' Thái Nguyên')}">Tìm "${esc(q)}" trên Google Maps</a>, chạm vào đúng địa điểm, đợi trang địa điểm mở ra rồi copy link (hoặc mã vị trí dạng HRVH+QF) dán vào ô này.</div>`));box._list=all};
  const isLink=/https?:\/\/|[23456789CFGHJMPQRVWX]{4,8}\+[23456789CFGHJMPQRVWX]{2}/i.test(q);
  draw([],true);const my=++geoSeq;geoT=setTimeout(async()=>{const rem=await geoRemote(q);if(my!==geoSeq)return;
   if(isLink&&rem.length===1&&rem[0].c){box.hidden=true;pickGeo(inp,rem[0]);return}
