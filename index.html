@@ -396,6 +396,7 @@ details.more[open]>summary::before{transform:rotate(45deg)}
 body.sloton .tripfab{display:none}
 .tripexit{left:50%;top:72px;transform:translateX(-50%);border:0;border-radius:18px;height:36px;padding:0 14px;background:var(--bg);color:var(--blue);font-weight:600;font-size:13px;box-shadow:var(--sh2);z-index:900}.tripexit[hidden]{display:none}
 body.tripmode .chips{opacity:.35}
+body.tripmode .rlab{display:none}
 .tpin.dest{--pc:#c8231b}
 @media(prefers-reduced-motion:reduce){.sgo,.slot.big.win .reel{animation:none}}
 
@@ -955,7 +956,7 @@ map.on('click',e=>{if(!ADDING)return;ADDING=false;$('map').style.cursor='';const
  L.popup({minWidth:260}).setLatLng(e.latlng).setContent(`<h3>Thêm địa điểm</h3><div class="addf"><input id="apN" placeholder="Tên, ví dụ: Vietcombank Thái Nguyên"><select id="apC">${Object.entries(CATS).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('')}</select><button id="apOk" data-ll="${ll}">Lưu địa điểm</button></div>`).openOn(map);setTimeout(()=>$('apN')?.focus(),50)});
 document.addEventListener('click',e=>{const b=e.target.closest('#apOk');if(!b)return;const n=$('apN').value.trim();if(!n){toast('Nhập tên địa điểm');return}const c=b.dataset.ll.split(',').map(Number);POIL.push({n,cat:$('apC').value,c});savePoi();buildDest();nearPois();drawDest();map.closePopup();setView('dd');showDest(DEST.length-1);toast('Đã thêm '+n)});
 /* ---------- destination analysis ---------- */
-function showDest(i){SELB=null;clearBlk();DESTI=i;FLY=true;if(VIEW!=='dd')setView('dd');else destBox();const d=DEST[i];
+function showDest(i){SELB=null;clearBlk();DESTI=i;FLY=!window.NOFLY;if(VIEW!=='dd')setView('dd');else destBox();const d=DEST[i];
  drawDest();}
 let FLY=false;
 function destBox(){const d=DEST[DESTI];
@@ -1213,10 +1214,12 @@ function destIdx(v){let i=DEST.findIndex(d=>d.n===v.n);if(i<0){DEST.push({n:v.n,
 async function chooseVenue(v,from){closeTrip();closeSlot();if(!from)lpStore({dest:v});TR.cur=v;TR.legFrom=from||TR.pick;TR.route=null;TR.journey=false;const i=destIdx(v);TRIPL.clearLayers();
  if(TR.legFrom)L.marker(TR.legFrom,{icon:pinI('start',TR.legFrom===TR.pick?startLab():'Từ đây',IC_START),zIndexOffset:2000}).addTo(TRIPL);
  if(TR.who==='date'&&TR.partner&&TR.legFrom===TR.pick)L.marker(TR.partner,{icon:pinI('love','Nhà người ấy',IC_LOVE),zIndexOffset:1900}).addTo(TRIPL);
- L.marker(v.c,{icon:pinI('dest',esc(v.n),IC_NUM('★')),zIndexOffset:1800}).addTo(TRIPL);setTripMode(true);showDest(i)}
+ L.marker(v.c,{icon:pinI('dest',esc(v.n),IC_NUM('★')),zIndexOffset:1800}).addTo(TRIPL);setTripMode(true);window.NOFLY=1;showDest(i);window.NOFLY=0;fitTrip([TR.legFrom,TR.who==='date'&&TR.legFrom===TR.pick?TR.partner:null,v.c])}
+function fitTrip(pts){pts=pts.filter(Boolean);if(!pts.length)return;const m=isMobile();
+ map.flyToBounds(L.latLngBounds(pts),{duration:.7,maxZoom:15.5,paddingTopLeft:[m?30:360,m?90:110],paddingBottomRight:[m?30:60,m?window.innerHeight*.5:120]})}
 const jPts=()=>{const p=[TR.legFrom];if(TR.who==='date'&&TR.partner&&TR.legFrom===TR.pick)p.push(TR.partner);p.push(TR.cur.c);return p};
 async function startJourney(){if(!TR.cur||!TR.legFrom)return;TR.journey=true;TR.route=null;destBox();const pts=jPts();TR.route=await osrmM(pts);drawRoute();destBox();
- const b=L.latLngBounds(TR.route.g);flyB?flyB(b):map.fitBounds(b,{padding:[60,60]})}
+ fitTrip([...TR.route.g,NEAR?L.latLng(TR.cur.c).toBounds(NEAR.R*2).getNorthEast():null])}
 function partnerPark(){const pk=parkAt(TR.partner);TR.ppk=pk;
  return `<div class="jpark"><div class="jpk-h"><i></i>Chỗ đỗ đón người ấy<b>${pk.n?`~${pk.f} trống · ${pk.R} m`:'Không có ô đỗ'}</b></div>${pk.n?`<ul class="jlist">${pk.GR.slice(0,3).map(o=>`<li><button data-go="${o.c[0]},${o.c[1]},19"><div><b>${esc(o.seg.road)}</b><span>cách ${Math.round(o.d)} m · ${o.side===1?'bên phải':'bên trái'} hướng ${esc(o.seg.to)}</span></div><em>~${Math.round(o.f)}/${o.n}</em></button></li>`).join('')}</ul>`:`<p class="jnote">Trong 200 m không có ô đỗ hợp lệ – nên dừng nhanh đón rồi đi.</p>`}</div>`}
 function drawRoute(){TRIPL.clearLayers();const R=TR.route;if(!TR.cur)return;
