@@ -383,6 +383,7 @@ details.more[open]>summary::before{transform:rotate(45deg)}
 .tchips button[aria-pressed=true]{background:#0b5cad;border-color:#0b5cad;color:#fff}
 .tpick{display:flex;gap:8px;flex-wrap:wrap}.tpick button{flex:1;border:0;border-radius:10px;padding:10px 12px;background:var(--sel);color:var(--selink);font-weight:600;font-size:13.5px;min-height:40px}
 #tPlace{width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;background:var(--bg);color:var(--ink)}
+.tchips .toth{border-style:dashed}.tother{width:100%;margin-top:8px;border:1px solid #0b5cad;border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;background:var(--bg);color:var(--ink)}.tother[hidden]{display:none}
 .tsearch{position:relative}.tsug{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh2);z-index:5;max-height:300px;overflow:auto}.tsug button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-bottom:1px solid var(--line);color:var(--ink)}.tsug button:hover,.tsug button:focus-visible{background:var(--hover)}.tsug b{display:block;font-size:14px;font-weight:600}.tsug span{font-size:12px;color:var(--mute)}.tsm{padding:9px 12px;font-size:12.5px;color:var(--mute)}.tsm a{color:var(--blue);font-weight:600}#tPartnerQ{width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;background:var(--bg);color:var(--ink)}
 .tsel{font-size:12.5px;color:var(--mute);margin-top:6px}
 #tRad{width:100%;accent-color:#0b5cad}
@@ -898,14 +899,18 @@ const prTxt=v=>v.prt||(PRN[v.pr]+(v.pe?' (ước tính)':''));
 const PRN={1:'Dưới 100k',2:'100–200k',3:'200–300k',4:'300–500k',5:'Trên 500k'};
 const KN={food:'Ăn uống',cafe:'Cà phê',fun:'Vui chơi',hotel:'Khách sạn / nhà nghỉ',park:'Công viên / đi dạo',cinema:'Rạp phim'};
 const KCAT={food:'food',cafe:'cafe',fun:'cafe',hotel:'hotel',park:'cult',cinema:'cult'};
-const TR={first:'food',pick:null,pickN:'',rad:3,who:'fam',n:4,partner:null,partnerN:'',cu:[],dish:[],pmax:0,sp:[],avoid:[],st:[],sets:[],si:0,respin:1,cur:null,legFrom:null,corridor:null};
+const TR={x:{},xo:{},first:'food',pick:null,pickN:'',rad:3,who:'fam',n:4,partner:null,partnerN:'',cu:[],dish:[],pmax:0,sp:[],avoid:[],st:[],sets:[],si:0,respin:1,cur:null,legFrom:null,corridor:null};
 const tKm=(a,b)=>dist(a,b)/1000;
 const segD=(p,a,b)=>{const ax=a[1]*KX,ay=a[0]*KY,bx=b[1]*KX,by=b[0]*KY,px=p[1]*KX,py=p[0]*KY,dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-ax-t*dx,py-ay-t*dy)};
 const lineD=(p,g)=>{let m=1e9;for(let i=1;i<g.length;i++)m=Math.min(m,segD(p,g[i-1],g[i]));return m};
 async function osrm(a,b){try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),4500);
  const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`,{signal:ctl.signal});clearTimeout(to);const j=await r.json();const R=j.routes[0];
  return{g:R.geometry.coordinates.map(([x,y])=>[y,x]),km:R.distance/1000,min:Math.max(2,Math.round(R.duration/60*1.25)),real:true}}catch(_){const km=tKm(a,b)*1.35;return{g:[a,b],km,min:Math.max(2,Math.round(km/22*60+2)),real:false}}}
-const chipRow=(name,opts,sel,multi)=>`<div class="tchips" data-name="${name}" data-multi="${multi?1:0}">${opts.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${multi?sel.includes(v):sel===v}">${t}</button>`).join('')}</div>`;
+const OTHER_PH={cu:'VD: món Mường, món Lào, Ấn Độ',dish:'VD: bún chả, nem nướng, lẩu cá',sp:'VD: có chỗ cho trẻ em chơi, view hồ',avoid:'VD: hành, nội tạng, thịt chó',st:'VD: sinh tố, cacao, matcha'};
+const chipRow=(name,opts,sel,multi)=>{const ox=TR.x[name]||'',oo=TR.xo[name]||ox;return `<div class="tchips" data-name="${name}" data-multi="${multi?1:0}">${opts.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${multi?sel.includes(v):sel===v}">${t}</button>`).join('')}${multi&&OTHER_PH[name]?`<button type="button" class="toth" data-other="${name}" aria-pressed="${!!oo}">Khác…</button>`:''}</div>${multi&&OTHER_PH[name]?`<input class="tother" data-xname="${name}" ${oo?'':'hidden'} placeholder="${OTHER_PH[name]} – cách nhau bằng dấu phẩy" value="${esc(ox)}">`:''}`};
+const xTerms=nm=>(TR.x[nm]||'').split(/[,;]/).map(x=>vnorm(x.trim())).filter(x=>x.length>1);
+const hay=v=>v._h||(v._h=vnorm([v.n,(v.dish||[]).join(' '),(v.sig||[]).join(' '),(v.pop||[]).join(' '),(v.st||[]).join(' '),(v.sp||[]).join(' '),v.note||'',CUN[v.cu]||'',v.note||''].join(' | ')));
+const xHit=(v,nm)=>xTerms(nm).some(t=>hay(v).includes(t));
 const tripHTML=()=>{const f=TR.first;
  let flt='';
  if(f==='food')flt=`<h4>Phong cách món <small>chọn nhiều, bỏ trống = tất cả</small></h4>${chipRow('cu',Object.entries(CUN),TR.cu,1)}
@@ -931,7 +936,7 @@ const tripHTML=()=>{const f=TR.first;
  </div><div class="tfoot"><button class="tspin" id="tSpin">Quay chọn 3 nơi</button></div>`};
 function openTrip(){const o=$('trip');o.innerHTML=tripHTML();o.classList.add('on');document.body.classList.add('tripon')}
 function closeTrip(){$('trip').classList.remove('on');document.body.classList.remove('tripon')}
-function score(v,from){let s=(v.r||3.5)*1.2+Math.log10((v.rc||0)+1)*.9-tKm(from,v.c)*.18;
+function score(v,from){let s=(xHit(v,'dish')||xHit(v,'cu')?.8:0)+(xHit(v,'sp')||xHit(v,'st')?.4:0)+(v.r||3.5)*1.2+Math.log10((v.rc||0)+1)*.9-tKm(from,v.c)*.18;
  if(v.k==='food'){const big=TR.n>=5&&(TR.who==='fam'||TR.who==='fri');
   if(TR.who==='fam'){s+=v.fam*.6+(v.dish.length>=2||v.dish.includes('Buffet')||v.dish.includes('Cơm/món Việt')?.4:0)-(v.alc?.8:0)}
   if(TR.who==='fri'){s+=v.young*.4+(v.rc>=150?.3:0)+(v.r>=4.4?.3:0)}
@@ -943,10 +948,10 @@ function candidates(kind,from,rad,strict){const big=TR.n>=5&&(TR.who==='fam'||TR
  return VEN.filter(v=>{if(kind==='fun'){const st=TR.st;if(st.length){const ok=(st.includes('cinema')&&v.k==='cinema')||(st.includes('park')&&v.k==='park')||(v.k==='fun'&&st.some(x=>(v.st||[]).includes(x)));if(!ok)return false}else if(!['fun','cinema','park'].includes(v.k))return false}else if(v.k!==kind)return false;
   if(TR.corridor){if(lineD(v.c,TR.corridor)>900)return false}else if(tKm(from,v.c)>rad)return false;
   if(kind==='food'){if(v.wed&&!(TR.n>=10))return false;
-   if(TR.cu.length&&!TR.cu.includes(v.cu))return false;if(TR.pmax&&v.pr>TR.pmax)return false;
-   for(const a of TR.avoid)if(v[a])return false;if(TR.who==='fam'&&v.odd&&strict)return false;
-   if(strict){if(TR.dish.length&&!TR.dish.some(x=>v.dish.includes(x)))return false;if(TR.sp.length&&!TR.sp.some(x=>v.sp.includes(x)))return false;if(big&&!v.grp)return false}}
-  if(kind==='cafe'){if(TR.pmax&&v.pr>TR.pmax)return false;if(strict){if(TR.st.length&&!TR.st.some(x=>v.st.includes(x)))return false;if(TR.sp.length&&!TR.sp.some(x=>v.sp.includes(x)))return false}}
+   if((TR.cu.length||xTerms('cu').length)&&!(TR.cu.includes(v.cu)||xHit(v,'cu')))return false;if(TR.pmax&&v.pr>TR.pmax)return false;
+   for(const a of TR.avoid)if(v[a])return false;if(xHit(v,'avoid'))return false;if(TR.who==='fam'&&v.odd&&strict)return false;
+   if(strict){if((TR.dish.length||xTerms('dish').length)&&!(TR.dish.some(x=>v.dish.includes(x))||xHit(v,'dish')))return false;if((TR.sp.length||xTerms('sp').length)&&!(TR.sp.some(x=>v.sp.includes(x))||xHit(v,'sp')))return false;if(big&&!v.grp)return false}}
+  if(kind==='cafe'){if(TR.pmax&&v.pr>TR.pmax)return false;if(strict){if((TR.st.length||xTerms('st').length)&&!(TR.st.some(x=>v.st.includes(x))||xHit(v,'st')))return false;if((TR.sp.length||xTerms('sp').length)&&!(TR.sp.some(x=>v.sp.includes(x))||xHit(v,'sp')))return false}}
   return true})}
 function pick3(){const from=TR.pick;let c=candidates(TR.first,from,TR.rad,true),relax='';
  if(c.length<3){c=candidates(TR.first,from,TR.rad,false);relax='Không đủ 3 nơi khớp hết tiêu chí nên mình nới bớt yêu cầu về món và không gian.'}
@@ -994,8 +999,9 @@ function tripBox(){if(!TR.cur||DEST[DESTI]?.n!==TR.cur.n)return'';const R=TR.rou
 document.addEventListener('click',async e=>{const t=e.target;
  if(t.closest('#tripFab')){openTrip();return}
  if(!t.closest('#trip')&&!t.closest('.tripbox'))return;
+ const ot=t.closest('[data-other]');if(ot){const nm=ot.dataset.other,inp=document.querySelector(`.tother[data-xname="${nm}"]`);const on=inp.hidden;inp.hidden=!on;ot.setAttribute('aria-pressed',on);TR.xo[nm]=on;if(on)inp.focus();else{TR.x[nm]='';inp.value=''}return}
  const ch=t.closest('.tchips button');if(ch&&ch.parentElement.dataset.name!=='nextk'){const row=ch.parentElement,nm=row.dataset.name,multi=row.dataset.multi==='1';let v=ch.dataset.v;if(nm==='pmax')v=+v;
-  if(multi){const a=TR[nm];const j=a.indexOf(v);j<0?a.push(v):a.splice(j,1)}else{TR[nm]=v;if(nm==='first'){TR.st=[];TR.sp=[];TR.pmax=0}}
+  if(multi){const a=TR[nm];const j=a.indexOf(v);j<0?a.push(v):a.splice(j,1)}else{TR[nm]=v;if(nm==='first'){TR.st=[];TR.sp=[];TR.pmax=0;TR.x={};TR.xo={}}}
   if(nm==='first'||nm==='who')$('trip').innerHTML=tripHTML();else row.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',multi?TR[nm].includes(nm==='pmax'?+b.dataset.v:b.dataset.v):String(TR[nm])===b.dataset.v));return}
  const nb=t.closest('[data-n]');if(nb&&t.closest('.tnum')){TR.n=Math.max(1,Math.min(30,TR.n+ +nb.dataset.n));$('trip').innerHTML=tripHTML();return}
  if(t.closest('#tClose')){closeTrip();return}
@@ -1016,7 +1022,7 @@ document.addEventListener('click',async e=>{const t=e.target;
  const nk=t.closest('[data-nk]');if(nk){TR.nk=nk.dataset.nk;destBox();return}
  const nx=t.closest('[data-next]');if(nx){const v=VEN.find(x=>x.n===nx.dataset.next);if(v){const from=TR.cur.c;TR.nk=null;chooseVenue(v,from)}return}
 });
-document.addEventListener('input',e=>{if(e.target.matches('.tsearch input'))geoSuggest(e.target);if(e.target.id==='tRad'){TR.rad=+e.target.value;$('tRadV').textContent=String(TR.rad).replace('.',',')+' km'}});
+document.addEventListener('input',e=>{if(e.target.matches('.tother'))TR.x[e.target.dataset.xname]=e.target.value;if(e.target.matches('.tsearch input'))geoSuggest(e.target);if(e.target.id==='tRad'){TR.rad=+e.target.value;$('tRadV').textContent=String(TR.rad).replace('.',',')+' km'}});
 /* lớp hiển thị các quán top 80% */
 const VCOL={food:'#e65100',cafe:'#8d5524',fun:'#6a1b9a',hotel:'#00838f',park:'#2e7d32',cinema:'#ad1457'};
 const VENL=L.layerGroup();VEN.forEach(v=>L.circleMarker(v.c,{radius:4.5,color:'#fff',weight:1.5,fillColor:VCOL[v.k],fillOpacity:.95}).bindTooltip(`<b>${esc(v.n)}</b><br>${v.r?`★ ${String(v.r).replace('.',',')} (${fmt(v.rc)} đánh giá) · `:''}${esc(v.k==='food'?CUN[v.cu]+' · '+prTxt(v):KN[v.k])}${v.sig&&v.sig.length?'<br>Món nổi bật: '+esc(v.sig.join(', ')):''}`,{direction:'top',className:'htip'}).on('click',()=>{TR.nk=null;chooseVenue(v,TR.pick)}).addTo(VENL));
