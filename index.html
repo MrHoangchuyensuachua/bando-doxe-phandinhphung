@@ -411,6 +411,8 @@ body.sloton .tripfab{display:none}
 .tsv{margin-top:8px;font-size:13px}.tsv summary{cursor:pointer;color:var(--blue);font-weight:600}.tsvr{display:flex;align-items:center;gap:4px;margin-top:4px}.tsvr [data-svp]{flex:1;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:7px 10px}.tsvx{border:0;background:var(--hover);width:32px;height:32px;border-radius:16px;font-size:18px;color:var(--mute)}
 .tsugb{display:inline-block;background:#ffd54a;color:#7a2a00;font-size:11px;font-weight:800;border-radius:8px;padding:1px 7px;margin-right:6px;vertical-align:2px}.tcard.sug{border-style:dashed}
 .jpark{margin:8px 0;padding:8px 10px;border-radius:12px;background:light-dark(#fdeef4,#3a1d29);font-size:13px}.jpark .row{padding:8px 0;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line)}.jgo{margin-top:6px;border:0;border-radius:10px;padding:8px 12px;background:#c2185b;color:#fff;font-weight:600;font-size:13px}
+.tplan{margin:4px 0 6px;padding:10px 12px;border-radius:14px;background:light-dark(#eef4fb,#1d2a3a);border:1px solid light-dark(#cfe0f5,#2b3f57)}.tph{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.tph b{font-size:14px}.tph span{font-size:12px;color:var(--mute)}.tpl{font-size:12.5px;color:var(--ink);margin-top:4px;line-height:1.4}.tpa{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tpa button{border:0;border-radius:10px;padding:8px 12px;background:#0b5cad;color:#fff;font-weight:600;font-size:13px}.tpa button+button{background:var(--sel);color:var(--selink)}
+.tprevb{background:#cfe0f5;color:#0b3d73}.tacts [data-set][aria-pressed=true]{background:#0b5cad;color:#fff}
 .tsearch{position:relative}.tsug{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh2);z-index:5;max-height:300px;overflow:auto}.tsug button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-bottom:1px solid var(--line);color:var(--ink)}.tsug button:hover,.tsug button:focus-visible{background:var(--hover)}.tsug b{display:block;font-size:14px;font-weight:600}.tsug span{font-size:12px;color:var(--mute)}.tsm{padding:9px 12px;font-size:12.5px;color:var(--mute)}.tsm a{color:var(--blue);font-weight:600}#tPartnerQ{width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;background:var(--bg);color:var(--ink)}
 .tsel{font-size:12.5px;color:var(--mute);margin-top:6px}
 #tRad{width:100%;accent-color:#0b5cad}
@@ -969,11 +971,12 @@ const tripHTML=()=>{const f=TR.first;
  else flt=`<h4>Muốn chơi gì</h4>${chipRow('st',[['Karaoke','Karaoke'],['Bi-a / Pickleball','Bi-a, pickleball'],['cinema','Xem phim'],['park','Công viên, đi dạo, bảo tàng']],TR.st,1)}`;
  return `<div class="thead"><h3>Hôm nay đi đâu?</h3><button class="tx" id="tClose" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button></div>
  <div class="tbody">
+ ${(()=>{const p=lpLoad();if(!p||!p.t)return'';const m=lpSummary(p);return `<div class="tplan"><div class="tph"><b>Kế hoạch gần nhất</b><span>${m.when}</span></div><div class="tpl">${esc(m.line)}</div>${p.dest?`<div class="tpl">Đã chọn: <b>${esc(p.dest.n)}</b></div>`:''}<div class="tpa"><button type="button" id="tPlan">${TR.planUsed?'Đã điền sẵn – điền lại':'Dùng lại kế hoạch này'}</button>${p.dest&&p.pick?`<button type="button" id="tPlanGo">Đi lại ${esc(p.dest.n)}</button>`:''}</div></div>`})()}
  <h4>Muốn đi đâu trước</h4>${chipRow('first',[['food','Đi ăn'],['cafe','Cà phê'],['fun','Vui chơi']],TR.first,0)}
  <h4>Điểm đón</h4><div class="tpick"><button type="button" id="tGps">Vị trí của tôi</button><button type="button" id="tMap">Chọn trên bản đồ</button></div>
  <div class="tsearch"><input id="tPlace" data-for="pick" autocomplete="off" placeholder="hoặc tìm bất kỳ địa chỉ, địa điểm nào…" value="${esc(TR.pick&&TR.pickN!=='Vị trí của tôi'?TR.pickN:'')}"><div class="tsug" hidden></div></div>
  <div class="tsel">${TR.pick?`Đã chọn: <b>${esc(TR.pickN||'điểm trên bản đồ')}</b>${TR.pickSaved?' · đã lưu cho lần sau':''}`:'Chưa chọn điểm đón'}</div>${TR.pick&&TR.pickSaved&&svGeneric(TR.pickN)?`<div class="tren"><input id="tRenN" placeholder="Đặt tên để lần sau dễ tìm (VD: Nhà mình)"><button type="button" id="tRen">Lưu tên</button></div>`:''}${svLoad().length?`<details class="tsv"><summary>Địa điểm đã lưu (${svLoad().length})</summary>${svLoad().map((p,i)=>`<div class="tsvr"><button type="button" data-svp="${i}"><b>${esc(p.n)}</b></button><button type="button" class="tsvx" data-svx="${i}" aria-label="Xoá ${esc(p.n)}">×</button></div>`).join('')}</details>`:''}
- <h4>Bán kính tìm <b id="tRadV">${TR.rad} km</b></h4><input type="range" id="tRad" min="1" max="10" step="1" value="${TR.rad}"><div class="tsel">Nếu chưa đủ 6 nơi hợp tiêu chí, web tự nới thêm 1 km mỗi lần, tối đa 10 km.</div>
+ <h4>Bán kính tìm <b id="tRadV">${TR.rad} km</b></h4><input type="range" id="tRad" min="1" max="10" step="1" value="${TR.rad}"><div class="tsel">Nếu chưa đủ 9 nơi hợp tiêu chí (cho 3 lần quay), web tự nới thêm 1 km mỗi lần, tối đa 10 km.</div>
  <h4>Đi với ai</h4>${chipRow('who',[['fam','Gia đình'],['fri','Bạn bè'],['date','Hẹn hò'],['solo','Một mình']],TR.who,0)}
  ${TR.who==='fam'||TR.who==='fri'?`<div class="tnum"><span>Số người</span><button type="button" data-n="-1">−</button><b>${TR.n}</b><button type="button" data-n="1">+</button><small>${TR.n>=5?'Sẽ ưu tiên quán rộng, có phòng riêng hoặc bàn lớn':''}</small></div>`:''}
  ${TR.who==='date'?`<div class="tpick"><button type="button" id="tPartner">${TR.partner?'Đổi nhà người ấy':'Chọn nhà người ấy trên bản đồ'}</button>${TR.partner?'<button type="button" id="tPartnerX">Bỏ qua</button>':''}</div><div class="tsearch"><input id="tPartnerQ" data-for="partner" autocomplete="off" placeholder="Nhập địa chỉ của người ấy nếu bạn là người đón" value="${esc(TR.partner?TR.partnerN:'')}"><div class="tsug" hidden></div></div><div class="tsel">${TR.partner?'Sẽ gợi ý các quán nằm dọc đường từ điểm đón tới nhà người ấy.':'Không bắt buộc. Nếu chọn, quán được gợi ý sẽ nằm dọc đường đi.'}</div>`:''}
@@ -1018,23 +1021,39 @@ function fullOk(v,kind){const big=TR.n>=5&&(TR.who==='fam'||TR.who==='fri');
  if(kind==='cafe'){if((TR.st.length||xTerms('st').length)&&!(TR.st.some(x=>v.st.includes(x))||xHit(v,'st')))return false;
   if(TR.pmax&&v.pr>TR.pmax)return false;if((TR.sp.length||xTerms('sp').length)&&!(TR.sp.some(x=>v.sp.includes(x))||xHit(v,'sp')))return false}
  return true}
-// Tìm ≥6 nơi khớp đủ tiêu chí: bắt đầu từ bán kính đã chọn, mỗi lần +1 km tới 10 km; thiếu thì bù bằng "gợi ý".
-function buildPool(){const kind=TR.first,NEED=6;let r=Math.min(TR.rad,10),full=[];
- for(;;){full=VEN.filter(v=>kindOk(v,kind)&&inArea(v,r)&&fullOk(v,kind));if(full.length>=NEED||r>=10)break;r=Math.min(10,r+1)}
+// Tìm ≥9 nơi (3 lần quay; dùng lại kế hoạch cũ thì ≥6 nơi mới + 3 nơi cũ) khớp đủ tiêu chí: bắt đầu từ bán kính đã chọn, mỗi lần +1 km tới 10 km; thiếu thì bù bằng "gợi ý".
+function buildPool(){const kind=TR.first;const EX=new Set(TR.prevUse?TR.prevShown:[]);const NEED=EX.size?6:9;const cnt=a=>a.filter(v=>!EX.has(v.n)).length;let r=Math.min(TR.rad,10),full=[];
+ for(;;){full=VEN.filter(v=>kindOk(v,kind)&&inArea(v,r)&&fullOk(v,kind));if(cnt(full)>=NEED||r>=10)break;r=Math.min(10,r+1)}
  let sug=[];
- if(full.length<NEED){const have=new Set(full.map(v=>v.n));const base=VEN.filter(v=>v.k===(kind==='fun'?v.k:kind)&&kindOk(v,kind)&&inArea(v,10)&&!have.has(v.n)&&!(kind==='food'&&avoidHit(v))&&!(v.wed&&!(TR.n>=10)));
+ if(cnt(full)<NEED){const have=new Set([...full.map(v=>v.n),...EX]);const base=VEN.filter(v=>v.k===(kind==='fun'?v.k:kind)&&kindOk(v,kind)&&inArea(v,10)&&!have.has(v.n)&&!(kind==='food'&&avoidHit(v))&&!(v.wed&&!(TR.n>=10)));
   const byRc=[...base].sort((a,b)=>(b.rc||0)-(a.rc||0)).slice(0,3);const rest=base.filter(v=>!byRc.includes(v)).sort((a,b)=>(b.r||0)-(a.r||0)||(b.rc||0)-(a.rc||0));
-  sug=[...byRc,...rest].slice(0,NEED-full.length)}
+  sug=[...byRc,...rest].slice(0,NEED-cnt(full))}
  const KL={food:'quán',cafe:'quán cà phê',fun:'chỗ vui chơi'}[kind];const km=x=>String(+x.toFixed(1)).replace('.',',');
- let note='';if(r>TR.rad&&full.length>=NEED)note=`Trong ${km(TR.rad)} km chưa đủ 6 ${KL} khớp hết tiêu chí nên mình mở rộng lên ${km(r)} km.`;
+ let note='';if(r>TR.rad&&cnt(full)>=NEED)note=`Trong ${km(TR.rad)} km chưa đủ ${NEED} ${KL} khớp hết tiêu chí nên mình mở rộng lên ${km(r)} km.`;
  if(sug.length)note=`Trong 10 km chỉ có ${full.length} ${KL} khớp hết tiêu chí. Thêm ${sug.length} ${KL} gợi ý (đã tránh món bạn không ăn được, ưu tiên nhiều đánh giá và điểm cao).`;
  TR.pool={full,sug,r,note,scope:scopeOf()};return TR.pool}
-function pick3(){const P=TR.pool||buildPool();const used=new Set(TR.sets.flatMap(s=>s.out).map(v=>v.n));
- let pool=P.full.filter(v=>!used.has(v.n)).map(v=>({v,s:score(v,areaFrom(v))})).sort((a,b)=>b.s-a.s).slice(0,14);const out=[];
+function pick3(){const P=TR.pool||buildPool();const k=TR.sets.length;const used=new Set(TR.sets.flatMap(s=>s.out).map(v=>v.n));
+ const prev=TR.prevUse?TR.prevShown:[];const ex=new Set([...used,...(k<2?prev:[])]);
+ if(prev.length&&k===2){const cand=prev.filter(n=>!used.has(n)).map(n=>VEN.find(v=>v.n===n)).filter(Boolean);for(let i=cand.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cand[i],cand[j]]=[cand[j],cand[i]]}
+  if(cand.length>=3)return{out:cand.slice(0,3).map(v=>({...v,_prev:1})),relax:'Lần quay cuối: 3 nơi chọn ngẫu nhiên trong 9 nơi đã gợi ý ở lần lên kế hoạch trước.',n:P.full.length,r:P.r}}
+ let pool=P.full.filter(v=>!ex.has(v.n)).map(v=>({v,s:score(v,areaFrom(v))})).sort((a,b)=>b.s-a.s).slice(0,14);const out=[];
  while(out.length<3&&pool.length){const w=pool.map((x,i)=>1/(i+2));const tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot,i=0;for(;i<w.length;i++){r-=w[i];if(r<=0)break}out.push(pool.splice(Math.min(i,pool.length-1),1)[0].v)}
- for(const v of P.sug){if(out.length>=3)break;if(!used.has(v.n)&&!out.some(o=>o.n===v.n))out.push({...v,_sug:1})}
- if(out.length<3){for(const v of P.full){if(out.length>=3)break;if(!out.some(o=>o.n===v.n))out.push(v)}}
+ for(const v of P.sug){if(out.length>=3)break;if(!ex.has(v.n)&&!out.some(o=>o.n===v.n))out.push({...v,_sug:1})}
+ if(out.length<3){for(const v of [...P.full,...P.sug]){if(out.length>=3)break;if(!used.has(v.n)&&!out.some(o=>o.n===v.n))out.push(v)}}
  return{out,relax:P.note,n:P.full.length,r:P.r}}
+// ---- kế hoạch gần nhất ----
+const LPK='pdp_last_plan';const PF=['first','pick','pickN','rad','scope','who','n','partner','partnerN','cu','dish','pmax','sp','avoid','st','x','xo'];
+const lpLoad=()=>{try{return JSON.parse(localStorage.getItem(LPK)||'null')}catch(_){return null}};
+const lpSave=p=>{try{localStorage.setItem(LPK,JSON.stringify(p))}catch(_){}};
+function lpStore(extra){const p=lpLoad()||{};const crit=JSON.parse(JSON.stringify(Object.fromEntries(PF.map(k=>[k,TR[k]]))));
+ if(extra==='confirm'){lpSave({...crit,t:Date.now(),shown:p.shown||[],shownPick:p.shownPick||null,dest:null,pending:[]});return}
+ if(extra==='spin'){const q=lpLoad()||{};q.pending=TR.sets.flatMap(s=>s.out).map(v=>v.n);if(q.pending.length>=9||TR.sets.length>=3){q.shown=q.pending.slice(0,9);q.shownPick=TR.pick}lpSave(q);return}
+ if(extra&&extra.dest){const q=lpLoad()||{};q.dest={n:extra.dest.n,c:extra.dest.c};if(q.pending&&q.pending.length){q.shown=q.pending.slice(-9);q.shownPick=TR.pick}lpSave(q)}}
+function lpSummary(p){const KN2={food:'Đi ăn',cafe:'Cà phê',fun:'Vui chơi'},WN={fam:'Gia đình',fri:'Bạn bè',date:'Hẹn hò',solo:'Một mình'};
+ const a=[KN2[p.first],p.pickN?'Đón: '+p.pickN:'',WN[p.who]+(p.who==='fam'||p.who==='fri'?' '+p.n+' người':''),p.who==='date'&&p.partnerN?'Người ấy: '+p.partnerN:'',[...(p.cu||[]).map(c=>CUN[c]),...(p.dish||[]),p.x&&p.x.dish].filter(Boolean).join(', '),(p.avoid||[]).length?'Tránh: '+p.avoid.map(a=>AVN[a]).join(', '):''].filter(Boolean);
+ const d=new Date(p.t);return{line:a.join(' · '),when:d.toLocaleDateString('vi-VN')+' '+d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}}
+function lpApply(){const p=lpLoad();if(!p)return;PF.forEach(k=>{if(p[k]!==undefined)TR[k]=JSON.parse(JSON.stringify(p[k]))});TR.prevShown=p.shown||[];TR.prevPick=p.shownPick;TR.planUsed=true;TR.corridor=null;
+ $('trip').innerHTML=tripHTML();drawTripPins();if(TR.pick)map.panTo(TR.pick);toast('Đã điền sẵn kế hoạch gần nhất')}
 // ---- chỗ đỗ quanh một điểm (≤200 m hoặc đủ 10 chỗ) ----
 function parkAt(c,NEED=10,MAX=200){const ok=[];SL.forEach(s=>{const dd=dist(s.c,c);if(dd<=MAX){const st=stat(s.p);if(usable(st))ok.push({s,dd,fr:1-occAt(s.i)})}});ok.sort((a,b)=>a.dd-b.dd);
  const ST=[50,80,100,120,140,160,180,200].filter(x=>x<=MAX);const fIn=r=>ok.reduce((a,x)=>a+(x.dd<=r?x.fr:0),0);const R=ST.find(r=>fIn(r)>=NEED)||MAX;const top=ok.filter(x=>x.dd<=R);
@@ -1042,17 +1061,17 @@ function parkAt(c,NEED=10,MAX=200){const ok=[];SL.forEach(s=>{const dd=dist(s.c,
  return{R,f:Math.round(fIn(R)),n:top.length,top,GR}}
 function vSub(v){const d=TR.pick?tKm(TR.pick,v.c):0;const a=[];if(v.k==='food')a.push(CUN[v.cu],prTxt(v));else if(v.st)a.push(v.st.join(', '));else a.push(KN[v.k]);if(TR.pick)a.push(d.toFixed(1).replace('.',',')+' km');return a.filter(Boolean).join(' · ')}
 function vCard(v,i){const sig=v.sig&&v.sig.length?`<div class="tsig"><b>Món nổi bật:</b> ${esc(v.sig.join(', '))}</div>`:v.dish?`<div class="tsig"><b>Món chủ đạo:</b> ${esc(v.dish.join(', '))}</div>`:'';
- return `<div class="tcard${v._sug?' sug':''}" data-i="${i}"><div class="tcn">${v._sug?'<span class="tsugb">Gợi ý</span>':''}${esc(v.n)}</div>${v._sug?'<div class="tcm">Chưa khớp đủ tiêu chí – gợi ý theo đánh giá, đã tránh món bạn không ăn được</div>':''}<div class="tcm">${v.r?`★ ${String(v.r).replace('.',',')} (${fmt(v.rc)} đánh giá) · `:''}${esc(vSub(v))}</div>${sig}${v.note?`<div class="tcm">${v.chk?'⚠ ':''}${esc(v.note)}</div>`:''}${v.sp?`<div class="ttags">${v.sp.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}<button class="tgo" data-go="${i}">Chọn nơi này</button></div>`}
+ return `<div class="tcard${v._sug?' sug':''}" data-i="${i}"><div class="tcn">${v._sug?'<span class="tsugb">Gợi ý</span>':''}${v._prev?'<span class="tsugb tprevb">Đã gợi ý lần trước</span>':''}${esc(v.n)}</div>${v._sug?'<div class="tcm">Chưa khớp đủ tiêu chí – gợi ý theo đánh giá, đã tránh món bạn không ăn được</div>':''}<div class="tcm">${v.r?`★ ${String(v.r).replace('.',',')} (${fmt(v.rc)} đánh giá) · `:''}${esc(vSub(v))}</div>${sig}${v.note?`<div class="tcm">${v.chk?'⚠ ':''}${esc(v.note)}</div>`:''}${v.sp?`<div class="ttags">${v.sp.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}<button class="tgo" data-go="${i}">Chọn nơi này</button></div>`}
 function openSlot(){let m=$('slotM');if(!m){m=document.createElement('div');m.id='slotM';m.className='slotm';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','Vòng quay chọn quán');document.body.appendChild(m)}m.classList.add('on');document.body.classList.add('sloton');return m}
 function closeSlot(){$('slotM')?.classList.remove('on');document.body.classList.remove('sloton')}
 function spinView(mode='spin'){const S=TR.sets[TR.si];const m=openSlot();const KL={food:'quán ăn',cafe:'quán cà phê',fun:'chỗ vui chơi'}[TR.first];
  m.innerHTML=`<div class="slotc"><button class="tx sx" id="sClose" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button>
  <div class="sbox"><div class="slot big"><div class="sl-top">7 7 7</div><div class="reels">${[0,1,2].map(i=>`<div class="reel"><div class="strip" id="strip${i}">${mode==='idle'?'<div>?</div>':''}</div></div>`).join('')}</div><div class="sl-led"></div></div>
  <button class="lever" id="sLever" aria-label="Quay" ${mode==='idle'?'':'disabled'}><span></span></button></div>
- <div class="smsg" id="sMsg">${mode==='idle'?`${(()=>{const P=TR.pool||{full:[],sug:[]};const tot=P.full.length+P.sug.length;const km=String(S.r).replace('.',',');return P.sug.length?`Đã có <b>${tot} lựa chọn</b> cho 2 lần quay: <b>${P.full.length}</b> ${KL} khớp hết tiêu chí trong ${km} km ${SCOPEN[P.scope||'pick']} + <b>${P.sug.length}</b> ${KL} gợi ý.<br><small>Quán gợi ý đã tránh món bạn không ăn được, ưu tiên nhiều đánh giá và điểm cao.</small>`:`Đã có <b>${tot} lựa chọn</b> khớp hết tiêu chí trong ${km} km ${SCOPEN[P.scope||'pick']}.${S.relax?'<br><small>'+esc(S.relax)+'</small>':''}`})()}<br><b class="spull">Kéo cần hoặc bấm Quay!</b>`:TR.si?'3 lựa chọn mới':'3 lựa chọn cho bạn'}</div>
+ <div class="smsg" id="sMsg">${mode==='idle'?`${(()=>{const P=TR.pool||{full:[],sug:[]};const tot=P.full.length+P.sug.length;const km=String(S.r).replace('.',',');return P.sug.length?`Đã có <b>${tot} lựa chọn</b> cho 3 lần quay: <b>${P.full.length}</b> ${KL} khớp hết tiêu chí trong ${km} km ${SCOPEN[P.scope||'pick']} + <b>${P.sug.length}</b> ${KL} gợi ý.<br><small>Quán gợi ý đã tránh món bạn không ăn được, ưu tiên nhiều đánh giá và điểm cao.</small>`:`Đã có <b>${tot} lựa chọn</b> khớp hết tiêu chí trong ${km} km ${SCOPEN[P.scope||'pick']}.${S.relax?'<br><small>'+esc(S.relax)+'</small>':''}`})()}<br><b class="spull">Kéo cần hoặc bấm Quay!</b>`:TR.si?'3 lựa chọn mới':'3 lựa chọn cho bạn'}</div>
  ${mode==='idle'?`<button class="tspin sgo" id="sGo">Quay!</button>`:''}
  ${S.relax&&mode!=='idle'?`<div class="tnote">${esc(S.relax)}</div>`:''}<div id="tCards" class="tcards"></div>
- <div class="tacts" id="tActs" hidden><button id="tAgain" ${TR.respin?'':'disabled'}>Quay lại${TR.respin?' (còn 1 lần)':''}</button><button id="tOne">Chọn giúp tôi 1 nơi</button>${TR.sets.length>1?`<button id="tPrev">${TR.si?'Xem 3 lựa chọn trước':'Xem 3 lựa chọn mới'}</button>`:''}<button id="tEdit">Sửa tiêu chí</button></div></div>`;
+ <div class="tacts" id="tActs" hidden><button id="tAgain" ${TR.respin?'':'disabled'}>${TR.respin?`Quay lại (còn ${TR.respin} lần)`:'Hết lượt quay'}</button><button id="tOne">Chọn giúp tôi 1 nơi</button>${TR.sets.length>1?TR.sets.map((x,i)=>`<button data-set="${i}" aria-pressed="${i===TR.si}">Lần ${i+1}</button>`).join(''):''}<button id="tEdit">Sửa tiêu chí</button></div></div>`;
  if(mode==='idle')return;
  for(let i=S.out.length;i<3;i++){const st=$('strip'+i);if(st)st.innerHTML='<div>—</div>'}
  const all=VEN.filter(v=>v.k===S.out[0]?.k||v.k===TR.first);const reduce=mode==='show'||matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1070,7 +1089,7 @@ function drawTripPins(list){TRIPL.clearLayers();if(TR.pick)L.marker(TR.pick,{ico
  (list||[]).forEach((v,i)=>L.marker(v.c,{icon:pinI('num','',IC_NUM(i+1)),zIndexOffset:1800}).bindTooltip(esc(v.n),{direction:'top',className:'htip'}).addTo(TRIPL));
  const pts=[TR.pick,TR.partner,...(list||[]).map(v=>v.c)].filter(Boolean);if(pts.length>1&&!isMobile())map.fitBounds(L.latLngBounds(pts),{paddingTopLeft:[420,80],paddingBottomRight:[440,90]})}
 function destIdx(v){let i=DEST.findIndex(d=>d.n===v.n);if(i<0){DEST.push({n:v.n,k:vSub(v),cat:KCAT[v.k],c:v.c,rt:v.r,rc:v.rc,tier:v.rc>=200?'nhieu':v.rc>=30?'tb':'it',trip:1});i=DEST.length-1;if(typeof nearPois==='function')nearPois()}return i}
-async function chooseVenue(v,from){closeTrip();closeSlot();TR.cur=v;TR.legFrom=from||TR.pick;TR.route=null;TR.journey=false;const i=destIdx(v);TRIPL.clearLayers();
+async function chooseVenue(v,from){closeTrip();closeSlot();if(!from)lpStore({dest:v});TR.cur=v;TR.legFrom=from||TR.pick;TR.route=null;TR.journey=false;const i=destIdx(v);TRIPL.clearLayers();
  if(TR.legFrom)L.marker(TR.legFrom,{icon:pinI('start',TR.legFrom===TR.pick?startLab():'Từ đây',IC_START),zIndexOffset:2000}).addTo(TRIPL);showDest(i)}
 const jPts=()=>{const p=[TR.legFrom];if(TR.who==='date'&&TR.partner&&TR.legFrom===TR.pick)p.push(TR.partner);p.push(TR.cur.c);return p};
 async function startJourney(){if(!TR.cur||!TR.legFrom)return;TR.journey=true;TR.route=null;destBox();const pts=jPts();TR.route=await osrmM(pts);drawRoute();destBox();
@@ -1123,9 +1142,13 @@ document.addEventListener('click',async e=>{const t=e.target;
  if(t.closest('#tPartnerX')){TR.partner=null;TR.corridor=null;$('trip').innerHTML=tripHTML();drawTripPins();return}
  if(t.closest('#tSpin')){
   if(!TR.pick){toast('Chọn điểm đón trước đã');return}if(TR.partner&&!TR.corridor){const R=await osrm(TR.pick,TR.partner);TR.corridor=R.g}
-  TR.pool=null;buildPool();const r=pick3();if(!r.out.length){toast('Không tìm được nơi nào phù hợp. Thử nới bán kính hoặc bỏ bớt tiêu chí.');return}
-  TR.sets=[r];TR.si=0;TR.respin=1;closeTrip();spinView('idle');return}
- if(t.closest('#tAgain')){if(!TR.respin)return;TR.respin=0;TR.sets.push(pick3());TR.si=TR.sets.length-1;spinView();return}
+  TR.prevUse=!!(TR.planUsed&&TR.prevShown&&TR.prevShown.length&&TR.prevPick&&TR.pick&&dist(TR.prevPick,TR.pick)<=300);if(!TR.prevUse){const p=lpLoad();if(p&&p.shown&&p.shown.length&&p.shownPick&&TR.pick&&dist(p.shownPick,TR.pick)<=300){TR.prevShown=p.shown;TR.prevUse=true}}
+  lpStore('confirm');TR.pool=null;TR.sets=[];buildPool();const r=pick3();if(!r.out.length){toast('Không tìm được nơi nào phù hợp. Thử nới bán kính hoặc bỏ bớt tiêu chí.');return}
+  TR.sets=[r];TR.si=0;TR.respin=2;lpStore('spin');closeTrip();spinView('idle');return}
+ if(t.closest('#tAgain')){if(!TR.respin)return;TR.respin--;TR.sets.push(pick3());TR.si=TR.sets.length-1;lpStore('spin');spinView();return}
+ const sn=t.closest('[data-set]');if(sn){TR.si=+sn.dataset.set;spinView('show');return}
+ if(t.closest('#tPlan')){lpApply();return}
+ if(t.closest('#tPlanGo')){const p=lpLoad();lpApply();const v=VEN.find(x=>x.n===p.dest.n)||{n:p.dest.n,c:p.dest.c,k:'food',dish:[],sp:[]};chooseVenue(v);return}
  if(t.closest('#tPrev')){TR.si=TR.si?0:TR.sets.length-1;spinView('show');return}
  if(t.closest('#tEdit')){closeSlot();openTrip();return}
  if(t.closest('#tOne')){const cs=[...document.querySelectorAll('#tCards .tcard')];if(cs.filter(c=>!c.classList.contains('out')).length<=1)return;const keep=Math.floor(Math.random()*cs.length);cs.forEach((c,i)=>{if(i!==keep)c.classList.add('out')});cs[keep].classList.add('win');toast('Chốt: '+TR.sets[TR.si].out[keep].n);return}
