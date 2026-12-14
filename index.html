@@ -548,6 +548,28 @@ button:active{transform:scale(.97)}
 .jlist em{flex:none;font-style:normal;font-size:12px;color:var(--mute)}
 .jnote{font-size:12.5px;color:var(--mute);margin:8px 0 0}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* ===== bảng chọn gọn trong 1 khung ===== */
+.tplan{display:flex;align-items:center;gap:6px;margin:0 0 4px;padding:6px 6px 6px 12px;border-radius:12px}
+.tpi{flex:1;min-width:0;display:flex;flex-direction:column}.tpi b{font-size:12px}.tpi span{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpb{flex:none;border:0;border-radius:9px;padding:6px 10px;background:var(--acc);color:#fff;font-size:12px;font-weight:600}.tpb.sec{background:light-dark(#e5ecf6,#2a3a50);color:var(--acc)}
+.tpx{flex:none;width:26px;height:26px;border:0;border-radius:13px;background:none;color:var(--mute);font-size:18px;line-height:1}.tpx:hover{background:var(--hover)}
+.trip .thead{padding:12px 14px 6px 18px}.trip .thead h3{font-size:17px}
+.trip .tbody{padding:0 18px 8px}
+.trip .tbody h4{margin:9px 0 5px;font-size:12.5px}
+.trip .tchips{gap:5px}.trip .tchips button{padding:4px 10px;font-size:12.5px;min-height:28px}
+.trip .tpick{gap:6px}.trip .tpick button{padding:6px 10px;min-height:32px;font-size:12.5px}
+.trip #tPlace,.trip #tPartnerQ,.trip .tother{margin-top:6px;padding:7px 10px;font-size:13px}
+.trip .tsel{font-size:11.5px;margin-top:4px}
+.trip .tnum{margin-top:6px}.trip .tnum button{width:28px;height:28px;font-size:15px}
+.trip #tRad{margin:0}
+.trip .tsv{margin-top:4px;font-size:12px}
+.trip .tfoot{padding:10px 18px 14px}.trip .tspin{height:44px}
+@media(min-width:861px){
+ .trip{width:min(680px,calc(100vw - 360px))!important;bottom:auto!important;max-height:calc(100vh - 24px)}
+ .tgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+ .tcol{min-width:0}
+}
+@media(max-width:860px){.trip .tchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.trip .tchips::-webkit-scrollbar{display:none}.trip .tchips button{flex:none}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>window.GMAPS_KEY="";window.GLINK_RESOLVER="";/* dán khoá Google Maps Platform (Places API New) vào đây */</script>
@@ -1050,26 +1072,27 @@ const hay=v=>v._h||(v._h=vnorm([v.n,(v.dish||[]).join(' '),(v.sig||[]).join(' ')
 const xHit=(v,nm)=>xTerms(nm).some(t=>hay(v).includes(t));
 const tripHTML=()=>{const f=TR.first;
  let flt='';
- if(f==='food')flt=`<h4>Phong cách món <small>chọn nhiều, bỏ trống = tất cả</small></h4>${chipRow('cu',Object.entries(CUN),TR.cu,1)}
-  <h4>Món muốn ăn <small>không bắt buộc</small></h4>${chipRow('dish',['Lẩu','Nướng','Hải sản','Gà','Bò','Dê','Cá','Phở','Bún/miến','Cơm/món Việt','Buffet','Pizza/mì Ý','Sushi','Ăn vặt'].map(x=>[x,x]),TR.dish,1)}
-  <h4>Giá trung bình mỗi người</h4>${chipRow('pmax',[[1,'Dưới 100k'],[2,'Dưới 200k'],[3,'Dưới 300k'],[4,'Dưới 500k'],[0,'Không giới hạn']],TR.pmax,0)}
-  <h4>Không ăn được</h4>${chipRow('avoid',[['spicy','Đồ cay'],['shell','Tôm, cua, ốc, sò… (giáp xác, thân mềm)'],['sea','Hải sản nói chung (gồm cả cá)'],['alc','Quán nhậu, bia'],['odd','Món lạ (dê, ba ba, ếch, thịt chó…)']],TR.avoid,1)}`;
+ if(f==='food')flt=`<h4>Phong cách món <small>bỏ trống = tất cả</small></h4>${chipRow('cu',Object.entries(CUN),TR.cu,1)}
+  <h4>Món muốn ăn</h4>${chipRow('dish',['Lẩu','Nướng','Hải sản','Gà','Bò','Dê','Cá','Phở','Bún/miến','Cơm/món Việt','Buffet','Pizza/mì Ý','Sushi','Ăn vặt'].map(x=>[x,x]),TR.dish,1)}
+  <h4>Giá mỗi người</h4>${chipRow('pmax',[[1,'<100k'],[2,'<200k'],[3,'<300k'],[4,'<500k'],[0,'Tuỳ']],TR.pmax,0)}
+  <h4>Không ăn được</h4>${chipRow('avoid',[['spicy','Đồ cay'],['shell','Tôm, cua, ốc, sò'],['sea','Hải sản (cả cá)'],['alc','Quán nhậu'],['odd','Món lạ']],TR.avoid,1)}`;
  else if(f==='cafe')flt=`<h4>Đồ uống</h4>${chipRow('st',['Cà phê','Trà / trà sữa','Specialty','Kem / nước ép'].map(x=>[x,x]),TR.st,1)}
   <h4>Giá mỗi người</h4>${chipRow('pmax',[[1,'Dưới 50k'],[2,'Dưới 100k'],[0,'Không giới hạn']],TR.pmax,0)}`;
  else flt=`<h4>Muốn chơi gì</h4>${chipRow('st',[['Karaoke','Karaoke'],['Bi-a / Pickleball','Bi-a, pickleball'],['cinema','Xem phim'],['park','Công viên, đi dạo, bảo tàng']],TR.st,1)}`;
  return `<div class="thead"><h3>Hôm nay đi đâu?</h3><button class="tclose" id="tClose" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button></div>
  <div class="tbody">
- ${(()=>{const p=lpLoad();if(!p||!p.t)return'';const m=lpSummary(p);return `<div class="tplan"><div class="tph"><b>Kế hoạch gần nhất</b><span>${m.when}</span></div><div class="tpl">${esc(m.line)}</div>${p.dest?`<div class="tpl">Đã chọn: <b>${esc(p.dest.n)}</b></div>`:''}<div class="tpa"><button type="button" id="tPlan">${TR.planUsed?'Đã điền sẵn – điền lại':'Dùng lại kế hoạch này'}</button>${p.dest&&p.pick?`<button type="button" id="tPlanGo">Đi lại ${esc(p.dest.n)}</button>`:''}</div></div>`})()}
+ ${(()=>{const p=lpLoad();if(!p||!p.t)return'';const m=lpSummary(p);return `<div class="tplan"><div class="tpi"><b>Kế hoạch gần nhất</b><span title="${esc(m.full)}">${esc(m.line)}${p.dest?' · '+esc(p.dest.n):''}</span></div><button type="button" class="tpb" id="tPlan">${TR.planUsed?'Điền lại':'Dùng lại'}</button>${p.dest&&p.pick?`<button type="button" class="tpb sec" id="tPlanGo" title="Đi lại ${esc(p.dest.n)}">Đi lại</button>`:''}<button type="button" class="tpx" id="tPlanX" aria-label="Xoá kế hoạch gần nhất">×</button></div>`})()}
+ <div class="tgrid"><div class="tcol">
  <h4>Muốn đi đâu trước</h4>${chipRow('first',[['food','Đi ăn'],['cafe','Cà phê'],['fun','Vui chơi']],TR.first,0)}
  <h4>Điểm đón</h4><div class="tpick"><button type="button" id="tGps">Vị trí của tôi</button><button type="button" id="tMap">Chọn trên bản đồ</button></div>
- <div class="tsearch"><input id="tPlace" data-for="pick" autocomplete="off" placeholder="hoặc tìm bất kỳ địa chỉ, địa điểm nào…" value="${esc(TR.pick&&TR.pickN!=='Vị trí của tôi'?TR.pickN:'')}"><div class="tsug" hidden></div></div>
+ <div class="tsearch"><input id="tPlace" data-for="pick" autocomplete="off" placeholder="Tìm địa chỉ hoặc dán link Google Maps" value="${esc(TR.pick&&TR.pickN!=='Vị trí của tôi'?TR.pickN:'')}"><div class="tsug" hidden></div></div>
  <div class="tsel">${TR.pick?`Đã chọn: <b>${esc(TR.pickN||'điểm trên bản đồ')}</b>${TR.pickSaved?' · đã lưu cho lần sau':''}`:'Chưa chọn điểm đón'}</div>${TR.pick&&TR.pickSaved&&svGeneric(TR.pickN)?`<div class="tren"><input id="tRenN" placeholder="Đặt tên để lần sau dễ tìm (VD: Nhà mình)"><button type="button" id="tRen">Lưu tên</button></div>`:''}${svLoad().length?`<details class="tsv"><summary>Địa điểm đã lưu (${svLoad().length})</summary>${svLoad().map((p,i)=>`<div class="tsvr"><button type="button" data-svp="${i}"><b>${esc(p.n)}</b></button><button type="button" class="tsvx" data-svx="${i}" aria-label="Xoá ${esc(p.n)}">×</button></div>`).join('')}</details>`:''}
- <h4>Bán kính tìm <b id="tRadV">${TR.rad} km</b></h4><input type="range" id="tRad" min="1" max="10" step="1" value="${TR.rad}"><div class="tsel">Nếu chưa đủ 9 nơi hợp tiêu chí (cho 3 lần quay), web tự nới thêm 1 km mỗi lần, tối đa 10 km.</div>
+ <h4 title="Chưa đủ 9 nơi hợp tiêu chí thì web tự nới thêm 1 km mỗi lần, tối đa 10 km">Bán kính tìm <b id="tRadV">${TR.rad} km</b></h4><input type="range" id="tRad" min="1" max="10" step="1" value="${TR.rad}">
  <h4>Đi với ai</h4>${chipRow('who',[['fam','Gia đình'],['fri','Bạn bè'],['date','Hẹn hò'],['solo','Một mình']],TR.who,0)}
  ${TR.who==='fam'||TR.who==='fri'?`<div class="tnum"><span>Số người</span><button type="button" data-n="-1">−</button><b>${TR.n}</b><button type="button" data-n="1">+</button><small>${TR.n>=5?'Sẽ ưu tiên quán rộng, có phòng riêng hoặc bàn lớn':''}</small></div>`:''}
- ${TR.who==='date'?`<div class="tpick"><button type="button" id="tPartner">${TR.partner?'Đổi nhà người ấy':'Chọn nhà người ấy trên bản đồ'}</button>${TR.partner?'<button type="button" id="tPartnerX">Bỏ qua</button>':''}</div><div class="tsearch"><input id="tPartnerQ" data-for="partner" autocomplete="off" placeholder="Nhập địa chỉ của người ấy nếu bạn là người đón" value="${esc(TR.partner?TR.partnerN:'')}"><div class="tsug" hidden></div></div><div class="tsel">${TR.partner?'Sẽ gợi ý các quán nằm dọc đường từ điểm đón tới nhà người ấy.':'Không bắt buộc. Nếu chọn, quán được gợi ý sẽ nằm dọc đường đi.'}</div>`:''}
+ ${TR.who==='date'?`<div class="tpick"><button type="button" id="tPartner">${TR.partner?'Đổi nhà người ấy':'Chọn nhà người ấy trên bản đồ'}</button>${TR.partner?'<button type="button" id="tPartnerX">Bỏ qua</button>':''}</div><div class="tsearch"><input id="tPartnerQ" data-for="partner" autocomplete="off" placeholder="Nhập địa chỉ của người ấy nếu bạn là người đón" value="${esc(TR.partner?TR.partnerN:'')}"><div class="tsug" hidden></div></div>${TR.partner?'':'<div class=\"tsel\">Không bắt buộc. Nếu chọn, quán được gợi ý sẽ nằm dọc đường đi.</div>'}`:''}
  ${TR.who==='date'&&TR.partner?`<h4>Phạm vi tìm</h4>${chipRow('scope',[['pick','Quanh điểm đón'],['partner','Quanh nhà người ấy'],['route','Dọc đường đón → nhà người ấy'],['all','Cả 3 vùng']],TR.scope,0)}`:''}
- ${flt}
+ </div><div class="tcol">${flt}</div></div>
  </div><div class="tfoot"><button class="tspin" id="tSpin">Xác nhận</button></div>`};
 function setTripMode(on){window.TRIPMODE=!!on;document.body.classList.toggle('tripmode',!!on);
  const show={lot:['tong','bai','dd'].includes(VIEW),fuel:['tong','nl'].includes(VIEW),ev:['tong','nl'].includes(VIEW),dest:['tong','dd','ks'].includes(VIEW),open:['tong','trong'].includes(VIEW)};
@@ -1148,7 +1171,7 @@ function lpStore(extra){const p=lpLoad()||{};const crit=JSON.parse(JSON.stringif
  if(extra&&extra.dest){const q=lpLoad()||{};q.dest={n:extra.dest.n,c:extra.dest.c};if(q.pending&&q.pending.length){q.shown=q.pending.slice(-9);q.shownPick=TR.pick}lpSave(q)}}
 function lpSummary(p){const KN2={food:'Đi ăn',cafe:'Cà phê',fun:'Vui chơi'},WN={fam:'Gia đình',fri:'Bạn bè',date:'Hẹn hò',solo:'Một mình'};
  const a=[KN2[p.first],p.pickN?'Đón: '+p.pickN:'',WN[p.who]+(p.who==='fam'||p.who==='fri'?' '+p.n+' người':''),p.who==='date'&&p.partnerN?'Người ấy: '+p.partnerN:'',[...(p.cu||[]).map(c=>CUN[c]),...(p.dish||[]),p.x&&p.x.dish].filter(Boolean).join(', '),(p.avoid||[]).length?'Tránh: '+p.avoid.map(a=>AVN[a]).join(', '):''].filter(Boolean);
- const d=new Date(p.t);return{line:a.join(' · '),when:d.toLocaleDateString('vi-VN')+' '+d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}}
+ const short=[KN2[p.first],p.pickN,[...(p.dish||[]),p.x&&p.x.dish].filter(Boolean).join(', ')||[...(p.cu||[]).map(c=>CUN[c])].join(', '),WN[p.who]].filter(Boolean);const d=new Date(p.t);return{line:short.join(' · '),full:a.join(' · '),when:d.toLocaleDateString('vi-VN')+' '+d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}}
 function lpApply(){const p=lpLoad();if(!p)return;PF.forEach(k=>{if(p[k]!==undefined)TR[k]=JSON.parse(JSON.stringify(p[k]))});TR.prevShown=p.shown||[];TR.prevPick=p.shownPick;TR.planUsed=true;TR.corridor=null;
  $('trip').innerHTML=tripHTML();drawTripPins();if(TR.pick)map.panTo(TR.pick);toast('Đã điền sẵn kế hoạch gần nhất')}
 // ---- chỗ đỗ quanh một điểm (≤200 m hoặc đủ 10 chỗ) ----
@@ -1256,6 +1279,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   TR.sets=[r];TR.si=0;TR.respin=2;lpStore('spin');closeTrip();spinView('idle');return}
  if(t.closest('#tAgain')){doRespin();return}
  const sn=t.closest('[data-set]');if(sn){TR.si=+sn.dataset.set;spinView('show');return}
+ if(t.closest('#tPlanX')){try{localStorage.removeItem(LPK)}catch(_){}TR.planUsed=false;TR.prevShown=[];$('trip').innerHTML=tripHTML();toast('Đã xoá kế hoạch gần nhất');return}
  if(t.closest('#tPlan')){lpApply();return}
  if(t.closest('#tPlanGo')){const p=lpLoad();lpApply();const v=VEN.find(x=>x.n===p.dest.n)||{n:p.dest.n,c:p.dest.c,k:'food',dish:[],sp:[]};chooseVenue(v);return}
  if(t.closest('#tPrev')){TR.si=TR.si?0:TR.sets.length-1;spinView('show');return}
