@@ -359,6 +359,18 @@ details.more[open]>summary::before{transform:rotate(45deg)}
 }
 </style>
 <style>
+/* ---- bảng trái tối giản ---- */
+@media(min-width:861px){
+ .panel{width:300px;bottom:auto;max-height:50vh}
+ body.tripmode .panel,.panel.tall{max-height:calc(100vh - 170px)}
+ .phead{padding:12px 16px 8px}.phead h2{font-size:16px}.phead p{font-size:12px}
+ #pbody{padding-left:14px;padding-right:14px}
+ .panel .row{padding-top:6px;padding-bottom:6px;gap:10px}
+ .panel .row .ic{width:30px;height:30px}
+ .layers.shift{left:324px}
+}
+.mstat{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:2px 0 8px}.mstat span{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mute);background:var(--hover);border-radius:10px;padding:6px 2px;line-height:1.2;text-align:center}.mstat b{font-size:16px;font-weight:700}
+.mfree{font-size:13px;margin:0 0 6px}.mnote{font-size:12px;color:var(--mute);margin:0 0 8px}.mnote summary{cursor:pointer;color:var(--blue)}
 /* ---- vòng quay ---- */
 .slotm{position:fixed;inset:0;z-index:2000;background:rgba(10,20,35,.6);display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px)}
 .slotm.on{display:flex;animation:pop .18s ease-out}
@@ -402,7 +414,7 @@ body.tripmode .chips{opacity:.35}
 .trip{display:none;flex-direction:column;top:12px;right:12px;bottom:12px;width:420px;background:var(--bg);border-radius:18px;box-shadow:var(--sh2);z-index:1600;overflow:hidden}
 .trip.on{display:flex;animation:pop .16s ease-out}
 .thead{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 8px 22px}.thead h3{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
-.tx{border:0;width:36px;height:36px;border-radius:18px;background:var(--hover);display:grid;place-items:center;color:var(--mute)}.tx svg{width:18px;height:18px;fill:currentColor}
+.tclose{border:0;width:36px;height:36px;border-radius:18px;background:var(--hover);display:grid;place-items:center;color:var(--mute);flex:none}.tclose svg{width:18px;height:18px;fill:currentColor}
 .tbody{flex:1;overflow:auto;padding:0 22px 16px}
 .tbody h4{margin:16px 0 8px;font-size:13.5px;font-weight:600;display:flex;gap:6px;align-items:baseline}.tbody h4 small{font-weight:400;color:var(--mute);font-size:12px}
 .tchips{display:flex;flex-wrap:wrap;gap:6px}
@@ -775,7 +787,7 @@ const zoomRoad=n=>flyB(L.latLngBounds(P.filter(p=>p.road===n).flatMap(p=>p.pts))
 const CHIPS=[['tong','Tổng quan','area','#46505a'],['duoc','Được đỗ','P','#17803d'],['cam','Cấm đỗ','ban','#c8231b'],['bai','Bãi đỗ','P','#0b5cad'],['nl','Xăng & sạc','fuel','#d26a00'],['dd','Địa điểm','star','#7b3fd0'],['ks','Khảo sát đoạn','road','#0b5cad']];
 const CGRP={duoc:1,bai:1,ks:1};$('chips').innerHTML=CHIPS.map(([k,v,i,c])=>(CGRP[k]?'<span class="csep" aria-hidden="true"></span>':'')+`<button class="chip" data-v="${k}" aria-pressed="${k===VIEW}" style="--c:${c}"><svg viewBox="0 0 24 24">${ICON[i].replace(/#fff/g,'currentColor')}</svg>${v}</button>`).join('');
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;setView(b.dataset.v)});
-function setView(v){VIEW=v;SELB=null;if(pinB){pinB=null;clearBlk()}try{localStorage.setItem('pdp_view',v)}catch(_){};openPanel();render();$('pbody').scrollTop=0;
+function setView(v){VIEW=v;$('panel')?.classList.toggle('tall',v==='dd');SELB=null;if(pinB){pinB=null;clearBlk()}try{localStorage.setItem('pdp_view',v)}catch(_){};openPanel();render();$('pbody').scrollTop=0;
  const show={lot:['tong','bai','dd'].includes(v),fuel:['tong','nl'].includes(v),ev:['tong','nl'].includes(v),dest:['tong','dd','ks'].includes(v),open:['tong','trong'].includes(v)};
  for(const k in show)show[k]&&!window.TRIPMODE?grp[k].addTo(map):grp[k].remove();if(typeof drawDest==='function')drawDest();if(v!=='dd'){grp.ring.clearLayers();NEAR=null}syncLines();drawSlots()}
 try{const s=localStorage.getItem('pdp_view');if(s&&CHIPS.some(c=>c[0]===s))VIEW=s}catch(_){}
@@ -793,8 +805,8 @@ function render(){
  if(SELB){document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===VIEW));blkBox();return}
  document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===VIEW));
  const c=cnt(),R=byRoad();let h='';
- if(VIEW==='tong'){head(`${fmt(c.allow+c.free+c.small)} ô đỗ dùng được lúc ${hm(T)}`,`Phường Phan Đình Phùng · ${fmt(SL.length)} ô lý thuyết trên ${fmt(new Set(P.map(p=>p.road)).size)} tuyến phố`);
-  h=`<div class="stats"><div class="stat"><b style="color:${COL.allow}">${fmt(c.allow)}</b><span>Được đỗ – có căn cứ</span></div><div class="stat"><b style="color:${COL.free}">${fmt(c.free)}</b><span>Chưa có quy định riêng</span></div><div class="stat"><b style="color:${COL.bantime}">${fmt(c.bantime)}</b><span>Đang trong giờ cấm</span></div><div class="stat"><b style="color:${COL.ban}">${fmt(c.ban)}</b><span>Cấm cả ngày</span></div></div><div class="note" style="background:light-dark(#e8f0fe,#22324a);color:inherit">Ước còn khoảng <b>${fmt(Math.round(SL.reduce((a,s)=>a+(usable(stat(s.p))?1-occAt(s.i):0),0)))}</b> chỗ trống lúc ${hm(T)} ${DAYN[DAY]} (theo mức đông giả định của từng khu vực).</div><div class="note">${fmt(c.small)} ô trên đường nhỏ chưa có tên (chưa rõ bề rộng – cần kiểm tra). ${fmt(c.check)} ô trên quốc lộ, trục chính không tính vào sức chứa. Đây là sức chứa lý thuyết – chưa có cảm biến xe thực tế. Phóng to sát để thấy từng ô đỗ.</div><div class="sec">Tuyến nhiều chỗ nhất</div>`+R.sort((a,b)=>(b.allow+b.free)-(a.allow+a.free)).slice(0,10).map(o=>roadRow(o,'ok')).join('')}
+ if(VIEW==='tong'){head(`${fmt(c.allow+c.free+c.small)} ô đỗ lúc ${hm(T)}`,`P. Phan Đình Phùng · ${fmt(new Set(P.map(p=>p.road)).size)} tuyến phố`);
+  h=`<div class="mstat"><span><b style="color:${COL.allow}">${fmt(c.allow)}</b>được đỗ</span><span><b style="color:${COL.free}">${fmt(c.free)}</b>chưa quy định</span><span><b style="color:${COL.bantime}">${fmt(c.bantime)}</b>cấm giờ</span><span><b style="color:${COL.ban}">${fmt(c.ban)}</b>cấm</span></div><div class="mfree">≈ <b>${fmt(Math.round(SL.reduce((a,s)=>a+(usable(stat(s.p))?1-occAt(s.i):0),0)))}</b> chỗ trống lúc ${hm(T)} ${DAYN[DAY]}</div><details class="mnote"><summary>Ghi chú số liệu</summary>${fmt(c.small)} ô trên đường nhỏ chưa có tên (cần kiểm tra bề rộng). ${fmt(c.check)} ô trên quốc lộ, trục chính không tính. Sức chứa lý thuyết, mức đông là giả định theo khu vực.</details><div class="sec">Tuyến nhiều chỗ nhất</div>`+R.sort((a,b)=>(b.allow+b.free)-(a.allow+a.free)).slice(0,5).map(o=>roadRow(o,'ok')).join('')}
  if(VIEW==='ks'){const LS=SEG.filter(sg=>KSF==='small'?sg.base==='small':sg.base!=='small');const N=LS.length,cs={none:0,ok:0,ban:0,bantime:0};LS.forEach(sg=>cs[svState(sg.id)]++);const done=N-cs.none,nloc=Object.keys(SURVL).length+POIL.length;
   head(`Khảo sát: ${done}/${N} đoạn đã kiểm tra`,'Đi kiểm tra biển báo từng đoạn. Bấm số đoạn trên bản đồ (hoặc trong danh sách) để ghi kết quả.');
   h=`<div class="prog">${['ok','bantime','ban'].map(k=>cs[k]?`<i style="width:${cs[k]/N*100}%;background:${SVC[k]}"></i>`:'').join('')}</div>
@@ -973,7 +985,7 @@ const tripHTML=()=>{const f=TR.first;
   <h4>Giá mỗi người</h4>${chipRow('pmax',[[1,'Dưới 50k'],[2,'Dưới 100k'],[0,'Không giới hạn']],TR.pmax,0)}
   <h4>Không gian</h4>${chipRow('sp',['Thoáng mát','Ấm cúng','Yên tĩnh','Vui nhộn'].map(x=>[x,x]),TR.sp,1)}`;
  else flt=`<h4>Muốn chơi gì</h4>${chipRow('st',[['Karaoke','Karaoke'],['Bi-a / Pickleball','Bi-a, pickleball'],['cinema','Xem phim'],['park','Công viên, đi dạo, bảo tàng']],TR.st,1)}`;
- return `<div class="thead"><h3>Hôm nay đi đâu?</h3><button class="tx" id="tClose" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button></div>
+ return `<div class="thead"><h3>Hôm nay đi đâu?</h3><button class="tclose" id="tClose" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button></div>
  <div class="tbody">
  ${(()=>{const p=lpLoad();if(!p||!p.t)return'';const m=lpSummary(p);return `<div class="tplan"><div class="tph"><b>Kế hoạch gần nhất</b><span>${m.when}</span></div><div class="tpl">${esc(m.line)}</div>${p.dest?`<div class="tpl">Đã chọn: <b>${esc(p.dest.n)}</b></div>`:''}<div class="tpa"><button type="button" id="tPlan">${TR.planUsed?'Đã điền sẵn – điền lại':'Dùng lại kế hoạch này'}</button>${p.dest&&p.pick?`<button type="button" id="tPlanGo">Đi lại ${esc(p.dest.n)}</button>`:''}</div></div>`})()}
  <h4>Muốn đi đâu trước</h4>${chipRow('first',[['food','Đi ăn'],['cafe','Cà phê'],['fun','Vui chơi']],TR.first,0)}
@@ -1074,7 +1086,7 @@ function vCard(v,i){const sig=v.sig&&v.sig.length?`<div class="tsig"><b>Món n�
 function openSlot(){let m=$('slotM');if(!m){m=document.createElement('div');m.id='slotM';m.className='slotm';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','Vòng quay chọn quán');document.body.appendChild(m)}m.classList.add('on');document.body.classList.add('sloton');return m}
 function closeSlot(){$('slotM')?.classList.remove('on');document.body.classList.remove('sloton')}
 function spinView(mode='spin'){const S=TR.sets[TR.si];const m=openSlot();const KL={food:'quán ăn',cafe:'quán cà phê',fun:'chỗ vui chơi'}[TR.first];
- m.innerHTML=`<div class="slotc"><button class="tx sx" id="sClose" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button>
+ m.innerHTML=`<div class="slotc"><button class="tclose sx" id="sClose" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button>
  <div class="sbox"><div class="slot big"><div class="sl-top">7 7 7</div><div class="reels">${[0,1,2].map(i=>`<div class="reel"><div class="strip" id="strip${i}">${mode==='idle'?'<div>?</div>':''}</div></div>`).join('')}</div><div class="sl-led"></div></div>
  <button class="lever" id="sLever" aria-label="Quay" ${mode==='idle'?'':'disabled'}><span></span></button></div>
  <div class="smsg" id="sMsg">${mode==='idle'?`${(()=>{const P=TR.pool||{full:[],sug:[]};const tot=P.full.length+P.sug.length;const km=String(S.r).replace('.',',');return P.sug.length?`Đã có <b>${tot} lựa chọn</b> cho 3 lần quay: <b>${P.full.length}</b> ${KL} khớp hết tiêu chí trong ${km} km ${SCOPEN[P.scope||'pick']} + <b>${P.sug.length}</b> ${KL} gợi ý.<br><small>Quán gợi ý đã tránh món bạn không ăn được, ưu tiên nhiều đánh giá và điểm cao.</small>`:`Đã có <b>${tot} lựa chọn</b> khớp hết tiêu chí trong ${km} km ${SCOPEN[P.scope||'pick']}.${S.relax?'<br><small>'+esc(S.relax)+'</small>':''}`})()}<br><b class="spull">Kéo cần hoặc bấm Quay!</b>`:TR.si?'3 lựa chọn mới':'3 lựa chọn cho bạn'}</div>
