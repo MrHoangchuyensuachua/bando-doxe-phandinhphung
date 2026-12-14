@@ -525,6 +525,7 @@ button:active{transform:scale(.97)}
 .jroute .js:not(:last-child)::after{content:"";position:absolute;left:5px;top:14px;bottom:0;width:2px;background:light-dark(#e3e5e8,#3a3d42);border-radius:1px}
 .jroute .js i{flex:none;width:12px;height:12px;border-radius:50%;margin-top:3px;background:#34c759;box-shadow:0 0 0 3px light-dark(#fff,#1f2023)}
 .jroute .js.l i{background:#ff2d55}.jroute .js.d i{background:#ff3b30;border-radius:3px}
+.jroute .js[style] i{background:var(--lc)}.jroute .js[style]::before{content:"";position:absolute;left:5px;top:-10px;height:12px;width:2px;background:var(--lc);border-radius:1px}
 .jroute small{display:block;font-size:11px;color:var(--mute)}.jroute b{display:block;font-size:13.5px;font-weight:600;line-height:1.3}.jroute em{display:block;font-style:normal;font-size:11.5px;color:var(--mute);margin-top:1px}
 .jstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 12px}
 .jstats div{background:light-dark(#f5f5f7,#25272b);border-radius:12px;padding:8px 6px;text-align:center}
@@ -1228,13 +1229,19 @@ async function chooseVenue(v,from){TR.legFromN=from?(TR.cur?.n||'Điểm trướ
 function fitTrip(pts){pts=pts.filter(Boolean);if(!pts.length)return;const m=isMobile();
  map.flyToBounds(L.latLngBounds(pts),{duration:.7,maxZoom:15.5,paddingTopLeft:[m?30:360,m?90:110],paddingBottomRight:[m?30:60,m?window.innerHeight*.5:120]})}
 const jPts=()=>{const p=[TR.legFrom];if(TR.who==='date'&&TR.partner&&TR.legFrom===TR.pick)p.push(TR.partner);p.push(TR.cur.c);return p};
-async function startJourney(){if(!TR.cur||!TR.legFrom)return;TR.journey=true;TR.route=null;destBox();const pts=jPts();TR.route=await osrmM(pts);drawRoute();destBox();
+const LEGC={love:'#ff2d55',food:'#007aff',next:['#af52de','#ff9500','#34c759','#5856d6']};
+async function startJourney(){if(!TR.cur||!TR.legFrom)return;TR.journey=true;TR.route=null;destBox();const pts=jPts();
+ const legs=await Promise.all(pts.slice(1).map((p,i)=>osrm(pts[i],p)));
+ const via=pts.length===3,isNext=TR.legFrom!==TR.pick;const nc=LEGC.next[(TR.hop=(TR.hop||0)+(isNext?1:0))%LEGC.next.length];
+ TR.route={g:legs.flatMap(l=>l.g),km:legs.reduce((a,l)=>a+l.km,0),min:legs.reduce((a,l)=>a+l.min,0),real:legs.every(l=>l.real),
+  legs:legs.map((l,i)=>({km:l.km,min:l.min,g:l.g,color:via&&i===0?LEGC.love:isNext?nc:LEGC.food}))};
+ drawRoute();destBox();
  fitTrip([...TR.route.g,NEAR?L.latLng(TR.cur.c).toBounds(NEAR.R*2).getNorthEast():null])}
 function partnerPark(){const pk=parkAt(TR.partner);TR.ppk=pk;
  return `<div class="jpark"><div class="jpk-h"><i></i>Chỗ đỗ đón người ấy<b>${pk.n?`~${pk.f} trống · ${pk.R} m`:'Không có ô đỗ'}</b></div>${pk.n?`<ul class="jlist">${pk.GR.slice(0,3).map(o=>`<li><button data-go="${o.c[0]},${o.c[1]},19"><div><b>${esc(o.seg.road)}</b><span>cách ${Math.round(o.d)} m · ${o.side===1?'bên phải':'bên trái'} hướng ${esc(o.seg.to)}</span></div><em>~${Math.round(o.f)}/${o.n}</em></button></li>`).join('')}</ul>`:`<p class="jnote">Trong 200 m không có ô đỗ hợp lệ – nên dừng nhanh đón rồi đi.</p>`}</div>`}
 function drawRoute(){TRIPL.clearLayers();const R=TR.route;if(!TR.cur)return;
- if(R){L.polyline(R.g,{color:'#fff',weight:10,opacity:.95}).addTo(TRIPL);L.polyline(R.g,{color:'#0b5cad',weight:6,opacity:.95}).addTo(TRIPL);
-  L.polyline(R.g,{color:'#7fb8ff',weight:2,opacity:.9,dashArray:'2 14',className:'rflow'}).addTo(TRIPL)}
+ if(R){const segs=R.legs&&R.legs[0]&&R.legs[0].g?R.legs:[{g:R.g,color:LEGC.food}];segs.forEach(l=>L.polyline(l.g,{color:'#fff',weight:10,opacity:.95}).addTo(TRIPL));
+  segs.forEach(l=>{L.polyline(l.g,{color:l.color,weight:6,opacity:.95}).addTo(TRIPL);L.polyline(l.g,{color:'#fff',weight:1.6,opacity:.75,dashArray:'2 12'}).addTo(TRIPL)})}
  L.marker(TR.legFrom,{icon:pinI('start',TR.legFrom===TR.pick?startLab():'Từ: '+esc(TR.legFromN||'điểm trước'),IC_START),zIndexOffset:2000}).addTo(TRIPL);
  if(R&&jPts().length===3){L.marker(TR.partner,{icon:pinI('love','Đón người ấy',IC_LOVE),zIndexOffset:1900}).addTo(TRIPL);const pk=parkAt(TR.partner);
   L.circle(TR.partner,{radius:pk.R,color:'#c2185b',weight:1.5,dashArray:'6 6',fillColor:'#c2185b',fillOpacity:.05,interactive:false}).addTo(TRIPL);
@@ -1249,9 +1256,9 @@ function tripBox(){if(!TR.cur||DEST[DESTI]?.n!==TR.cur.n)return'';const R=TR.rou
  const sub=[v.k==='food'?CUN[v.cu]:KN[v.k],v.k==='food'?prTxt(v)+'/người':'',v.r?`★ ${String(v.r).replace('.',',')} · ${fmt(v.rc)} đánh giá`:''].filter(Boolean).join(' · ');
  let h=`<div class="tripbox"><section class="jc"><header class="jc-hd"><small>${TR.journey?'Đang đi tới':'Điểm đến đã chọn'}</small><h3>${esc(v.n)}</h3><p>${esc(sub)}</p></header>`;
  if(TR.legFrom){
-  const stp=(c,lab,name,meta)=>`<li class="js ${c}"><i></i><div><small>${lab}</small><b>${esc(name)}</b>${meta?`<em>${meta}</em>`:''}</div></li>`;
+  const lc=i=>R&&R.legs&&R.legs[i]?R.legs[i].color:'';const stp=(c,lab,name,meta,col)=>`<li class="js ${c}"${col?` style="--lc:${col}"`:''}><i></i><div><small>${lab}</small><b>${esc(name)}</b>${meta?`<em>${meta}</em>`:''}</div></li>`;
   const L0=R&&R.legs?R.legs[0]:null,L1=R&&R.legs&&via?R.legs[1]:null;
-  h+=`<ol class="jroute">${stp('s',TR.legFrom===TR.pick?'Điểm đón':'Xuất phát',TR.legFrom===TR.pick?(TR.pickN||'Điểm đón'):(TR.legFromN||'Điểm trước'))}${via?stp('l','Đón người ấy',TR.partnerN||'Nhà người ấy',L0?`${fmtK(L0.km)} km · ${L0.min} phút`:''):''}${stp('d','Điểm đến',v.n,via&&L1?`${fmtK(L1.km)} km · ${L1.min} phút`:(!via&&L0?`${fmtK(L0.km)} km · ${L0.min} phút`:''))}</ol>`;
+  h+=`<ol class="jroute">${stp('s',TR.legFrom===TR.pick?'Điểm đón':'Xuất phát',TR.legFrom===TR.pick?(TR.pickN||'Điểm đón'):(TR.legFromN||'Điểm trước'))}${via?stp('l','Đón người ấy',TR.partnerN||'Nhà người ấy',L0?`${fmtK(L0.km)} km · ${L0.min} phút`:'',lc(0)):''}${stp('d','Điểm đến',v.n,via&&L1?`${fmtK(L1.km)} km · ${L1.min} phút`:(!via&&L0?`${fmtK(L0.km)} km · ${L0.min} phút`:''),lc(via?1:0))}</ol>`;
   const km=R?R.km:estKm,mn=R?R.min:Math.max(2,Math.round(estKm/22*60+2));
   h+=`<div class="jstats"><div><b>${fmtK(km)}</b><span>km${R&&R.real?'':' (ước)'}</span></div><div><b>${mn}</b><span>phút</span></div><div><b>${TR.journey&&NEAR?'~'+Math.round(NEAR.top.reduce((a,x)=>a+x.fr,0)):'–'}</b><span>chỗ đỗ trống</span></div></div>`;
   if(!TR.journey)h+=`<button class="jbtn pri" data-trip="go"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Bắt đầu hành trình</button>`;
