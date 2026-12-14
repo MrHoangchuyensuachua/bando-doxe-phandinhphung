@@ -415,18 +415,68 @@ const KX=111320*Math.cos(21.59*Math.PI/180),KY=111320;
 const dist=(a,b)=>Math.hypot((a[0]-b[0])*KY,(a[1]-b[1])*KX);
 const isMobile=()=>matchMedia('(max-width:860px)').matches;
 /* ---------- reference data (sources listed in the "Nguồn" tab) ---------- */
-const FUEL_PRICE={eff:'15h00 ngày 3/12/2026',next:'15h00 thứ Năm 10/12/2026',rows:[['Xăng E10 RON 95-V',20880],['Xăng E10 RON 95-III',18580],['Xăng E5 RON 92-II',17840],['Dầu DO 0,001S-V',26880],['Dầu DO 0,05S-II',24780]]};
+const FUEL_PRICE={eff:'15h00 ngày 10/12/2026',next:'15h00 thứ Năm 17/12/2026 (dự kiến)',rows:[['Xăng E10 RON 95-V',21030],['Xăng E10 RON 95-III',18730],['Xăng E5 RON 92-II',17920],['Dầu DO 0,001S-V',25900],['Dầu DO 0,05S-II',23800]]};
 const FUEL=[
- {n:'Petrolimex (OSM)',b:'Petrolimex',c:[21.57096,105.82824],a:'Gần nút Thống Nhất – Phan Đình Phùng',acc:'OSM'},
- {n:'PV Oil (OSM)',b:'PV Oil',c:[21.57509,105.82925],a:'Đường Thống Nhất',acc:'OSM'},
- {n:'Cửa hàng xăng dầu 309 Lương Ngọc Quyến',b:'Petrolimex (CH số 1)',c:[21.5931,105.8257],a:'309 Lương Ngọc Quyến',acc:'Vị trí suy ra từ số nhà – gần đúng'},
- {n:'Cây xăng (OSM, chưa rõ hãng)',b:'',c:[21.57493,105.81325],a:'Khu Tân Thịnh cũ',acc:'OSM'},
- {n:'Petrolimex (OSM) – lân cận',b:'Petrolimex',c:[21.55924,105.82823],a:'Ngoài ranh giới phường, phía nam',acc:'OSM'}];
-const FUEL_UNPLACED=['Kios xăng dầu số 2 – 335 đường Bắc Kạn','Petrolimex cửa hàng số 26 – 3/1 đường Bắc Kạn','Cửa hàng xăng dầu X73 Quân khu 1 – đường Quang Trung','Cây xăng Túc Duyên'];
+ {"n": "PVOIL CHXD TÂN THỊNH", "b": "PV Oil", "c": [21.5751, 105.82925], "a": "Thống Nhất", "acc": "★ 3,5 (31) · Đóng cửa 23:00", "i": 1},
+ {"n": "Cửa hàng Xăng dầu Petrolimex Số 05", "b": "Petrolimex", "c": [21.59817, 105.83641], "a": "Theo vị trí Google Maps", "acc": "★ 3,7 (145) · Mở 24/7", "i": 1},
+ {"n": "Cửa hàng Xăng dầu Petrolimex Số 10", "b": "Petrolimex", "c": [21.58516, 105.84818], "a": "Theo vị trí Google Maps", "acc": "★ 3,2 (16) · Giờ mở chưa rõ", "i": 1},
+ {"n": "Cửa Hàng Xăng Dầu X73 Quân Khu 1", "b": "Quân đội", "c": [21.58141, 105.81849], "a": "Quang Trung", "acc": "★ 3,5 (52) · Mở 24/7", "i": 1},
+ {"n": "Trạm xăng 404 Thống Nhất", "b": "", "c": [21.57544, 105.82862], "a": "404 Thống Nhất", "acc": "★ 4 (1) · Giờ mở chưa rõ", "i": 1},
+ {"n": "Cửa Hàng Xăng Dầu Số 1", "b": "", "c": [21.59315, 105.82547], "a": "309 Lương Ngọc Quyến", "acc": "★ 2,6 (43) · Giờ mở chưa rõ", "i": 1},
+ {"n": "Cửa hàng Xăng dầu Petrolimex Số 61", "b": "Petrolimex", "c": [21.5922, 105.85503], "a": "Túc Duyên", "acc": "★ 4,2 (5) · Đóng cửa 22:00", "i": 1},
+ {"n": "Cửa Hàng Xăng Dầu Petrolimex Số 26 Mỏ Bạch", "b": "Petrolimex", "c": [21.60156, 105.82657], "a": "Bắc Kạn", "acc": "★ 2,8 (6) · Đóng cửa 22:00", "i": 1},
+ {"n": "Cửa hàng Xăng dầu Số 6 Bắc Nam", "b": "", "c": [21.57729, 105.83438], "a": "Thống Nhất (ngoài phường, lân cận)", "acc": "★ 3,9 (108) · Đóng cửa 22:00", "i": 0},
+ {"n": "Cây Xăng 80 Petrolimex", "b": "Petrolimex", "c": [21.57098, 105.82823], "a": "235 Thống Nhất (ngoài phường, lân cận)", "acc": "★ 4,4 (30) · Giờ mở chưa rõ", "i": 0},
+ {"n": "Cửa Hàng Xăng Dầu Kim Khí", "b": "", "c": [21.57535, 105.82989], "a": "218 Thống Nhất (ngoài phường, lân cận)", "acc": "Giờ mở chưa rõ", "i": 0},
+ {"n": "Cửa hàng Xăng dầu Petrolimex Số 24", "b": "Petrolimex", "c": [21.57487, 105.81331], "a": "Theo vị trí Google Maps (ngoài phường, lân cận)", "acc": "★ 2,4 (12) · Đóng cửa 22:00", "i": 0},
+ {"n": "Cửa hàng xăng dầu số 1 Nam Việt", "b": "Nam Việt", "c": [21.60179, 105.83723], "a": "Theo vị trí Google Maps (ngoài phường, lân cận)", "acc": "★ 3,8 (54) · Giờ mở chưa rõ", "i": 0},
+ {"n": "Cây xăng Quang Vinh", "b": "", "c": [21.60491, 105.81809], "a": "865 Dương Tự Minh (ngoài phường, lân cận)", "acc": "★ 4,1 (79) · Đóng cửa 22:50", "i": 0},
+ {"n": "Petrolimex - Cửa hàng 50", "b": "Petrolimex", "c": [21.5668, 105.85339], "a": "892 Đ. Cách Mạng Tháng 8 (ngoài phường, lân cận)", "acc": "★ 4 (5) · Đóng cửa 22:00", "i": 0},
+ {"n": "Cửa hàng Xăng dầu Petrolimex Số 71", "b": "Petrolimex", "c": [21.60628, 105.83961], "a": "Quốc Lộ 1B (ngoài phường, lân cận)", "acc": "★ 1 (2) · Đóng cửa 22:00", "i": 0},
+ {"n": "Cửa Hàng Xăng Dầu Số 23 Phú Xá", "b": "", "c": [21.56501, 105.82724], "a": "6 Thống Nhất (ngoài phường, lân cận)", "acc": "★ 1 (1) · Giờ mở chưa rõ", "i": 0},
+ {"n": "Trạm Xăng Dầu - Công ty TNHH xăng dầu T12", "b": "", "c": [21.60483, 105.8184], "a": "Dương Tự Minh (ngoài phường, lân cận)", "acc": "★ 2,6 (7) · Đóng cửa 22:30", "i": 0},
+ {"n": "Cửa hàng xăng dầu Petrolimex số 62 Thịnh Đán", "b": "Petrolimex", "c": [21.56072, 105.80321], "a": "Quang Trung (ngoài phường, lân cận)", "acc": "★ 3,3 (48) · Mở 24/7", "i": 0},
+ {"n": "Cửa hàng Xăng Dầu số 2 CPVT", "b": "", "c": [21.55931, 105.85601], "a": "Cách Mạng Tháng 8, cạnh Toyota (ngoài phường, lân cận)", "acc": "★ 4,2 (9) · Đóng cửa 22:00", "i": 0},
+ {"n": "Doanh Nghiệp Tư Nhân Đức Thịnh", "b": "", "c": [21.56275, 105.83197], "a": "Theo vị trí Google Maps (ngoài phường, lân cận)", "acc": "★ 3,8 (4) · Giờ mở chưa rõ", "i": 0},
+ {"n": "Công Ty Kim Khí Gia Sàng - Cửa Hàng Xăng Dầu", "b": "", "c": [21.56781, 105.85303], "a": "880 Đ. Cách Mạng Tháng 8 (ngoài phường, lân cận)", "acc": "★ 3 (4) · Giờ mở chưa rõ", "i": 0},
+ {"n": "Cây xăng Z127", "b": "", "c": [21.60951, 105.81103], "a": "679 Dương Tự Minh (ngoài phường, lân cận)", "acc": "★ 3,8 (54) · Đóng cửa 22:00", "i": 0},
+ {"n": "Đại Lý Bán Lẻ Xăng Dầu Hải Nguyên", "b": "", "c": [21.55949, 105.82826], "a": "Đ. 3 Tháng 2 (ngoài phường, lân cận)", "acc": "★ 2,8 (8) · Giờ mở chưa rõ", "i": 0},
+ {"n": "Cây xăng Hà Lan", "b": "", "c": [21.61373, 105.79994], "a": "279 QL37 (ngoài phường, lân cận)", "acc": "★ 3,9 (45) · Đóng cửa 21:30", "i": 0},
+ {"n": "Cửa hàng Xăng dầu Petrolimex Số 02", "b": "Petrolimex", "c": [21.60895, 105.81205], "a": "Dương Tự Minh (ngoài phường, lân cận)", "acc": "Đóng cửa 22:00", "i": 0},
+ {"n": "Cửa Hàng Xăng Dầu Số 2 Quán Triều", "b": "", "c": [21.60807, 105.81313], "a": "Dương Tự Minh (ngoài phường, lân cận)", "acc": "★ 4,1 (10) · Giờ mở chưa rõ", "i": 0},
+ {"n": "Cửa hàng xăng dầu HFC", "b": "HFC", "c": [21.55618, 105.85821], "a": "Theo vị trí Google Maps (ngoài phường, lân cận)", "acc": "★ 4,2 (12) · Đóng cửa 20:00", "i": 0},
+ {"n": "Cây xăng công ty vật liệu chịu lửa Thái Nguyên", "b": "", "c": [21.55511, 105.8595], "a": "Đ. Cách Mạng Tháng 8 (ngoài phường, lân cận)", "acc": "★ 3,9 (33) · Đóng cửa 22:00", "i": 0},
+ {"n": "Cửa Hàng Xăng Dầu Thịnh Đán", "b": "", "c": [21.56316, 105.80709], "a": "634 Quang Trung (ngoài phường, lân cận)", "acc": "★ 4 (5) · Giờ mở chưa rõ", "i": 0},
+ {"n": "Đại Lý Bán Lẻ Xăng Dầu Công Đức", "b": "", "c": [21.61175, 105.84004], "a": "Quốc Lộ 1B (ngoài phường, lân cận)", "acc": "Giờ mở chưa rõ", "i": 0},
+ {"n": "Nam Việt Petro", "b": "Nam Việt", "c": [21.55515, 105.85951], "a": "Tổ 4 (ngoài phường, lân cận)", "acc": "★ 5 (1) · Giờ mở chưa rõ", "i": 0}];
+const FUEL_UNPLACED=['Kios xăng dầu số 2 – 335 đường Bắc Kạn'];
 const EV=[
- {n:'V-Green – Vincom Plaza Thái Nguyên (hầm B1)',c:[21.5907,105.8262],ports:'1 cổng 30 kW · 1 cổng 11 kW',h:'24/7 · công cộng · gửi xe tính phí',acc:'Theo địa chỉ 286 Lương Ngọc Quyến'},
- {n:'VinFast – TTTM GO! Thái Nguyên (lân cận)',c:[21.5714,105.8345],ports:'Chưa có số cổng công bố',h:'Theo giờ mở cửa TTTM',acc:'Theo vị trí GO! trên OSM'}];
-const EV_UNPLACED=['VinFast NQ DIMEC LUX – số 5/1 đường Bắc Kạn: 6 cổng 120 kW, 24/7, miễn phí đỗ xe (chưa định vị được số nhà)','Trạm VinFast “Tổ 8, phường Phan Đình Phùng” (danh bạ EVCS, chưa có toạ độ)'];
+ {"n": "Trạm sạc VinFast", "c": [21.58578, 105.85315], "ports": "Số cổng chưa công bố", "h": "giờ mở chưa rõ · 82 Xuân Hòa", "acc": "Google Maps 14/12/2026", "i": 1},
+ {"n": "VinFast Trạm sạc điện – Bưu điện Thái Nguyên", "c": [21.59387, 105.84019], "ports": "Số cổng chưa công bố", "h": "đến 22:00 · Bãi đỗ xe Bưu Điện, số 10 Cách Mạng Tháng 8", "acc": "Google Maps 14/12/2026", "i": 1},
+ {"n": "Trạm sạc VinFast", "c": [21.582, 105.81271], "ports": "Số cổng chưa công bố", "h": "24/7 · 246 Đường Z 115", "acc": "Google Maps 14/12/2026", "i": 1},
+ {"n": "Trạm sạc VinFast", "c": [21.57965, 105.84089], "ports": "Số cổng chưa công bố", "h": "giờ mở chưa rõ", "acc": "Google Maps 14/12/2026", "i": 1},
+ {"n": "Trạm sạc VinFast – Vincom Plaza", "c": [21.59088, 105.82589], "ports": "1 cổng 30 kW · 1 cổng 11 kW", "h": "đến 17:00 · Tầng 1 Vincom Plaza, 286 Lương Ngọc Quyến", "acc": "Google Maps 14/12/2026", "i": 1},
+ {"n": "Trạm sạc VinFast", "c": [21.60223, 105.82304], "ports": "Số cổng chưa công bố", "h": "giờ mở chưa rõ · 935 Dương Tự Minh", "acc": "Google Maps 14/12/2026", "i": 1},
+ {"n": "Trạm sạc VinFast", "c": [21.58759, 105.81559], "ports": "Số cổng chưa công bố", "h": "giờ mở chưa rõ · 386 Đường Bắc Sơn", "acc": "Google Maps 14/12/2026", "i": 1},
+ {"n": "VinFast Trạm sạc", "c": [21.58051, 105.81937], "ports": "Số cổng chưa công bố", "h": "giờ mở chưa rõ · 223 Quang Trung", "acc": "Google Maps 14/12/2026", "i": 1},
+ {"n": "Trạm đổi pin xe máy điện VinFast", "c": [21.59866, 105.83547], "ports": "Đổi pin xe máy điện", "h": "đến 22:00 · 351 Bắc Kạn", "acc": "Google Maps 14/12/2026", "i": 1},
+ {"n": "Trạm sạc EV ONE", "c": [21.56274, 105.79909], "ports": "Số cổng chưa công bố", "h": "24/7 · ngoài phường", "acc": "Google Maps 14/12/2026", "i": 0},
+ {"n": "Trạm sạc VinFast – TTTM GO!", "c": [21.57179, 105.83511], "ports": "Số cổng chưa công bố", "h": "đến 22:00 · TTTM GO!, Đ. Việt Bắc · ngoài phường", "acc": "Google Maps 14/12/2026", "i": 0},
+ {"n": "VinFast Trạm sạc điện – Đại lý Minh Đạo", "c": [21.5573, 105.85736], "ports": "Số cổng chưa công bố", "h": "đến 22:00 · Đại lý ô tô VinFast Minh Đạo, Cách Mạng Tháng 8 · ngoài phường", "acc": "Google Maps 14/12/2026", "i": 0},
+ {"n": "Trạm sạc VinFast", "c": [21.5584, 105.84463], "ports": "Số cổng chưa công bố", "h": "24/7 · 55 Ga Lưu Xá · ngoài phường", "acc": "Google Maps 14/12/2026", "i": 0},
+ {"n": "Trạm sạc VinFast", "c": [21.60399, 105.83763], "ports": "Số cổng chưa công bố", "h": "24/7 · ngoài phường", "acc": "Google Maps 14/12/2026", "i": 0},
+ {"n": "Trạm sạc VinFast", "c": [21.57022, 105.80942], "ports": "Số cổng chưa công bố", "h": "24/7 · Tổ 19 · ngoài phường", "acc": "Google Maps 14/12/2026", "i": 0},
+ {"n": "Trạm sạc VinFast", "c": [21.56784, 105.85291], "ports": "Số cổng chưa công bố", "h": "giờ mở chưa rõ · 872 Đ. Cách Mạng Tháng 8 · ngoài phường", "acc": "Google Maps 14/12/2026", "i": 0},
+ {"n": "Trạm sạc VinFast", "c": [21.60459, 105.81741], "ports": "Số cổng chưa công bố", "h": "giờ mở chưa rõ · ngoài phường", "acc": "Google Maps 14/12/2026", "i": 0},
+ {"n": "Trạm sạc VinFast", "c": [21.56054, 105.80341], "ports": "Số cổng chưa công bố", "h": "giờ mở chưa rõ · 62 Quang Trung · ngoài phường", "acc": "Google Maps 14/12/2026", "i": 0},
+ {"n": "Trạm sạc VinFast", "c": [21.57519, 105.82967], "ports": "Số cổng chưa công bố", "h": "giờ mở chưa rõ · 111 Thống Nhất · ngoài phường", "acc": "Google Maps 14/12/2026", "i": 0},
+ {"n": "Trạm sạc EVPAY", "c": [21.57528, 105.83381], "ports": "Số cổng chưa công bố", "h": "24/7 · 92 Đ. Việt Bắc · ngoài phường", "acc": "Google Maps 14/12/2026", "i": 0},
+ {"n": "Trạm sạc VinFast", "c": [21.57534, 105.81099], "ports": "Số cổng chưa công bố", "h": "giờ mở chưa rõ · ngoài phường", "acc": "Google Maps 14/12/2026", "i": 0},
+ {"n": "Trạm sạc VinFast", "c": [21.57611, 105.81293], "ports": "Số cổng chưa công bố", "h": "giờ mở chưa rõ · Cạnh tòa Tecco Elite · ngoài phường", "acc": "Google Maps 14/12/2026", "i": 0},
+ {"n": "Trạm sạc VinFast", "c": [21.55548, 105.8587], "ports": "Số cổng chưa công bố", "h": "giờ mở chưa rõ · 336 Đ. Cách Mạng Tháng 8 · ngoài phường", "acc": "Google Maps 14/12/2026", "i": 0},
+ {"n": "EVsafe – Tòa nhà Hoàng Kim Sơn", "c": [21.56529, 105.81802], "ports": "Số cổng chưa công bố", "h": "giờ mở chưa rõ · 38 ngõ 16 Z115 Tân Thịnh · ngoài phường", "acc": "Google Maps 14/12/2026", "i": 0},
+ {"n": "Trạm đổi pin xe máy điện VinFast", "c": [21.58102, 105.84895], "ports": "Đổi pin xe máy điện", "h": "đến 22:00 · 459 Đ. Cách Mạng Tháng 8 · ngoài phường", "acc": "Google Maps 14/12/2026", "i": 0}];
+const EV_UNPLACED=['VinFast NQ DIMEC LUX – số 5/1 đường Bắc Kạn: 6 cổng 120 kW, 24/7 (chưa định vị được số nhà)'];
 const LOTS=[
  {n:'Hầm gửi xe Vincom Plaza Thái Nguyên',c:[21.59087,105.82604],fee:'Có thu phí – giá niêm yết tại hầm; có chính sách miễn phí gửi ô tô điện VinFast (xem thông báo của Vincom)',k:'paid'},
  {n:'Bãi xe Bệnh viện Trung ương Thái Nguyên',c:[21.58801,105.83108],fee:'Thu phí theo quy định của bệnh viện – chưa có biểu giá công khai trực tuyến',k:'paid'},
@@ -660,7 +710,7 @@ const cnt=()=>{const c={allow:0,free:0,small:0,ban:0,bantime:0,check:0};P.forEac
 const zoomRoad=n=>flyB(L.latLngBounds(P.filter(p=>p.road===n).flatMap(p=>p.pts)));
 
 /* ---------- chips & panel ---------- */
-const CHIPS=[['tong','Tổng quan','area','#46505a'],['duoc','Được đỗ','P','#17803d'],['cam','Cấm đỗ','ban','#c8231b'],['trong','Chưa quy định','area','#0f8f99'],['bai','Bãi đỗ','P','#0b5cad'],['nl','Xăng & sạc','fuel','#d26a00'],['dd','Địa điểm','star','#7b3fd0'],['ks','Khảo sát đoạn','road','#0b5cad'],['nguon','Nguồn','road','#46505a']];
+const CHIPS=[['tong','Tổng quan','area','#46505a'],['duoc','Được đỗ','P','#17803d'],['cam','Cấm đỗ','ban','#c8231b'],['bai','Bãi đỗ','P','#0b5cad'],['nl','Xăng & sạc','fuel','#d26a00'],['dd','Địa điểm','star','#7b3fd0'],['ks','Khảo sát đoạn','road','#0b5cad']];
 const CGRP={duoc:1,bai:1,ks:1};$('chips').innerHTML=CHIPS.map(([k,v,i,c])=>(CGRP[k]?'<span class="csep" aria-hidden="true"></span>':'')+`<button class="chip" data-v="${k}" aria-pressed="${k===VIEW}" style="--c:${c}"><svg viewBox="0 0 24 24">${ICON[i].replace(/#fff/g,'currentColor')}</svg>${v}</button>`).join('');
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;setView(b.dataset.v)});
 function setView(v){VIEW=v;SELB=null;if(pinB){pinB=null;clearBlk()}try{localStorage.setItem('pdp_view',v)}catch(_){};openPanel();render();$('pbody').scrollTop=0;
