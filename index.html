@@ -1001,7 +1001,7 @@ const venSync=()=>{const on=map.getZoom()>=(isMobile()?16:15);on?VENL.addTo(map)
 const vnorm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
 let geoT=null,geoSeq=0;
 async function geoRemote(q){const out=[];
- try{const r=await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=21.59&lon=105.83&limit=6&lang=default`);const j=await r.json();
+ try{const r=await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=21.59&lon=105.83&limit=8&lang=default&bbox=102.1,8.4,109.5,23.4`);const j=await r.json();
   j.features.forEach(f=>{const p=f.properties,c=f.geometry.coordinates;const sub=[p.housenumber&&p.street?p.housenumber+' '+p.street:p.street,p.district,p.city||p.county,p.state].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i&&x!==p.name).join(', ');out.push({n:p.name||sub,s:sub,c:[c[1],c[0]]})})}catch(_){}
  if(out.length<2){try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=vn&accept-language=vi&viewbox=105.70,21.70,105.98,21.48&q=${encodeURIComponent(q)}`);const j=await r.json();
   j.forEach(x=>{const parts=x.display_name.split(', ');out.push({n:parts[0],s:parts.slice(1,4).join(', '),c:[+x.lat,+x.lon]})})}catch(_){}}
