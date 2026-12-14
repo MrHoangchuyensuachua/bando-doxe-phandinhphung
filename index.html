@@ -359,6 +359,29 @@ details.more[open]>summary::before{transform:rotate(45deg)}
 </style>
 <style>
 /* ---- vòng quay ---- */
+.slotm{position:fixed;inset:0;z-index:2000;background:rgba(10,20,35,.6);display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px)}
+.slotm.on{display:flex;animation:pop .18s ease-out}
+.slotc{position:relative;width:min(460px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--bg);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.45);padding:18px 18px 16px}
+.slotc .sx{position:absolute;right:10px;top:10px;z-index:2}
+.sbox{display:flex;align-items:center;gap:6px;justify-content:center;margin:18px 0 6px}
+.slot.big{flex:1;max-width:380px;margin:0;padding:12px 12px 16px;border-radius:26px 26px 16px 16px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 6px 18px rgba(11,92,173,.35)}
+.slot.big .sl-top{font-size:28px}
+.slot.big .reel{height:72px;border-radius:10px}
+.slot.big .strip>div{height:72px;font-size:13px}
+.slot.big.win .reel{animation:reelWin .5s ease-in-out 3}
+@keyframes reelWin{50%{box-shadow:inset 0 0 0 3px #ffd54a,0 0 18px #ffd54a}}
+.lever{flex:none;width:26px;height:150px;border:0;background:none;position:relative;cursor:pointer;padding:0}
+.lever::before{content:"";position:absolute;left:10px;top:30px;width:6px;height:96px;border-radius:3px;background:linear-gradient(90deg,#9aa0a6,#e8eaed,#9aa0a6);transform-origin:50% 100%;transition:transform .35s}
+.lever span{position:absolute;left:2px;top:12px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a80,#c8231b 70%);box-shadow:0 2px 4px rgba(0,0,0,.35);transition:transform .35s}
+.lever::after{content:"";position:absolute;left:4px;bottom:16px;width:18px;height:14px;border-radius:4px;background:#46505a}
+.lever.pull::before{animation:lvPull .7s ease-in-out}.lever.pull span{animation:lvKnob .7s ease-in-out}
+@keyframes lvPull{50%{transform:scaleY(-.2)}}@keyframes lvKnob{50%{transform:translateY(100px)}}
+.lever:disabled{cursor:default}
+.smsg{text-align:center;font-size:14px;margin:10px 0 4px;color:var(--ink)}
+.sgo{margin-top:10px;font-size:18px;letter-spacing:.04em;animation:tfGlow 2s ease-in-out infinite}
+body.sloton .tripfab{display:none}
+@media(prefers-reduced-motion:reduce){.sgo,.slot.big.win .reel{animation:none}}
+
 .tripfab{left:50%;bottom:96px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;height:56px;padding:0 24px 0 16px;border:2px solid #ffd54a;border-radius:30px;background:linear-gradient(135deg,#d6281e,#f06a00);color:#fff;font-weight:700;font-size:17px;letter-spacing:.01em;box-shadow:0 8px 24px rgba(200,35,27,.45),0 2px 6px rgba(0,0,0,.2);z-index:900;overflow:visible;cursor:pointer;animation:tfIn .8s cubic-bezier(.2,1.4,.4,1) .4s both,tfGlow 2.4s ease-in-out 1.4s 4}
 .tripfab svg{width:26px;height:26px;fill:#ffd54a;flex:none}
 .tripfab span{position:relative;white-space:nowrap}
@@ -933,7 +956,7 @@ const tripHTML=()=>{const f=TR.first;
  ${TR.who==='fam'||TR.who==='fri'?`<div class="tnum"><span>Số người</span><button type="button" data-n="-1">−</button><b>${TR.n}</b><button type="button" data-n="1">+</button><small>${TR.n>=5?'Sẽ ưu tiên quán rộng, có phòng riêng hoặc bàn lớn':''}</small></div>`:''}
  ${TR.who==='date'?`<div class="tpick"><button type="button" id="tPartner">${TR.partner?'Đổi nhà người ấy':'Chọn nhà người ấy trên bản đồ'}</button>${TR.partner?'<button type="button" id="tPartnerX">Bỏ qua</button>':''}</div><div class="tsearch"><input id="tPartnerQ" data-for="partner" autocomplete="off" placeholder="hoặc tìm địa chỉ nhà người ấy…" value="${esc(TR.partner?TR.partnerN:'')}"><div class="tsug" hidden></div></div><div class="tsel">${TR.partner?'Sẽ gợi ý các quán nằm dọc đường từ điểm đón tới nhà người ấy.':'Không bắt buộc. Nếu chọn, quán được gợi ý sẽ nằm dọc đường đi.'}</div>`:''}
  ${flt}
- </div><div class="tfoot"><button class="tspin" id="tSpin">Quay chọn 3 nơi</button></div>`};
+ </div><div class="tfoot"><button class="tspin" id="tSpin">Xác nhận</button></div>`};
 function openTrip(){const o=$('trip');o.innerHTML=tripHTML();o.classList.add('on');document.body.classList.add('tripon')}
 function closeTrip(){$('trip').classList.remove('on');document.body.classList.remove('tripon')}
 function score(v,from){let s=(xHit(v,'dish')||xHit(v,'cu')?.8:0)+(xHit(v,'sp')||xHit(v,'st')?.4:0)+(v.r||3.5)*1.2+Math.log10((v.rc||0)+1)*.9-tKm(from,v.c)*.18;
@@ -963,16 +986,23 @@ function pick3(){const from=TR.pick;let c=candidates(TR.first,from,TR.rad,true),
 function vSub(v){const d=TR.pick?tKm(TR.pick,v.c):0;const a=[];if(v.k==='food')a.push(CUN[v.cu],prTxt(v));else if(v.st)a.push(v.st.join(', '));else a.push(KN[v.k]);if(TR.pick)a.push(d.toFixed(1).replace('.',',')+' km');return a.filter(Boolean).join(' · ')}
 function vCard(v,i){const sig=v.sig&&v.sig.length?`<div class="tsig"><b>Món nổi bật:</b> ${esc(v.sig.join(', '))}</div>`:v.dish?`<div class="tsig"><b>Món chủ đạo:</b> ${esc(v.dish.join(', '))}</div>`:'';
  return `<div class="tcard" data-i="${i}"><div class="tcn">${esc(v.n)}</div><div class="tcm">${v.r?`★ ${String(v.r).replace('.',',')} (${fmt(v.rc)} đánh giá) · `:''}${esc(vSub(v))}</div>${sig}${v.note?`<div class="tcm">${v.chk?'⚠ ':''}${esc(v.note)}</div>`:''}${v.sp?`<div class="ttags">${v.sp.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}<button class="tgo" data-go="${i}">Chọn nơi này</button></div>`}
-function spinView(){const S=TR.sets[TR.si];const o=$('trip');
- o.innerHTML=`<div class="thead"><h3>${TR.si?'3 lựa chọn mới':'3 lựa chọn cho bạn'}</h3><button class="tx" id="tClose" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button></div>
- <div class="tbody"><div class="slot"><div class="sl-top">7 7 7</div><div class="reels">${[0,1,2].map(i=>`<div class="reel"><div class="strip" id="strip${i}"></div></div>`).join('')}</div><div class="sl-led"></div></div>
- ${S.relax?`<div class="tnote">${esc(S.relax)}</div>`:''}<div id="tCards" class="tcards"></div>
+function openSlot(){let m=$('slotM');if(!m){m=document.createElement('div');m.id='slotM';m.className='slotm';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','Vòng quay chọn quán');document.body.appendChild(m)}m.classList.add('on');document.body.classList.add('sloton');return m}
+function closeSlot(){$('slotM')?.classList.remove('on');document.body.classList.remove('sloton')}
+function spinView(mode='spin'){const S=TR.sets[TR.si];const m=openSlot();const KL={food:'quán ăn',cafe:'quán cà phê',fun:'chỗ vui chơi'}[TR.first];
+ m.innerHTML=`<div class="slotc"><button class="tx sx" id="sClose" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button>
+ <div class="sbox"><div class="slot big"><div class="sl-top">7 7 7</div><div class="reels">${[0,1,2].map(i=>`<div class="reel"><div class="strip" id="strip${i}">${mode==='idle'?'<div>?</div>':''}</div></div>`).join('')}</div><div class="sl-led"></div></div>
+ <button class="lever" id="sLever" aria-label="Quay" ${mode==='idle'?'':'disabled'}><span></span></button></div>
+ <div class="smsg" id="sMsg">${mode==='idle'?`Đã tìm thấy <b>${S.n}</b> ${KL} hợp tiêu chí. Kéo cần hoặc bấm Quay!`:TR.si?'3 lựa chọn mới':'3 lựa chọn cho bạn'}</div>
+ ${mode==='idle'?`<button class="tspin sgo" id="sGo">Quay!</button>`:''}
+ ${S.relax&&mode!=='idle'?`<div class="tnote">${esc(S.relax)}</div>`:''}<div id="tCards" class="tcards"></div>
  <div class="tacts" id="tActs" hidden><button id="tAgain" ${TR.respin?'':'disabled'}>Quay lại${TR.respin?' (còn 1 lần)':''}</button><button id="tOne">Chọn giúp tôi 1 nơi</button>${TR.sets.length>1?`<button id="tPrev">${TR.si?'Xem 3 lựa chọn trước':'Xem 3 lựa chọn mới'}</button>`:''}<button id="tEdit">Sửa tiêu chí</button></div></div>`;
- const all=VEN.filter(v=>v.k===S.out[0]?.k||v.k===TR.first);
- S.out.forEach((v,i)=>{const st=$('strip'+i);const names=[];for(let k=0;k<16;k++)names.push(all[Math.floor(Math.random()*all.length)]?.n||'…');names.push(v.n);st.innerHTML=names.map(n=>`<div>${esc(n)}</div>`).join('');
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;st.style.transition='none';st.style.transform='translateY(0)';void st.offsetHeight;
-  st.style.transition=reduce?'none':`transform ${1.3+i*.45}s cubic-bezier(.15,.85,.25,1)`;st.style.transform=`translateY(-${(names.length-1)*56}px)`});
- setTimeout(()=>{$('tCards').innerHTML=S.out.map(vCard).join('');$('tActs').hidden=false;drawTripPins(S.out)},matchMedia('(prefers-reduced-motion: reduce)').matches?50:2350)}
+ if(mode==='idle')return;
+ const all=VEN.filter(v=>v.k===S.out[0]?.k||v.k===TR.first);const reduce=mode==='show'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ S.out.forEach((v,i)=>{const st=$('strip'+i);const names=[];if(!reduce)for(let k=0;k<18;k++)names.push(all[Math.floor(Math.random()*all.length)]?.n||'…');names.push(v.n);st.innerHTML=names.map(n=>`<div>${esc(n)}</div>`).join('');
+  st.style.transition='none';st.style.transform='translateY(0)';void st.offsetHeight;
+  st.style.transition=reduce?'none':`transform ${1.4+i*.5}s cubic-bezier(.15,.85,.25,1)`;st.style.transform=`translateY(-${(names.length-1)*72}px)`});
+ if(!reduce){const lv=$('sLever');lv&&lv.classList.add('pull')}
+ setTimeout(()=>{$('tCards').innerHTML=S.out.map(vCard).join('');$('tActs').hidden=false;drawTripPins(S.out);if(!reduce)m.querySelector('.slot').classList.add('win')},reduce?30:2500)}
 const pinI=(cls,lab,inner)=>L.divIcon({className:'',iconSize:[0,0],html:`<div class="tpin ${cls}"><span class="tp-ring"></span><span class="tp-pin"><svg viewBox="0 0 38 50"><path d="M19 1C9.1 1 1 9 1 18.9 1 32 19 49 19 49s18-17 18-30.1C37 9 28.9 1 19 1z" fill="var(--pc)" stroke="#fff" stroke-width="2"/><circle cx="19" cy="18.5" r="11" fill="#fff"/>${inner}</svg></span>${lab?`<span class="tp-lab">${lab}</span>`:''}</div>`});
 const IC_START='<path d="M19 10.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm-5.5 15c0-3 2.5-5 5.5-5s5.5 2 5.5 5z" fill="var(--pc)"/>',IC_LOVE='<path d="M19 27s-7.5-4.6-7.5-9.4A4 4 0 0 1 19 15a4 4 0 0 1 7.5 2.6C26.5 22.4 19 27 19 27z" fill="var(--pc)"/>',IC_NUM=n=>`<text x="19" y="23.5" text-anchor="middle" font-size="14" font-weight="800" fill="var(--pc)" font-family="Be Vietnam Pro,system-ui,sans-serif">${n}</text>`;
 const startLab=()=>'Điểm đón'+(TR.pickN&&!/^Vị trí của tôi|Điểm chọn/.test(TR.pickN)?': '+esc(TR.pickN):'');
@@ -998,7 +1028,9 @@ function tripBox(){if(!TR.cur||DEST[DESTI]?.n!==TR.cur.n)return'';const R=TR.rou
  return h+'</div>'}
 document.addEventListener('click',async e=>{const t=e.target;
  if(t.closest('#tripFab')){openTrip();return}
- if(!t.closest('#trip')&&!t.closest('.tripbox'))return;
+ if(!t.closest('#trip')&&!t.closest('.tripbox')&&!t.closest('#slotM'))return;
+ if(t.closest('#sGo')||t.closest('#sLever')){spinView('spin');return}
+ if(t.closest('#sClose')){closeSlot();return}
  const ot=t.closest('[data-other]');if(ot){const nm=ot.dataset.other,inp=document.querySelector(`.tother[data-xname="${nm}"]`);const on=inp.hidden;inp.hidden=!on;ot.setAttribute('aria-pressed',on);TR.xo[nm]=on;if(on)inp.focus();else{TR.x[nm]='';inp.value=''}return}
  const ch=t.closest('.tchips button');if(ch&&ch.parentElement.dataset.name!=='nextk'){const row=ch.parentElement,nm=row.dataset.name,multi=row.dataset.multi==='1';let v=ch.dataset.v;if(nm==='pmax')v=+v;
   if(multi){const a=TR[nm];const j=a.indexOf(v);j<0?a.push(v):a.splice(j,1)}else{TR[nm]=v;if(nm==='first'){TR.st=[];TR.sp=[];TR.pmax=0;TR.x={};TR.xo={}}}
@@ -1012,13 +1044,13 @@ document.addEventListener('click',async e=>{const t=e.target;
  if(t.closest('#tSpin')){
   if(!TR.pick){toast('Chọn điểm đón trước đã');return}if(TR.partner&&!TR.corridor){const R=await osrm(TR.pick,TR.partner);TR.corridor=R.g}
   const r=pick3();if(!r.out.length){toast('Không tìm được nơi nào phù hợp. Thử nới bán kính hoặc bỏ bớt tiêu chí.');return}
-  TR.sets=[r];TR.si=0;TR.respin=1;spinView();return}
+  TR.sets=[r];TR.si=0;TR.respin=1;closeTrip();spinView('idle');return}
  if(t.closest('#tAgain')){if(!TR.respin)return;TR.respin=0;TR.sets.push(pick3());TR.si=TR.sets.length-1;spinView();return}
- if(t.closest('#tPrev')){TR.si=TR.si?0:TR.sets.length-1;spinView();return}
- if(t.closest('#tEdit')){openTrip();return}
+ if(t.closest('#tPrev')){TR.si=TR.si?0:TR.sets.length-1;spinView('show');return}
+ if(t.closest('#tEdit')){closeSlot();openTrip();return}
  if(t.closest('#tOne')){const cs=[...document.querySelectorAll('#tCards .tcard')];if(cs.filter(c=>!c.classList.contains('out')).length<=1)return;const keep=Math.floor(Math.random()*cs.length);cs.forEach((c,i)=>{if(i!==keep)c.classList.add('out')});cs[keep].classList.add('win');toast('Chốt: '+TR.sets[TR.si].out[keep].n);return}
- const go=t.closest('[data-go]');if(go&&t.closest('#trip')){chooseVenue(TR.sets[TR.si].out[+go.dataset.go]);return}
- if(t.closest('[data-trip="open"]')){TR.legFrom=TR.pick;openTrip();if(TR.sets.length)spinView();return}
+ const go=t.closest('[data-go]');if(go&&t.closest('#slotM')){closeSlot();chooseVenue(TR.sets[TR.si].out[+go.dataset.go]);return}
+ if(t.closest('[data-trip="open"]')){TR.legFrom=TR.pick;if(TR.sets.length)spinView('show');else openTrip();return}
  const nk=t.closest('[data-nk]');if(nk){TR.nk=nk.dataset.nk;destBox();return}
  const nx=t.closest('[data-next]');if(nx){const v=VEN.find(x=>x.n===nx.dataset.next);if(v){const from=TR.cur.c;TR.nk=null;chooseVenue(v,from)}return}
 });
