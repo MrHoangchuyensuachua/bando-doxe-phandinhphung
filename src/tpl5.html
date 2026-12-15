@@ -1383,6 +1383,39 @@ body.dating .timebar .tag{display:none}
 .ap-card b{display:block;font-size:18px;line-height:1.3;margin:2px 0 6px}
 .ap-hearts{position:absolute;right:12px;top:8px;font-size:30px;opacity:.9;animation:dmBeat 1.6s ease-in-out 2}
 .ap-msg{height:auto!important;padding:10px 12px!important;line-height:1.55;font-size:13.5px;background:light-dark(#fff7fb,rgba(232,62,145,.07))!important;border-color:rgba(232,62,145,.35)!important}
+
+/* ======================= THIỆP MỜI ONLINE ======================= */
+.iv-chips{display:flex;flex-wrap:wrap;gap:6px}
+.iv-c{min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.iv-c[aria-pressed=true]{background:var(--accbg);border-color:rgba(var(--acc-rgb),.7);color:var(--acc-ink)}
+.iv-tones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.iv-tone{display:grid;grid-template-columns:26px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;padding:9px 10px;border-radius:14px;border:1px solid var(--line);background:var(--hover);color:var(--ink);font:inherit;cursor:pointer;min-height:56px}
+.iv-tone i{grid-row:1/3;font-style:normal;font-size:20px;text-align:center}
+.iv-tone b{font-size:13.5px}.iv-tone small{font-size:11.5px;color:var(--mute)}
+.iv-tone[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc);background:var(--accbg)}
+.iv-tone:last-child{grid-column:1/-1}
+.iv-f{display:grid;gap:4px;font-size:12px;color:var(--mute);margin-top:8px}
+.iv-f small{font-size:11px}
+.iv-src{font-style:normal;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--hover);color:var(--mute);margin-left:6px}
+.iv-src.ai{background:var(--accbg);color:var(--acc-ink)}
+.iv-l{background:none!important;border:0;padding:0;font:inherit;font-size:12.5px;color:var(--acc-ink)!important;text-decoration:underline;cursor:pointer}
+.trip .dm-cm b{color:var(--acc-ink)}
+.iv-phone{margin:14px 0 4px;padding:18px 14px;border-radius:18px;text-align:center;color:#fff;background:radial-gradient(80% 90% at 50% 20%,#7a1d4f,#1c0814 75%);border:1px solid rgba(232,62,145,.35)}
+.iv-phone .iv-heart{font-size:42px;line-height:1;filter:saturate(1.2)}
+.iv-phone small{display:block;letter-spacing:.2em;font-size:10px;font-weight:700;color:#ff8cc6;margin-top:8px}
+.iv-phone b{display:block;font-size:18px;margin:4px 0}.iv-phone p{font-size:13px;opacity:.8}
+.iv-ok{margin:14px 0 2px;padding:10px 12px;border-radius:12px;background:rgba(34,197,94,.12);color:light-dark(#166534,#86efac);font-weight:700;font-size:13.5px}
+.iv-prev-msg{margin-top:8px;padding:9px 11px;border-radius:10px;background:var(--hover);font-size:12.5px;color:var(--mute);word-break:break-word}
+.iv-msgr{min-height:46px!important;font-size:14.5px!important}
+.iv-list{display:grid;gap:6px}
+.iv-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--hover)}
+.iv-row b{font-size:13px;margin-right:6px}.iv-row small{display:block;font-size:11px;color:var(--mute)}
+.iv-ra{display:flex;gap:4px;flex:none}
+.iv-st{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--hover);color:var(--mute)}
+.iv-st.ok{background:rgba(34,197,94,.15);color:light-dark(#15803d,#86efac)}
+.iv-st.mid{background:rgba(245,158,11,.16);color:light-dark(#b45309,#fcd34d)}
+.iv-st.no{background:rgba(148,163,184,.15)}
+.iv-jr{margin-top:8px;font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 /* tim chạy dọc B → C và tim đập ở điểm hẹn */
 .dm-hrun{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;display:grid;place-items:center;border-radius:50%;box-shadow:0 0 12px rgba(232,62,145,.75);pointer-events:none}
 .dm-hrun svg{width:20px;height:20px;fill:#fff;stroke:#E83E91;stroke-width:2}
@@ -1658,7 +1691,7 @@ async function suggestDest(){if(!DM.B){PDP.toast('Chọn vị trí người ấy
 
 /* ---------- khi đang ở “Hôm nay Chơi zì” (bảng phải hoặc vòng quay): ẩn ký hiệu địa điểm xung quanh, phóng to ≥ 16 mới hiện ---------- */
 const ZSHOW=16;
-const twOn=()=>{const r=document.getElementById('trip');return (r.classList.contains('on')&&r.dataset.kind!=='appt')||document.body.classList.contains('sloton')};
+const twOn=()=>{const r=document.getElementById('trip');return (r.classList.contains('on')&&!r.dataset.kind)||document.body.classList.contains('sloton')};
 const placesOn=()=>!twOn()||map.getZoom()>=ZSHOW;
 let lastPO=null;
 function syncPlaces(){const on=placesOn();
@@ -1730,6 +1763,7 @@ function jrHTML(){const j=journey();const C=Cv();const f=x=>x?`${x.min} phút ·
  ${j&&j.tot?`<div class="dm-tot"><span>Tổng hành trình</span><b>${j.tot.min} phút · ${j.tot.km.toFixed(1).replace('.',',')} km</b></div>`:''}
  <div class="dm-acts">${C?`<button class="dm-btn pri full" data-dm="appt">${svg('cal')}Tạo lịch hẹn ♡</button>`:''}<button class="dm-btn${C?'':' pri full'}" data-dm="spin">🎰 ${C?'Đổi điểm hẹn':'Quay chọn điểm hẹn'}</button><button class="dm-btn" data-dm="suggest">Gợi ý C gần B</button>${C?`<button class="dm-btn" data-dm="picked">${DM.picked?'↺ Chưa đón':'✓ Đã đón người ấy'}</button><button class="dm-btn" data-dm="track">${RT.watch?'■ Dừng GPS':'📍 Theo dõi GPS'}</button>`:''}</div>`;
  if(RT.sugg.length)h+=`<div class="dm-alt">${RT.sugg.map(s=>`<button data-dm="setc" data-id="${s.id}" aria-pressed="${C&&C.id===s.id}" title="${esc(s.n)}"><span>${esc(s.n)}</span><small>B → C ${s.min}′ · ${s.km.toFixed(1).replace('.',',')} km${s.real?'':' (ước)'}</small></button>`).join('')}</div>`;
+ {const x=ivList()[0];if(x&&C)h+=`<div class="iv-jr">💌 Lời mời gửi ${esc(x.rn||'người ấy')}: ${ivChip(x)}</div>`}
  h+=`<div class="dm-lgd"><span><i style="background:${CAB}"></i>A → B · Đi đón người ấy</span><span><i style="background:${CB}"></i>B → C · Cùng đi đến điểm hẹn</span></div>`;
  return h+`<div class="dm-note${j&&!j.real?' warn':''}">${esc(modeNote(j?j.real:true))}.${DM.mode==='car'&&PDP.RUSH(PDP.getT())?' Đang là giờ cao điểm – thực tế có thể lâu hơn.':''}</div></div>`}
 function tabsHTML(){const n=DM.plan.stops.length;const T=[['disc','Khám phá'],['plan','Lịch trình'],['bud','Ngân sách'],['share','Chia sẻ'],['surp','Bất ngờ']];
@@ -1883,14 +1917,14 @@ const rpOpen=()=>RPN.classList.contains('on');
 function rpSync(){const busy=rpOpen()||document.body.classList.contains('sloton');const panel=$('panel');
  if(busy&&RP.prev===null){RP.prev=!panel.classList.contains('off');if(RP.prev)PDP.closePanel()}
  else if(!busy&&RP.prev!==null){const p=RP.prev;RP.prev=null;if(p)PDP.openPanel()}
- document.body.classList.toggle('rp-on',rpOpen());syncPlaces();const tw=$('twChip');if(tw)tw.classList.toggle('on',rpOpen()&&RPN.dataset.kind!=='appt')}
-new MutationObserver(()=>{if(!rpOpen())delete RPN.dataset.kind;rpSync();if(rpOpen()&&RPN.dataset.kind!=='appt')syncWho()}).observe(RPN,{attributes:true,attributeFilter:['class']});
+ document.body.classList.toggle('rp-on',rpOpen());syncPlaces();const tw=$('twChip');if(tw)tw.classList.toggle('on',rpOpen()&&!RPN.dataset.kind)}
+new MutationObserver(()=>{if(!rpOpen())delete RPN.dataset.kind;rpSync();if(rpOpen()&&!RPN.dataset.kind)syncWho()}).observe(RPN,{attributes:true,attributeFilter:['class']});
 new MutationObserver(rpSync).observe(document.body,{attributes:true,attributeFilter:['class']});
-window.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#trip')&&RPN.dataset.kind!=='appt')setTimeout(syncWho,0)},true);
+window.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#trip')&&!RPN.dataset.kind)setTimeout(syncWho,0)},true);
 function rpShow(kind,html){RPN.dataset.kind=kind;RPN.innerHTML=html;RPN.classList.add('on');document.body.classList.add('tripon');RPN.querySelector('.tbody')&&(RPN.querySelector('.tbody').scrollTop=0)}
 function rpClose(){RPN.classList.remove('on');document.body.classList.remove('tripon');if(!PDP.TR.cur&&window.TRIPMODE)PDP.setTripMode(false)}
 /* Chọn “Hẹn hò” trong “Đi với ai?” = vào chế độ Hẹn hò (màu hồng); chọn người khác = rời chế độ */
-function syncWho(){if(!rpOpen()||RPN.dataset.kind==='appt')return;const w=PDP.TR.who;
+function syncWho(){if(!rpOpen()||RPN.dataset.kind)return;const w=PDP.TR.who;
  if(w==='date'&&!active()){RT.noSpin=true;PDP.setView('hh');PDP.closePanel()}
  else if(w!=='date'&&active()){PDP.setView('tong');PDP.closePanel()}}
 
@@ -1927,13 +1961,160 @@ function apptHTML(){const s=apptState();const S=DM.plan.stops;const DUR=[[60,'1 
  <label class="dm-cm" style="display:grid;gap:4px;margin-top:8px">Chơi bao lâu<select class="dm-sel" id="apDur">${DUR.map(([m,t])=>`<option value="${m}" ${m===s.dur?'selected':''}>${t}</option>`).join('')}${DUR.some(d=>d[0]===s.dur)?'':`<option value="${s.dur}" selected>${Math.round(s.dur/6)/10} tiếng (theo lịch trình)</option>`}</select></label><div class="dm-cm" id="apEnd" style="margin-top:4px">Về lúc khoảng ${hm((s.start+s.dur)%1440)}</div></section>
  <section class="tsec"><h4>4. Gặp nhau ở đâu? 🫶</h4><div class="dm-seg"><button data-dm="apmeet" data-k="B" aria-pressed="${s.meet==='B'}">🚗 Mình qua đón</button><button data-dm="apmeet" data-k="C" aria-pressed="${s.meet==='C'}">💗 Gặp ở quán</button></div></section>
  <section class="tsec"><h4 class="tsh"><span>5. Lời nhắn cho người ấy 💌</span><button class="dm-btn sm" data-dm="apredesc">↺ Viết lại</button></h4><textarea class="dm-ip ap-msg" id="apDesc" rows="9">${esc(s.desc)}</textarea></section>
- <section class="tsec"><h4>6. Gửi lời mời 🎀</h4><label class="dm-check" style="margin-top:0"><input type="checkbox" id="apIncl" ${s.incl?'checked':''}><span>Kèm vị trí nhà hai người trong link<small class="dm-cm" style="display:block">Mặc định tắt để không lộ địa chỉ nhà</small></span></label>
- <div class="dm-acts"><button class="dm-btn full" data-dm="apmklink">${svg('share')}Tạo link & gửi cho người ấy</button></div>${RT.apptLink?`<div class="dm-share" style="margin-top:6px">${esc(RT.apptLink)}</div>`:''}</section>
+ <section class="tsec"><h4>6. Gửi lời mời 🎀</h4><div class="dm-acts"><button class="dm-btn pri full" data-dm="appinv">💌 Tạo thiệp mời online</button></div>
+ <div class="dm-cm" style="margin-top:6px">Cá nhân hoá lời nhắn; người ấy mở thiệp có trái tim 3D, bấm <b>Đồng ý</b> mới thấy giờ và địa điểm.</div>
+ ${ivList().length?`<div class="iv-list" style="margin-top:8px">${ivList().slice(0,3).map(ivRow).join('')}</div>`:''}
+ <details class="tadv"><summary>Link lịch trình (cách cũ)</summary><label class="dm-check" style="margin-top:0"><input type="checkbox" id="apIncl" ${s.incl?'checked':''}><span>Kèm vị trí nhà hai người trong link<small class="dm-cm" style="display:block">Mặc định tắt để không lộ địa chỉ nhà</small></span></label>
+ <div class="dm-acts"><button class="dm-btn full" data-dm="apmklink">${svg('share')}Tạo link & gửi cho người ấy</button></div>${RT.apptLink?`<div class="dm-share" style="margin-top:6px">${esc(RT.apptLink)}</div>`:''}</details></section>
  <div class="dm-note">Google Calendar sẽ mở sẵn sự kiện; bạn bấm <b>Lưu</b> trong Google là xong. Ứng dụng không kết nối tài khoản Google nên không biết sự kiện đã được lưu hay chưa.</div>
  </div><div class="tfoot"><a class="tspin" id="apGcal" target="_blank" rel="noopener" href="${esc(gcalURL(s))}">${svg('cal')}Thêm vào Google Calendar 💕</a></div>`}
 function openAppt(){if(!active()){PDP.toast('Tạo lịch hẹn chỉ có trong chế độ Hẹn hò');return}if(!Cv()){PDP.toast('Chọn điểm hẹn (C) trước – mở “Hôm nay Chơi zì”');openSpin();return}
  if(DM.appt.c&&!DM.plan.stops.some(s=>s.id===DM.appt.c))DM.appt.c=null;RT.apptLink='';rpShow('appt',apptHTML())}
 function apptUpdate(){const s=apptState();const g=$('apGcal');if(g)g.href=gcalURL(s);const e=$('apEnd');if(e)e.textContent='Về lúc khoảng '+hm((s.start+s.dur)%1440);const c=$('apCard');if(c)c.outerHTML=cardHTMLAppt(s);const ta=$('apDesc');if(ta&&DM.appt.desc==null&&document.activeElement!==ta)ta.value=s.desc;save()}
+
+/* =====================================================================
+   THIỆP MỜI ONLINE: cá nhân hoá → (AI) viết lời mời → xem trước/sửa → xác nhận → gửi Messenger → theo dõi trạng thái
+   Máy chủ: tools/loi-moi.gs (Google Apps Script). Địa chỉ điền ở src/loi-moi-api.txt, build.py chèn vào đây.
+   Chưa có máy chủ → "thiệp đơn giản": link chỉ chứa lời nhắn, KHÔNG chứa ngày giờ/địa điểm, không theo dõi được trạng thái.
+   ===================================================================== */
+const IV_API='/*INVITE_API*/';
+const IVK='pdp_invites';
+const ivList=()=>{try{return JSON.parse(localStorage.getItem(IVK)||'[]')}catch(_){return[]}};
+const ivSave=L=>{try{localStorage.setItem(IVK,JSON.stringify(L.slice(0,20)))}catch(_){}};
+const IV_GEN=[['nam','Nam'],['nu','Nữ'],['khac','Khác'],['an','Không muốn tiết lộ']];
+const IV_TONE=[['romantic','💗','Lãng mạn','Ngọt ngào, giàu cảm xúc'],['funny','😆','Hài hước','Tinh nghịch, thả thính'],['cute','🥺','Đáng yêu','Nhẹ nhàng, tự nhiên'],['luxury','🥂','Sang trọng','Tinh tế, chín chắn'],['poetic','🌙','Thơ mộng','Như một thước phim'],['direct','🤝','Chân thành','Thẳng thắn, tự tin'],['custom','✍️','Tùy chỉnh','Tự mô tả giọng văn']];
+const IV_PRON=[['anh-em','Anh – Em'],['em-anh','Em – Anh'],['to-cau','Tớ – Cậu'],['minh-ban','Mình – Bạn'],['ai','AI đề xuất'],['custom','Tùy chỉnh']];
+const IV_ST={PENDING:['Đang chờ trả lời','⏳','mid'],ACCEPTED:['Đã đồng ý','💗','ok'],DECLINED:['Chưa nhận lời','🌷','no'],EXPIRED:['Hết hạn','⌛','no'],CANCELLED:['Đã thu hồi','✕','no'],SIMPLE:['Thiệp đơn giản · không theo dõi được','💌','mid']};
+/* mỗi lời mời có cài đặt riêng: bắt đầu từ mặc định, không khoá vào lần trước */
+function ivNew(){return{sg:'',rg:'',tone:'cute',custom:'',pron:'ai',cS:'',cR:'',sn:DM.name||'',rn:'',rel:'',ins:'',note:'',mnote:'',email:'',msg:'',src:'',seed:0}}
+const ivCap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
+function ivPron(v){const p=v.pron;if(p==='anh-em')return['anh','em'];if(p==='em-anh')return['em','anh'];if(p==='to-cau')return['tớ','cậu'];if(p==='minh-ban')return['mình','bạn'];
+ if(p==='custom')return[(v.cS||'mình').trim().toLowerCase(),(v.cR||'bạn').trim().toLowerCase()];
+ /* AI đề xuất: chỉ là gợi ý dựa trên giới tính; người dùng chọn tay luôn được ưu tiên */
+ if(v.sg==='nam'&&v.rg==='nu')return['anh','em'];if(v.sg==='nu'&&v.rg==='nam')return['em','anh'];return['tớ','cậu']}
+function ivCtx(){const s=apptState();const C=s.C;const h=Math.floor(s.start/60);
+ const when=h<11?'một buổi sáng':h<14?'một buổi trưa':h<18?'một buổi chiều':'một buổi tối';
+ const act=!C?'đi chơi':C.k==='food'?'đi ăn một bữa thật ngon':C.k==='cafe'?'đi cà phê':C.k==='out'?'đi dạo':'đi chơi';
+ const act2=!C?'chơi':C.k==='food'?'ăn tối':C.k==='cafe'?'cà phê':'chơi';
+ return{when,act,act2,txt:`${when}, ${act}${C?' ('+CAT[C.k][0].toLowerCase()+')':''}`}}
+/* mẫu soạn sẵn – dùng khi chưa bật AI hoặc AI lỗi */
+const IV_TPL={
+ romantic:['{call}, dạo này mỗi lần thấy điều gì đẹp, {S} đều muốn kể cho {R} nghe đầu tiên. Nên {S} muốn rủ {R} {act} vào {when} sắp tới – chỉ hai đứa mình thôi. {Rc} cho {S} cơ hội đó nhé? 💗',
+  '{call}, có những người chỉ cần ngồi cạnh thôi là thấy bình yên – với {S}, người đó là {R}. {Sc} muốn dành {when} để {act} cùng {R}. {Rc} đi với {S} nha?',
+  '{Sc} đã nghĩ khá lâu mới dám viết mấy dòng này 🌷 {Sc} muốn mời {R} {act} vào {when}, để mình có thêm một kỷ niệm thật đẹp cùng nhau. {Rc} đồng ý không?'],
+ funny:['{call}, {S} vừa phát hiện một chuyện nghiêm trọng: lịch của {S} đang trống đúng {when}, mà chỗ trống đó vừa khít với {R} 😌 {Rc} có muốn lấp đầy nó bằng việc {act} cùng {S} không?',
+  'Thông báo khẩn 📢 {Sc} xin trân trọng mời {R} {act} vào {when}. Bao vui, bao chuyện trò, bao luôn tiếng cười. Bấm đồng ý để nhận ưu đãi nhé 😆',
+  '{call}, {S} đã tập nói câu này trước gương ba lần rồi đó: {R} đi hẹn hò với {S} nha? 🙈 Từ chối thì {S} buồn năm phút thôi, mà đồng ý thì {S} vui cả tuần.'],
+ cute:['{call} ơi 🥺 {Sc} muốn rủ {R} {act} vào {when} nè. Có đồ ngon, có chuyện vui, và có {S} ngồi cạnh nữa. {Rc} đi với {S} nhaaa? 💕',
+  'Hôm nay {S} có một món quà nhỏ: một buổi hẹn dành riêng cho {R} 🎀 Mình cùng {act} vào {when} nhé, {S} hứa sẽ làm {R} cười thật nhiều.',
+  '{call}, {S} muốn hỏi một câu nhỏ xíu thôi: {R} có muốn cùng {S} {act} vào {when} không? 💗 {Sc} để dành cả một ngày vui cho {R} rồi đó.'],
+ luxury:['{call}, {S} muốn trân trọng mời {R} cùng {act} vào {when}. Một không gian đẹp, một chút thời gian chậm lại, và một người đồng hành mà {S} thật sự quý. Mong {R} nhận lời.',
+  'Có những cuộc hẹn đáng được chuẩn bị thật chu đáo – và {S} muốn dành điều đó cho {R}. {Rc} có sẵn lòng cùng {S} {act} vào {when} không? 🥂',
+  '{call}, {S} đã chuẩn bị {when} thật chỉn chu, chỉ còn thiếu {R}. {Sc} rất mong được cùng {R} {act}.'],
+ poetic:['Nếu {when} là một thước phim, {S} muốn cảnh đẹp nhất có {R} trong đó 🎞️ Mình cùng {act}, để thành phố lên đèn và câu chuyện tự kể tiếp. {Rc} nhé?',
+  '{call}, có một khoảnh khắc {S} cứ hình dung mãi: {R} cười, đèn vàng, và mình chẳng vội đi đâu cả 🌙 {Sc} muốn biến nó thành thật – {R} {act} với {S} nhé?',
+  'Gió đổi mùa rồi, {S} cũng muốn đổi một thói quen: thay vì chỉ nghĩ về {R}, {S} muốn được gặp {R} 🍂 Mình {act} vào {when} nha?'],
+ direct:['{call}, {S} nói thẳng nhé: {S} thích nói chuyện với {R} và muốn mời {R} đi hẹn hò. Mình {act} vào {when} được không?',
+  '{Sc} muốn mời {R} một buổi hẹn đúng nghĩa: {act} vào {when}, nói chuyện thoải mái, không áp lực gì cả. Nếu {R} cũng muốn thì đồng ý nhé.',
+  '{call}, {S} không giỏi nói mấy lời bay bổng, chỉ muốn hỏi: {R} đi {act2} với {S} nhé? {Sc} sẽ rất vui nếu {R} nhận lời.']};
+function ivTemplate(v){const[S,R]=ivPron(v);const c=ivCtx();const set=IV_TPL[v.tone]||IV_TPL.romantic;const t=set[v.seed%set.length];
+ const call=v.rn?v.rn.trim():ivCap(R);
+ let m=t.replace(/\{call\}/g,call).replace(/\{Sc\}/g,ivCap(S)).replace(/\{Rc\}/g,ivCap(R)).replace(/\{S\}/g,S).replace(/\{R\}/g,R).replace(/\{act2\}/g,c.act2).replace(/\{act\}/g,c.act).replace(/\{when\}/g,c.when);
+ if(v.note.trim())m+='\n\nP.S. '+v.note.trim();return m}
+async function ivApi(body){const r=await fetch(IV_API,{method:'POST',body:JSON.stringify(body)});if(!r.ok)throw new Error('http '+r.status);return r.json()}
+async function ivGenerate(){const v=RT.iv;v.seed=(v.seed||0)+(v.msg?1:0);RT.ivBusy=true;rpShow('invite',ivHTML());const[S,R]=ivPron(v);
+ if(IV_API){try{const r=await ivApi({action:'gen',params:{message_tone:v.tone,custom_style:v.custom,self:S,other:R,sender_name:v.sn,recipient_name:v.rn,relationship:v.rel,custom_instruction:v.ins,appointment_context:ivCtx().txt}});
+  if(r&&r.ok&&r.text){v.msg=r.text+(v.note.trim()?'\n\nP.S. '+v.note.trim():'');v.src='ai';RT.ivBusy=false;RT.ivStep='preview';rpShow('invite',ivHTML());return}}catch(_){}}
+ v.msg=ivTemplate(v);v.src='mau';RT.ivBusy=false;RT.ivStep='preview';rpShow('invite',ivHTML())}
+function ivPriv(){const s=apptState();const T=timeline();const R0=RT.planR;const C=s.C;const pick=T&&T.items.find(x=>x.k==='pick');
+ const legs={};if(R0&&R0.legs[0]&&hasB())legs.ab={min:R0.legs[0].min,km:+R0.legs[0].km.toFixed(2)};if(R0&&R0.legs[1]&&hasB())legs.bc={min:R0.legs[1].min,km:+R0.legs[1].km.toFixed(2)};
+ /* KHÔNG gửi vị trí nhà người gửi (A). B chỉ gửi khi người gửi qua đón – đó là chỗ ở của chính người nhận. */
+ return{title:s.title,date:s.date,start:s.start,dur:s.dur,meet:s.meet,pick:s.meet==='B'&&pick?pick.t%1440:null,
+  B:s.meet==='B'&&DM.B?{n:DM.B.n,c:DM.B.c}:null,C:C?{n:C.n,c:C.c,kind:CAT[C.k][0]}:null,
+  stops:T?T.items.filter(x=>x.k==='stop').map(x=>({n:x.v.n,t:x.t%1440})):[],legs,note:RT.iv.mnote.trim()}}
+async function ivConfirm(){const v=RT.iv;const ta=$('ivMsg');if(ta)v.msg=ta.value.trim();if(v.msg.length<2){PDP.toast('Lời mời đang trống');return}
+ const[S,R]=ivPron(v);const pub={msg:v.msg,S,R,sn:v.sn.trim(),rn:v.rn.trim(),tone:v.tone,pron:v.pron};
+ const base=location.href.split('#')[0].replace(/[^/]*$/,'')+'invite.html';
+ if(!IV_API){const url=base+'#m='+b64e(pub);const L=ivList();L.unshift({id:'s'+Date.now(),url,rn:pub.rn,S,R,created:Date.now(),status:'SIMPLE',simple:1});ivSave(L);RT.ivCur=L[0];RT.ivStep='share';rpShow('invite',ivHTML());return}
+ RT.ivBusy=true;rpShow('invite',ivHTML());
+ const s=apptState();const end=dtAt(s.date,s.start+s.dur).getTime();
+ try{const r=await ivApi({action:'create',pub,priv:ivPriv(),expires_at:end,sender_email:v.email.trim(),appointment_id:(s.date+'|'+DM.plan.stops.map(x=>x.id).join(',')).slice(0,60)});
+  if(!r||!r.ok)throw new Error(r&&r.err||'create');
+  const L=ivList();L.unshift({id:r.invitation_id,owner:r.owner_token,url:base+'#t='+r.token,rn:pub.rn,S,R,created:r.created_at,exp:r.expires_at,status:'PENDING'});ivSave(L);
+  RT.ivCur=L[0];RT.ivStep='share';RT.ivBusy=false;rpShow('invite',ivHTML());ivPoll()}
+ catch(e){RT.ivBusy=false;rpShow('invite',ivHTML());PDP.toast('Chưa tạo được lời mời – kiểm tra mạng rồi thử lại')}}
+function ivShareText(x){return `${ivCap(x.S||'mình')} có một bất ngờ nhỏ dành cho ${x.R||'bạn'} 💗 Mở thiệp ở đây nhé: ${x.url}`}
+async function ivMessenger(x){const text=ivShareText(x);
+ try{if(navigator.share){await navigator.share({title:'Có một bất ngờ nhỏ dành cho bạn 💗',text,url:x.url});return}}catch(_){return}
+ const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+ try{await navigator.clipboard.writeText(text)}catch(_){}
+ if(mobile){location.href='fb-messenger://share/?link='+encodeURIComponent(x.url);return}
+ window.open('https://www.messenger.com/','_blank','noopener');PDP.toast('Đã chép tin nhắn – dán vào khung chat Messenger nhé')}
+async function ivRefresh(x,quiet){if(!IV_API||!x.owner)return;try{const r=await ivApi({action:'status',owner_token:x.owner});if(r&&r.status&&r.status!=='INVALID'){const L=ivList();const y=L.find(z=>z.id===x.id);if(y){const was=y.status;y.status=r.status;y.checked=Date.now();ivSave(L);
+  if(was!==r.status&&was==='PENDING'){PDP.toast(r.status==='ACCEPTED'?`💗 ${y.rn||'Người ấy'} đã đồng ý đi hẹn hò!`:`${y.rn||'Người ấy'} đã trả lời lời mời`)}}}}catch(_){if(!quiet)PDP.toast('Chưa kiểm tra được – thử lại sau')}
+ if(rpOpen()&&RPN.dataset.kind==='invite')rpShow('invite',ivHTML());else if(rpOpen()&&RPN.dataset.kind==='appt')rpShow('appt',apptHTML());if(active())refresh()}
+async function ivCancel(x){if(!IV_API||!x.owner)return;try{const r=await ivApi({action:'cancel',owner_token:x.owner});const L=ivList();const y=L.find(z=>z.id===x.id);if(y&&r.status){y.status=r.status;ivSave(L)}PDP.toast(r.status==='CANCELLED'?'Đã thu hồi lời mời':'Không thu hồi được – người ấy đã trả lời rồi')}catch(_){PDP.toast('Chưa thu hồi được – thử lại sau')}
+ if(rpOpen())rpShow(RPN.dataset.kind==='invite'?'invite':'appt',RPN.dataset.kind==='invite'?ivHTML():apptHTML())}
+/* tự kiểm tra trạng thái các lời mời đang chờ (mỗi 45 giây khi đang mở chế độ Hẹn hò) */
+let ivTimer=null;function ivPoll(){if(ivTimer||!IV_API)return;ivTimer=setInterval(()=>{if(!active()||document.hidden)return;const P=ivList().filter(x=>x.status==='PENDING'&&x.owner);if(!P.length)return;P.slice(0,3).forEach(x=>ivRefresh(x,true))},45000)}
+if(IV_API&&ivList().some(x=>x.status==='PENDING'))ivPoll();
+function ivChip(x){const st=IV_ST[x.status]||IV_ST.PENDING;return `<span class="iv-st ${st[2]}">${st[1]} ${st[0]}</span>`}
+function ivRow(x){return `<div class="iv-row"><div><b>${esc(x.rn||'Người ấy')}</b>${ivChip(x)}<small>${new Date(x.created).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})}</small></div>
+ <div class="iv-ra"><button class="dm-btn sm" data-dm="ivsend" data-id="${x.id}">💬 Gửi lại</button>${x.owner&&x.status==='PENDING'?`<button class="dm-btn sm" data-dm="ivchk" data-id="${x.id}">↻</button><button class="dm-btn sm" data-dm="ivcancel" data-id="${x.id}">Thu hồi</button>`:''}</div></div>`}
+function ivHTML(){const v=RT.iv,st=RT.ivStep||'form';const[S,R]=ivPron(v);
+ const head=(t,p)=>`<div class="thead"><span class="thic">💌</span><div class="thtx"><h3>${t}</h3><p>${p}</p></div><button class="tclose" data-dm="ivback" aria-label="Quay lại">${svg('x')}</button></div>`;
+ const chips=(k,opts)=>`<div class="iv-chips">${opts.map(([val,lab])=>`<button type="button" class="iv-c" data-dm="ivset" data-k="${k}" data-v="${val}" aria-pressed="${v[k]===val}">${lab}</button>`).join('')}</div>`;
+ if(st==='share'){const x=RT.ivCur;return head('Gửi lời mời 💗','Gửi link cho người ấy qua Messenger')+`<div class="tbody">
+  <div class="iv-ok">${x.simple?'💌 Thiệp đã sẵn sàng':'✅ Lời mời đã được tạo'}</div>
+  <section class="tsec"><h4>Link lời mời</h4><div class="dm-share" id="ivUrl">${esc(x.url)}</div>
+  <div class="dm-acts"><button class="dm-btn pri full iv-msgr" data-dm="ivsend" data-id="${x.id}">Gửi lời mời qua Messenger 💗</button><button class="dm-btn" data-dm="ivcopy" data-id="${x.id}">Sao chép link</button><button class="dm-btn" data-dm="ivcopytxt" data-id="${x.id}">Sao chép tin nhắn</button></div>
+  <div class="iv-prev-msg">${esc(ivShareText(x))}</div></section>
+  <section class="tsec"><h4>Trạng thái</h4><div class="iv-list">${ivRow(ivList().find(z=>z.id===x.id)||x)}</div>
+  ${x.simple?`<div class="dm-warn">Chưa kết nối máy chủ lời mời nên đây là <b>thiệp đơn giản</b>: link chỉ chứa lời nhắn (không có ngày giờ, địa điểm). Người ấy bấm Đồng ý sẽ nhắn lại cho bạn; ứng dụng không tự biết người ấy trả lời gì. Bạn gửi giờ hẹn và địa điểm riêng sau.</div>`:`<div class="dm-note">Ngày giờ, địa điểm và đường đi chỉ hiện cho người ấy <b>sau khi bấm Đồng ý</b>. Trạng thái tự cập nhật khi bạn đang mở chế độ Hẹn hò${RT.iv.email?'; bạn cũng nhận email khi người ấy trả lời':''}.</div>`}</section>
+  <div class="dm-note">Ứng dụng không tự gửi tin nhắn Messenger thay bạn – nút trên mở khung chia sẻ để bạn chọn người nhận và bấm Gửi.</div></div>
+  <div class="tfoot"><button class="tappt" data-dm="ivdone">Xong</button></div>`}
+ if(st==='preview'){const ai=v.src==='ai';return head('Xem trước lời mời','Sửa thoải mái trước khi gửi')+`<div class="tbody">
+  <div class="iv-phone"><div class="iv-heart">💗</div><small>A LITTLE SURPRISE FOR YOU</small><b>Hey, ${esc(v.rn||'my favorite person')}!</b><p>${esc(ivCap(S))} có một điều muốn hỏi ${esc(R)}…</p></div>
+  <section class="tsec"><h4 class="tsh"><span>Lời mời ${ai?'<em class="iv-src ai">✨ AI viết</em>':'<em class="iv-src">Mẫu soạn sẵn</em>'}</span><button class="dm-btn sm" data-dm="ivgen" ${RT.ivBusy?'disabled':''}>↺ Viết bản khác</button></h4>
+  <textarea class="dm-ip ap-msg" id="ivMsg" rows="8">${esc(v.msg)}</textarea>
+  <div class="dm-cm" style="margin-top:6px">Xưng hô: <b>${esc(S)} – ${esc(R)}</b> · Giọng: <b>${(IV_TONE.find(t=>t[0]===v.tone)||IV_TONE[0])[2]}</b> · <button class="tlink iv-l" data-dm="ivedit">Đổi giọng, xưng hô</button></div>
+  ${!ai&&(v.tone==='custom'||v.ins.trim())?`<div class="dm-note warn">Chưa bật AI nên chưa viết được theo mô tả riêng – đây là mẫu gần nhất, bạn sửa thêm cho đúng ý nhé.</div>`:''}</section>
+  <section class="tsec"><h4>Người ấy sẽ thấy gì?</h4><div class="dm-cm" style="line-height:1.6">1. Trái tim 3D và lời chào → 2. Lời mời này + câu hỏi “${esc(ivCap(R))} đồng ý đi hẹn hò với ${esc(S)} nha?” → 3. Chỉ khi bấm <b>Đồng ý</b> mới thấy ngày giờ, địa điểm, đường đi và nút Google Calendar.</div></section>
+  </div><div class="tfoot"><button class="tspin" data-dm="ivconfirm" ${RT.ivBusy?'disabled':''}>${RT.ivBusy?'Đang tạo lời mời…':'Xác nhận lời mời 💗'}</button></div>`}
+ const sugg=v.pron==='ai'?`<div class="dm-cm">Gợi ý: <b>${ivPron(v).join(' – ')}</b> · bạn có thể chọn cách khác</div>`:'';
+ return head('Cá nhân hoá lời mời','Personalize Your Invitation')+`<div class="tbody">
+ <section class="tsec"><h4>1. Bạn là</h4>${chips('sg',IV_GEN)}</section>
+ <section class="tsec"><h4>2. Người ấy là</h4>${chips('rg',IV_GEN)}<div class="dm-note">Giới tính chỉ dùng để gợi ý cách viết, không gửi đi và không lưu trên máy chủ. Có thể bỏ qua.</div></section>
+ <section class="tsec"><h4>3. Giọng văn</h4><div class="iv-tones">${IV_TONE.map(([k,e,n,d])=>`<button type="button" class="iv-tone" data-dm="ivset" data-k="tone" data-v="${k}" aria-pressed="${v.tone===k}"><i>${e}</i><b>${n}</b><small>${d}</small></button>`).join('')}</div>
+ ${v.tone==='custom'?`<textarea class="dm-ip" id="ivCustom" rows="2" style="height:auto;margin-top:8px;padding:8px 10px" placeholder="VD: hơi ngại ngùng, có nhắc kỷ niệm lần đầu gặp ở thư viện">${esc(v.custom)}</textarea>`:''}</section>
+ <section class="tsec"><h4>4. Xưng hô</h4>${chips('pron',IV_PRON)}${sugg}
+ ${v.pron==='custom'?`<div class="dm-when" style="margin-top:8px"><label>Bạn xưng<input class="dm-ip" id="ivCS" value="${esc(v.cS)}" placeholder="VD: tui"></label><label>Gọi người ấy<input class="dm-ip" id="ivCR" value="${esc(v.cR)}" placeholder="VD: bà"></label></div>`:''}</section>
+ <section class="tsec"><h4>5. Thêm chút riêng tư <small class="dm-cm">(không bắt buộc)</small></h4>
+ <div class="dm-when"><label>Biệt danh của bạn<input class="dm-ip" id="ivSN" value="${esc(v.sn)}" maxlength="40" placeholder="VD: Kniu"></label><label>Biệt danh người ấy<input class="dm-ip" id="ivRN" value="${esc(v.rn)}" maxlength="40" placeholder="VD: Mây"></label></div>
+ <details class="tadv"${v.rel||v.ins||v.note||v.mnote||v.email?' open':''}><summary>Thêm nữa</summary>
+ <label class="iv-f">Mối quan hệ<input class="dm-ip" id="ivRel" value="${esc(v.rel)}" maxlength="80" placeholder="VD: mới quen 2 tuần, crush đã lâu…"></label>
+ <label class="iv-f">Dặn AI thêm<input class="dm-ip" id="ivIns" value="${esc(v.ins)}" maxlength="200" placeholder="VD: nhắc tới việc cậu ấy thích mèo"></label>
+ <label class="iv-f">Lời nhắn riêng (P.S.)<input class="dm-ip" id="ivNote" value="${esc(v.note)}" maxlength="160" placeholder="VD: nhớ mang áo khoác nha"></label>
+ <label class="iv-f">Ghi chú buổi hẹn <small>(chỉ hiện sau khi người ấy đồng ý)</small><input class="dm-ip" id="ivMNote" value="${esc(v.mnote)}" maxlength="160" placeholder="VD: quán có chỗ ngồi ngoài trời"></label>
+ ${IV_API?`<label class="iv-f">Email báo cho bạn khi người ấy trả lời<input class="dm-ip" id="ivEmail" type="email" value="${esc(v.email)}" maxlength="120" placeholder="ban@gmail.com"></label>`:''}</details></section>
+ ${IV_API?'':`<div class="dm-note warn">Chưa kết nối máy chủ lời mời: sẽ tạo <b>thiệp đơn giản</b> (chỉ có lời nhắn, không có giờ & địa điểm, không theo dõi trạng thái). Xem cách bật trong tools/loi-moi.gs.</div>`}
+ </div><div class="tfoot"><button class="tspin" data-dm="ivgen" ${RT.ivBusy?'disabled':''}>${RT.ivBusy?'Đang viết lời mời…':'✨ Viết lời mời'}</button></div>`}
+function openInvite(){if(!active()){PDP.toast('Thiệp mời chỉ có trong chế độ Hẹn hò');return}if(!Cv()){PDP.toast('Chọn điểm hẹn (C) trước');return}RT.iv=ivNew();RT.ivStep='form';rpShow('invite',ivHTML())}
+document.addEventListener('input',e=>{if(!RT.iv)return;const m={ivCustom:'custom',ivCS:'cS',ivCR:'cR',ivSN:'sn',ivRN:'rn',ivRel:'rel',ivIns:'ins',ivNote:'note',ivMNote:'mnote',ivEmail:'email',ivMsg:'msg'}[e.target.id];if(m)RT.iv[m]=e.target.value});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dm]');if(!b)return;const a=b.dataset.dm,ds=b.dataset;if(!/^iv|^appinv$/.test(a))return;
+ const find=()=>ivList().find(z=>z.id===ds.id)||RT.ivCur;
+ if(a==='appinv')openInvite();
+ else if(a==='ivset'){RT.iv[ds.k]=ds.v;rpShow('invite',ivHTML())}
+ else if(a==='ivgen'){const ta=$('ivMsg');if(ta)RT.iv.msg=ta.value;ivGenerate()}
+ else if(a==='ivedit'){const ta=$('ivMsg');if(ta)RT.iv.msg=ta.value;RT.ivStep='form';rpShow('invite',ivHTML())}
+ else if(a==='ivconfirm')ivConfirm();
+ else if(a==='ivsend')ivMessenger(find());
+ else if(a==='ivcopy'){const x=find();navigator.clipboard&&navigator.clipboard.writeText(x.url).then(()=>PDP.toast('Đã chép link'),()=>PDP.toast('Hãy chọn và chép link ở trên'))}
+ else if(a==='ivcopytxt'){const x=find();navigator.clipboard&&navigator.clipboard.writeText(ivShareText(x)).then(()=>PDP.toast('Đã chép tin nhắn'),()=>PDP.toast('Không chép được'))}
+ else if(a==='ivchk')ivRefresh(find());
+ else if(a==='ivcancel')ivCancel(find());
+ else if(a==='ivback'){if(RT.ivStep==='preview'){RT.ivStep='form';rpShow('invite',ivHTML())}else rpShow('appt',apptHTML())}
+ else if(a==='ivdone')rpShow('appt',apptHTML())});
 
 /* ---------- vẽ lại ---------- */
 function refresh(){if(!active())return;const root=$('dm-root');if(!root){mount();return}
@@ -1954,7 +2135,7 @@ function enter(){if(entered){refresh();return}entered=true;document.body.classLi
  const lg=$('legend');legendSaved=lg.innerHTML;lg.innerHTML=`<div class="dm-lg"><div><i class="ln" style="background:${CAB}"></i>A → B · Đi đón người ấy</div><div><i class="ln" style="background:${CB}"></i>B → C · Cùng đi đến điểm hẹn</div><div><i style="background:${CA}"></i>A · Bạn</div><div><i style="background:${CB}"></i>B · Người ấy</div>${Object.values(CAT).map(([n,c])=>`<div><i style="background:${c}"></i>${n}</div>`).join('')}<div><i style="background:#16a34a;border-radius:3px"></i>Chỗ đỗ lòng đường (ước tính)</div><div><i style="background:#0b5cad;border-radius:3px"></i>Bãi đỗ</div></div>`;
  mount();calcPlan();drawMap(true)}
 function leave(){if(!entered)return;entered=false;document.body.classList.remove('dating');[DL,RL,PL,IL].forEach(g=>{g.clearLayers();g.remove()});if(legendSaved!=null)$('legend').innerHTML=legendSaved;cancelPick();stopTrack();stopHeart();TBX.innerHTML='';
- if(rpOpen()&&RPN.dataset.kind==='appt')rpClose();if(map.getZoom()>=(PDP.isMobile()?16:15)&&!window.TRIPMODE)PDP.VENL.addTo(map)}
+ if(rpOpen()&&RPN.dataset.kind)rpClose();if(map.getZoom()>=(PDP.isMobile()?16:15)&&!window.TRIPMODE)PDP.VENL.addTo(map)}
 map.on('zoomend',()=>{if(entered)PDP.VENL.remove()});
 
 /* ---------- chọn vị trí A / B ---------- */
@@ -2092,7 +2273,7 @@ function onChoose(v){if(!active())return false;const T=PDP.TR;
 /* ---------- nút “Hôm nay Chơi zì” trên thanh điều hướng ---------- */
 (function(){const hh=document.querySelector('.chip[data-v=hh]');if(!hh)return;const b=document.createElement('button');b.type='button';b.className='chip';b.id='twChip';b.style.setProperty('--c','var(--acc)');
  b.innerHTML=`<svg viewBox="0 0 24 24"><path fill="currentColor" d="${I.food}"/></svg>Hôm nay Chơi zì<span class="fire" aria-hidden="true"><i></i><i></i></span>`;hh.after(b);
- b.addEventListener('click',e=>{e.stopPropagation();if(rpOpen()&&RPN.dataset.kind!=='appt'){const x=$('tClose');x?x.click():rpClose();return}if(active())openSpin();else{delete RPN.dataset.kind;PDP.openTrip()}})})();
+ b.addEventListener('click',e=>{e.stopPropagation();if(rpOpen()&&!RPN.dataset.kind){const x=$('tClose');x?x.click():rpClose();return}if(active())openSpin();else{delete RPN.dataset.kind;PDP.openTrip()}})})();
 
 /* ---------- API cho ứng dụng gốc ---------- */
 window.DATING={hasRoute:()=>!!(entered&&Cv()&&hasB()),syncWho,render(){if(active()&&entered){refresh();drawMap()}},onView(v){if(v==='hh'){const sp=!entered&&!RT.noSpin&&!rpOpen();RT.noSpin=false;enter();if(sp)setTimeout(openSpin,60)}else leave()},onChoose};

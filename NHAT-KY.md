@@ -9,6 +9,11 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-15 21:26 · Kniusocute
+- [Bản nháp] Hẹn hò → bảng Lịch hẹn có nút mới "💌 Tạo thiệp mời online": chọn giới tính hai người (không bắt buộc), giọng văn (Lãng mạn, Hài hước, Đáng yêu, Sang trọng, Thơ mộng, Chân thành, Tùy chỉnh), cách xưng hô, biệt danh… rồi máy viết sẵn lời mời; sửa thoải mái hoặc bấm "Viết bản khác".
+- Bấm "Xác nhận lời mời" → có link thiệp + nút "Gửi lời mời qua Messenger 💗" (mở khung chia sẻ để tự chọn người gửi, không tự gửi). Người nhận mở link thấy trái tim hồng 3D, đọc lời mời, chọn "Đồng ý 💗" hoặc "Để em suy nghĩ một chút"; chỉ khi Đồng ý mới thấy ngày giờ, chỗ đón, điểm hẹn, quãng đường từng chặng và nút "Thêm vào Google Calendar".
+- Người gửi thấy trạng thái thiệp (Đang chờ / Đã đồng ý / Từ chối / Hết hạn / Đã thu hồi) và có thể thu hồi. Phần này cần cài thêm máy chủ nhỏ trên Google Apps Script (hướng dẫn trong tools/loi-moi.gs); chưa cài thì thiệp chỉ chứa lời nhắn, người nhận đồng ý xong tự nhắn lại.
+
 ## 2026-12-15 17:41 · Hoàng
 - [Bản nháp] Màu theo "Đi với ai": Gia đình đổi cả giao diện sang xanh lá, Bạn bè sang cam pha vàng; Hẹn hò và Một mình giữ màu cũ.
 - Hẹn hò: từ khi bấm Hẹn hò, mỗi lần bấm tiếp sẽ có chùm tim hồng bay lên rồi mờ dần (1,2 giây); tắt khi đã hiện hành trình.

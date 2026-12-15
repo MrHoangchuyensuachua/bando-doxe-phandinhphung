@@ -25,6 +25,14 @@ out = (tpl.replace('/*REF*/', ref)
           .replace('/*DATA*/', json.dumps(d, ensure_ascii=False, separators=(',', ':')))
           .replace('/*SURVEY*/', sv)
           .replace('/*TRIP*/', rd(S('trip.js'))))
+# Thiệp mời hẹn hò: địa chỉ máy chủ Apps Script (tools/loi-moi.gs) lấy từ src/loi-moi-api.txt;
+# để trống = "thiệp đơn giản" (không lưu trạng thái). Có thể ghi đè bằng biến môi trường INVITE_API khi chạy thử.
+api = os.environ.get('INVITE_API', rd(S('loi-moi-api.txt')).strip() if os.path.exists(S('loi-moi-api.txt')) else '')
+assert api == '' or api.startswith('https://script.google.com/') or os.environ.get('INVITE_API'), 'loi-moi-api.txt phải là link Web app của Apps Script'
+out = out.replace("'/*INVITE_API*/'", json.dumps(api))
+inv = rd(S('invite.html')).replace("'/*INVITE_API*/'", json.dumps(api))
+open(R('invite.html'), 'w', encoding='utf-8').write(inv)
+shutil.copy(S('invite-og.jpg'), R('invite-og.jpg'))
 open(R('index.html'), 'w', encoding='utf-8').write(out)
 open(R('survey.json'), 'w', encoding='utf-8').write(sv + '\n')
 shutil.copy(S('venues.json'), R('venues.json'))
