@@ -1,6 +1,9 @@
 # Trạng thái sửa bản đồ
 
-Trạng thái: TRỐNG
+Trạng thái: ĐANG SỬA
+Người sửa: Hoàng
+Bắt đầu: 2026-12-15 17:36
+Đang sửa phần: màu theo Đi với ai, tim bay, gợi ý bạn đi cùng (Một mình)
 
 <!--
 Khi bắt đầu sửa, thay khối trên bằng:
