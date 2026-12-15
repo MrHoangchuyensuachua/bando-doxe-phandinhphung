@@ -1,9 +1,6 @@
 # Trạng thái sửa bản đồ
 
-Trạng thái: ĐANG SỬA
-Người sửa: Kniusocute
-Bắt đầu: 2026-12-15 22:32
-Đang sửa phần: giao diện điện thoại (Liquid Glass), nút Hôm nay chơi gì, bảng thông tin, bản đồ vệ tinh
+Trạng thái: TRỐNG
 
 <!--
 Khi bắt đầu sửa, thay khối trên bằng:
