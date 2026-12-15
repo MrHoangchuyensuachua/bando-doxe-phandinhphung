@@ -1,0 +1,17 @@
+# Nhật ký sửa bản đồ
+
+Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của người sửa thêm 1 mục theo mẫu:
+
+```
+## 2026-12-15 11:20 · <Tên người sửa>
+- Tóm tắt dễ hiểu, 1–4 gạch đầu dòng, nói người dùng sẽ thấy gì khác trên bản đồ.
+```
+
+<!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
+
+## 2026-12-15 11:25 · Hoàng
+- Gộp giao diện v5 của bạn vào bản chính. Link web mới: https://mrhoangchuyensuachua.github.io/bando-doxe-phandinhphung/ (link cũ hết dùng vì tài khoản GitHub đổi tên).
+- Thêm nhật ký sửa (file này) và thông báo tự động: mỗi lần một người sửa xong, người kia nhận thông báo GitHub kèm tóm tắt.
+
+## 2026-12-15 10:50 · Bạn của Hoàng
+- Thiết kế lại giao diện v5: nền tối mặc định, tab "Hẹn hò ♡" đi A→B→C, bảng "Hôm nay đi đâu?" chia bước 1-2-3-4, nút "Tìm địa điểm phù hợp".

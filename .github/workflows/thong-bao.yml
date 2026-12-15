@@ -1,0 +1,33 @@
+name: Thong bao sua ban do
+on:
+  push:
+    branches: [main]
+    paths: [NHAT-KY.md]
+permissions:
+  issues: write
+  contents: read
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const log = fs.readFileSync('NHAT-KY.md', 'utf8');
+            const body = log.split('<!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->')[1] || '';
+            const entry = (body.split(/\n(?=## )/).map(s => s.trim()).filter(s => s.startsWith('## '))[0]) || '';
+            if (!entry) return;
+            const who = (entry.split('\n')[0].split('·')[1] || '').trim();
+            const tv = JSON.parse(fs.readFileSync('.github/thanh-vien.json', 'utf8')).thanh_vien;
+            const mention = tv.filter(m => m.github && m.ten !== who).map(m => '@' + m.github).join(' ');
+            const title = 'Nhật ký sửa bản đồ';
+            const { owner, repo } = context.repo;
+            const found = await github.rest.issues.listForRepo({ owner, repo, state: 'open', per_page: 100 });
+            let issue = found.data.find(i => i.title === title && !i.pull_request);
+            if (!issue) issue = (await github.rest.issues.create({ owner, repo, title,
+              body: 'Mỗi lần có người sửa bản đồ, tóm tắt sẽ được đăng ở đây và người còn lại nhận thông báo.\n\nWeb: https://' + owner.toLowerCase() + '.github.io/' + repo + '/' })).data;
+            const web = 'https://' + owner.toLowerCase() + '.github.io/' + repo + '/';
+            await github.rest.issues.createComment({ owner, repo, issue_number: issue.number,
+              body: (mention ? mention + ' ' : '') + '**' + who + '** vừa sửa bản đồ:\n\n' + entry.split('\n').slice(1).join('\n') + '\n\nXem bản mới: ' + web });

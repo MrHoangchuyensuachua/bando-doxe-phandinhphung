@@ -4,6 +4,16 @@ Kho này là trang **Bản đồ đỗ xe phường Phan Đình Phùng, Thái Ng
 (web: https://mrhoangchuyensuachua.github.io/bando-doxe-phandinhphung/). Có **2 người cùng sửa**,
 mỗi người dùng Claude của mình. Trả lời người dùng bằng tiếng Việt.
 
+## 0. Mở đầu mỗi phiên – tự làm, không cần người dùng yêu cầu
+
+1. `git pull origin main`.
+2. Xác định người dùng hiện tại là ai trong `.github/thanh-vien.json` (dựa vào lời người dùng
+   hoặc tên trong phiên trước). Chưa rõ thì hỏi 1 câu ngắn: "Bạn là Hoàng hay bạn của Hoàng?".
+   Nếu thành viên còn để trống `github` mà người dùng cho biết tài khoản GitHub, điền vào và commit.
+3. Đọc `NHAT-KY.md`. Các mục của **người kia** nằm phía trên mục gần nhất của người dùng hiện tại
+   là những thay đổi người dùng chưa biết → **mở đầu câu trả lời** bằng 1 đoạn tóm tắt ngắn, dễ hiểu
+   ("Từ lần trước, <tên> đã sửa: …"), rồi mới làm yêu cầu. Không có gì mới thì không nhắc.
+
 ## 1. Quy tắc báo "đang sửa" – BẮT BUỘC làm theo thứ tự
 
 1. **Trước khi sửa bất cứ thứ gì:** `git pull origin main`, rồi đọc `DANG-SUA.md`.
@@ -15,7 +25,12 @@ mỗi người dùng Claude của mình. Trả lời người dùng bằng tiế
    commit riêng với thông điệp `Bắt đầu sửa: <phần>` và **push ngay** – để người kia thấy.
    Nếu push bị từ chối (người kia vừa giữ chỗ trước), `git pull` rồi quay lại bước 2.
 4. Sửa trong `src/` (hoặc `tools/`), chạy `python3 build.py`, kiểm tra (mục 3).
-5. Sửa xong: đổi `DANG-SUA.md` về `Trạng thái: TRỐNG`, commit cùng bản sửa, rồi
+5. Sửa xong: **thêm 1 mục vào đầu `NHAT-KY.md`** (ngay dưới dòng `<!-- MỤC MỚI ... -->`), dạng
+   `## YYYY-MM-DD HH:MM · <tên người dùng>` + 1–4 gạch đầu dòng bằng lời thường, nói người dùng sẽ
+   thấy gì khác trên bản đồ (không nói tên file, tên hàm). Tên phải đúng `ten` trong `.github/thanh-vien.json`.
+   Khi đẩy lên, GitHub tự đăng tóm tắt vào issue "Nhật ký sửa bản đồ" và gắn tên người kia → người kia
+   nhận thông báo (email / app GitHub).
+   Đổi `DANG-SUA.md` về `Trạng thái: TRỐNG`, commit cùng bản sửa, rồi
    `git pull --rebase origin main` và đẩy lên **cả 2 nhánh**:
    `git push origin main main:gh-pages` (nhánh `gh-pages` là nhánh hiển thị web).
 6. Nếu có xung đột khi rebase: **không** ghi đè phần của người kia; gộp cả hai thay đổi,
@@ -34,6 +49,9 @@ mỗi người dùng Claude của mình. Trả lời người dùng bằng tiế
 | `src/venues.json` | Quán ăn, cà phê, vui chơi, khách sạn dùng cho vòng quay (sinh bởi `tools/venues.py`) |
 | `src/survey.json` | Kết quả khảo sát đoạn đường |
 | `build.py` | Ghép `src/` → `index.html` (trang chính) |
+| `NHAT-KY.md` | Nhật ký sửa, mục mới ở trên; dùng để báo cho người kia |
+| `.github/thanh-vien.json` | Tên + tài khoản GitHub của 2 người |
+| `.github/workflows/thong-bao.yml` | Tự đăng tóm tắt lên issue và gắn tên người kia khi `NHAT-KY.md` đổi |
 | `tools/` | Script & dữ liệu gốc để sinh `venues.json`, mã Apps Script giải link rút gọn |
 | `index.html`, `venues.json`, `survey.json` ở gốc | **File sinh ra – không sửa tay**, luôn chạy `build.py` |
 

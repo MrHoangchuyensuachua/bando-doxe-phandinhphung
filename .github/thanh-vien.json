@@ -1,0 +1,7 @@
+{
+  "ghi_chu": "Danh sách người cùng sửa. 'ten' là tên gọi trong NHAT-KY.md, 'github' là tài khoản GitHub để nhận thông báo.",
+  "thanh_vien": [
+    {"ten": "Hoàng", "github": "MrHoangchuyensuachua"},
+    {"ten": "Bạn của Hoàng", "github": ""}
+  ]
+}
