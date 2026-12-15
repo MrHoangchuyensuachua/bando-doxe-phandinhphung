@@ -993,6 +993,9 @@ setT(now());
 body{--acc:#1689E8;--acc-rgb:22,137,232;--acc2:#0f6fc4;--accbg:rgba(22,137,232,.15);--acc-ink:light-dark(#0b63b0,#8cc8ff);--sel:var(--accbg);--selink:var(--acc-ink);
  --ok:#22c55e;--warn:#f59e0b;--err:#ef4444;--r1:10px;--r2:14px;--r3:18px;--glass:light-dark(rgba(255,255,255,.95),rgba(21,23,29,.92))}
 body.dating{--acc:#E83E91;--acc-rgb:232,62,145;--acc2:#c72a78;--accbg:rgba(232,62,145,.15);--acc-ink:light-dark(#b8246f,#f9a8d4)}
+/* “Đi với ai?” trong Hôm nay Chơi zì: Gia đình = xanh lá, Bạn bè = cam pha vàng (Hẹn hò hồng ở trên, Một mình giữ xanh) */
+body.who-fam{--acc:#16A34A;--acc-rgb:22,163,74;--acc2:#15803d;--accbg:rgba(22,163,74,.15);--acc-ink:light-dark(#15803d,#86efac)}
+body.who-fri{--acc:#F08C00;--acc-rgb:240,140,0;--acc2:#d97706;--accbg:rgba(240,140,0,.16);--acc-ink:light-dark(#b45309,#fcd34d)}
 :root[data-theme=dark]{--bg:#17191f;--ink:#eef0f4;--mute:#9aa2ad;--line:rgba(255,255,255,.08);--hover:rgba(255,255,255,.055);--blue:#8cc8ff;
  --sh:0 6px 20px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.05);--sh2:0 18px 44px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.06)}
 :root[data-theme=dark] body{background:#0f1115}
@@ -1483,6 +1486,30 @@ body.dating .timebar .tag{display:none}
  body.tools:not(.sheetoff) .tripfab{bottom:calc(46vh + 60px)}
  body.tools.sheetoff .tripfab{bottom:106px}
 }
+/* tim bay (Hẹn hò) */
+.hburst{position:fixed;width:0;height:0;pointer-events:none;z-index:99999}
+.hburst svg{position:absolute;left:-10px;top:-10px;width:20px;height:20px;opacity:0;animation:hfly 1.05s ease-out var(--d) forwards;filter:drop-shadow(0 1px 2px rgba(0,0,0,.18))}
+@keyframes hfly{0%{transform:translate(0,0) scale(.4) rotate(0);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(var(--s)) rotate(var(--r));opacity:0}}
+/* Một mình: gợi ý bạn đi cùng */
+.tsolo{margin:2px 0 10px}
+.tsolo>button{display:flex;align-items:center;gap:8px;width:100%;border:1px dashed rgba(var(--acc-rgb),.6);background:var(--accbg);color:var(--acc-ink);border-radius:12px;padding:10px 12px;font:inherit;font-size:13.5px;font-weight:600;text-align:left;cursor:pointer}
+.tmate{margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:13px}
+.tmate.scan{display:flex;align-items:center;gap:8px;color:var(--mute)}
+.tmspin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(var(--acc-rgb),.3);border-top-color:var(--acc);animation:tmspin .8s linear infinite;flex:none}
+@keyframes tmspin{to{transform:rotate(360deg)}}
+.tmh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;margin-bottom:6px}
+.tdemo{font-size:10.5px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.tmate dl{margin:0;display:grid;gap:3px}.tmate dl div{display:grid;grid-template-columns:92px 1fr;gap:6px}.tmate dt{color:var(--mute)}.tmate dd{margin:0;font-weight:600}
+#tInvite{margin-top:10px;width:100%;border:0;border-radius:10px;padding:9px 12px;background:var(--acc);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.tmok{margin-top:8px;color:var(--ok);font-weight:600}.tmno{margin-top:8px;color:var(--mute)}
+.tpop{position:fixed;inset:0;display:grid;place-items:center;z-index:99998;background:rgba(0,0,0,.25);opacity:0;transition:opacity .2s}
+.tpop.on{opacity:1}
+.tpopc{max-width:300px;margin:0 20px;padding:20px 22px;border-radius:18px;background:var(--bg);color:var(--ink);text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.3);transform:scale(.9);transition:transform .2s}
+.tpop.on .tpopc{transform:scale(1)}
+.tpopi{font-size:40px;line-height:1}.tpopc p{margin:10px 0 0;font-size:16px;font-weight:700}
+.tpop.yes .tpopc{box-shadow:0 0 0 3px #f9a8d4,0 18px 44px rgba(232,62,145,.35)}
+.tflash{animation:tflash 1.6s ease}
+@keyframes tflash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 3px rgba(var(--acc-rgb),.45);border-radius:12px}}
 </style>
 
 <script>
@@ -2068,7 +2095,7 @@ function onChoose(v){if(!active())return false;const T=PDP.TR;
  b.addEventListener('click',e=>{e.stopPropagation();if(rpOpen()&&RPN.dataset.kind!=='appt'){const x=$('tClose');x?x.click():rpClose();return}if(active())openSpin();else{delete RPN.dataset.kind;PDP.openTrip()}})})();
 
 /* ---------- API cho ứng dụng gốc ---------- */
-window.DATING={render(){if(active()&&entered){refresh();drawMap()}},onView(v){if(v==='hh'){const sp=!entered&&!RT.noSpin&&!rpOpen();RT.noSpin=false;enter();if(sp)setTimeout(openSpin,60)}else leave()},onChoose};
+window.DATING={hasRoute:()=>!!(entered&&Cv()&&hasB()),syncWho,render(){if(active()&&entered){refresh();drawMap()}},onView(v){if(v==='hh'){const sp=!entered&&!RT.noSpin&&!rpOpen();RT.noSpin=false;enter();if(sp)setTimeout(openSpin,60)}else leave()},onChoose};
 function readHash(){const m=location.hash.match(/^#hen=([A-Za-z0-9_-]+)/);if(!m)return;try{const p=b64d(m[1]);if(!p||!Array.isArray(p.s))throw 0;RT.inbox=p;RT.votes=[];RT.alts=[];RT.shareURL='';DM.tab='share';if(p.d!=null)PDP.setDay(p.d);if(p.t!=null)PDP.setT(p.t);if(active())refresh();else{RT.noSpin=true;PDP.setView('hh')}}catch(_){PDP.toast('Link mời không hợp lệ')}}
 window.addEventListener('hashchange',readHash);
 if(active())enter();readHash();
