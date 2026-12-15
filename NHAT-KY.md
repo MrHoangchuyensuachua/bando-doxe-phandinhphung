@@ -9,6 +9,10 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-15 11:35 · Hoàng
+- Thêm Kniusocute vào danh sách nhận thông báo: từ giờ mỗi lần Hoàng sửa xong, Kniusocute được báo qua GitHub.
+- Khi một người đang sửa mà người kia gửi yêu cầu, Claude của người gửi sẽ giữ yêu cầu, báo cho người đang sửa và tự làm khi người kia xong.
+
 ## 2026-12-15 11:25 · Hoàng
 - Gộp giao diện v5 của Kniusocute vào bản chính. Link web mới: https://mrhoangchuyensuachua.github.io/bando-doxe-phandinhphung/ (link cũ hết dùng vì tài khoản GitHub đổi tên).
 - Thêm nhật ký sửa (file này) và thông báo tự động: mỗi lần một người sửa xong, người kia nhận thông báo GitHub kèm tóm tắt; Claude của mỗi người cũng tự kể lại thay đổi của người kia ở đầu phiên.
