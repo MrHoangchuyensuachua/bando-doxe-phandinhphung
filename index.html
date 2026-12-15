@@ -2111,7 +2111,7 @@ function discHTML(){const R=ranked();const ref=Cv()?'điểm hẹn C':DM.B?'ngư
  if(!R.length)h+=`<div class="dm-empty">Không có nơi nào khớp bộ lọc.<br><button class="dm-btn sm" data-dm="freset" style="margin-top:8px">Xoá bộ lọc</button></div>`;
  R.slice(0,RT.limit).forEach(x=>h+=cardHTML(x.v,x.d));
  h+=`</div>${R.length>RT.limit?`<button class="dm-btn dm-more" data-dm="more">Xem thêm địa điểm (${R.length-RT.limit})</button>`:''}
- <div class="dm-note" style="margin-top:10px">Điểm và số đánh giá lấy từ Google Maps trong dữ liệu của ứng dụng; nhãn First/Romantic/… suy ra từ đặc điểm quán. Chưa có ảnh và giờ mở cửa thật nên không hiển thị.</div>`;return h}
+ <div class="dm-note" style="margin-top:10px">Điểm và số đánh giá lấy từ Google Maps trong dữ liệu của ứng dụng; nhãn Buổi hẹn đầu/Lãng mạn/… suy ra từ đặc điểm quán. Chưa có ảnh và giờ mở cửa thật nên không hiển thị.</div>`;return h}
 const fRow=(lab,k,opts)=>`<div><span>${lab}</span><div class="dm-chips wrap">${opts.map(([v,n])=>`<button class="dm-chip" data-dm="flt" data-k="${k}" data-v="${v}" aria-pressed="${String(DM.f[k])===String(v)}">${n}</button>`).join('')}</div></div>`;
 
 /* ---------- LỊCH TRÌNH: Rời nhà (A) → Đón (B) → C → … ---------- */
