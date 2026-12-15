@@ -6,6 +6,7 @@ Xem bản nháp: https://raw.githack.com/MrHoangchuyensuachua/bando-doxe-phandin
 ## Thay đổi đang chờ
 
 - 2026-12-15 14:17 · Hoàng: bỏ tab "Hẹn hò" ở thanh trên; đổi "Hôm nay đi đâu?" thành "Hôm nay Chơi zì"; thêm lửa nhỏ bập bùng cạnh tab đó
+- 2026-12-15 14:37 · Hoàng: sửa lỗi theo báo cáo kiểm thử: đổi tab không còn kẹt/mất ghim; "Hiện lại mọi địa điểm" và rời tab thoát hẳn Hành trình; thông báo không bị bảng che, báo đỏ khi chưa chọn điểm xuất phát; Esc đóng vòng quay/popup/bảng; nút nổi trên điện thoại ẩn khi bảng mở; số chỗ đỗ trong Hành trình hết hiện "–" và bỏ danh sách 245 nơi bên dưới; tìm kiếm bỏ qua số nhà; nhãn tiếng Việt, favicon
 
 ## Duyệt
 

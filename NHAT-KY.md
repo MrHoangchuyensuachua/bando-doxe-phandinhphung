@@ -9,6 +9,12 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-15 14:37 · Hoàng
+- [Bản nháp] Sửa lỗi theo báo cáo kiểm thử: đổi tab khi bảng "Hôm nay Chơi zì" đang mở không còn làm mất ghim/kẹt giao diện; rời tab hoặc bấm "Hiện lại mọi địa điểm" là thoát hẳn Hành trình.
+- Thông báo nổi lên trên mọi bảng; bấm "Tìm địa điểm phù hợp" khi chưa chọn điểm xuất phát thì dòng đó báo đỏ. Phím Esc đóng vòng quay, popup đoạn đường, bảng bên phải.
+- Màn Hành trình: số chỗ đỗ trống hiện ngay, không còn danh sách 245 địa điểm dài phía dưới. Trên điện thoại nút nổi tự ẩn khi bảng mở.
+- Tìm kiếm hiểu địa chỉ có số nhà ("12 Hoàng Văn Thụ"); nhãn hẹn hò đổi sang tiếng Việt; thêm biểu tượng trang (favicon).
+
 ## 2026-12-15 14:17 · Hoàng
 - [Bản nháp] Bỏ tab "Hẹn hò" ở thanh trên cùng cho đỡ trùng; muốn hẹn hò thì vào "Hôm nay Chơi zì" → Đi với ai? → Hẹn hò như trước.
 - Đổi tên "Hôm nay đi đâu?" thành **"Hôm nay Chơi zì"** (cả nút trên thanh và nút lớn ở dưới).
