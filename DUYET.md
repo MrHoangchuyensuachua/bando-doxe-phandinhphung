@@ -1,11 +1,11 @@
 # Duyệt bản nháp
 
-Bản nháp: TRỐNG
+Bản nháp: CÓ THAY ĐỔI CHỜ DUYỆT
 Xem bản nháp: https://raw.githack.com/MrHoangchuyensuachua/bando-doxe-phandinhphung/ban-nhap/index.html
 
 ## Thay đổi đang chờ
 
-- (chưa có)
+- 2026-12-15 14:17 · Hoàng: bỏ tab "Hẹn hò" ở thanh trên; đổi "Hôm nay đi đâu?" thành "Hôm nay Chơi zì"; thêm lửa nhỏ bập bùng cạnh tab đó
 
 ## Duyệt
 

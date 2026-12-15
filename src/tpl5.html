@@ -64,7 +64,7 @@ button{cursor:pointer}
 </div>
 <nav class="ui chips" id="chips" aria-label="Bộ lọc"></nav>
 <button class="ui tripexit" id="tripExit" hidden>Hiện lại mọi địa điểm</button>
-<button class="ui tripfab" id="tripFab"><svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2v10h4V7zm5 0v10h4V7zm5 0v10h4V7zM6 10.5h2v3H6zm5 0h2v3h-2zm5 0h2v3h-2z"/></svg><span>Hôm nay đi đâu?</span><b class="tnew">Mới</b></button>
+<button class="ui tripfab" id="tripFab"><svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2v10h4V7zm5 0v10h4V7zm5 0v10h4V7zM6 10.5h2v3H6zm5 0h2v3h-2zm5 0h2v3h-2z"/></svg><span>Hôm nay Chơi zì</span><b class="tnew">Mới</b></button>
 <section class="ui trip" id="trip" aria-label="Gợi ý đi chơi"></section>
 <button class="ui toolsbtn" id="toolsBtn" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg><span>Bộ lọc &amp; giờ</span></button>
 
@@ -1001,6 +1001,18 @@ body.dating{--acc:#E83E91;--acc-rgb:232,62,145;--acc2:#c72a78;--accbg:rgba(232,6
 .chip[aria-pressed=true],.chip.on{background:var(--accbg)!important;color:var(--acc-ink)!important;box-shadow:inset 0 0 0 1.5px rgba(var(--acc-rgb),.55)!important;font-weight:600}
 .chip[aria-pressed=true] svg,.chip.on svg{color:var(--acc)!important;display:block!important}
 #twChip svg{fill:currentColor}
+/* Bỏ tab "Hẹn hò" ở thanh trên (đã có trong "Hôm nay Chơi zì" → Đi với ai? → Hẹn hò). Nút vẫn giữ ẩn để chế độ Hẹn hò chạy như cũ. */
+.chip[data-v=hh]{display:none!important}
+/* Ngọn lửa nhỏ bập bùng ở tab "Hôm nay Chơi zì" */
+#twChip{gap:6px}
+#twChip .fire{position:relative;display:inline-block;width:12px;height:16px;margin-left:1px;flex:none;pointer-events:none}
+#twChip .fire::before{content:"";position:absolute;left:50%;bottom:-2px;width:18px;height:10px;margin-left:-9px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,149,0,.45),transparent);animation:fireGlow 1.6s ease-in-out infinite alternate}
+#twChip .fire i{position:absolute;left:50%;bottom:1px;width:11px;height:11px;margin-left:-5.5px;border-radius:50% 0 50% 50%;background:linear-gradient(-45deg,#ffb020,#ff3b30 75%);transform:rotate(-45deg);transform-origin:50% 50%;animation:fireA 1.3s ease-in-out infinite alternate;will-change:transform}
+#twChip .fire i+i{bottom:1px;width:6px;height:6px;margin-left:-3px;background:linear-gradient(-45deg,#fff3a0,#ffc300);animation:fireB .9s ease-in-out infinite alternate}
+@keyframes fireA{0%{transform:rotate(-45deg) scale(1);opacity:1}35%{transform:rotate(-40deg) scale(.9);opacity:.92}70%{transform:rotate(-50deg) scale(1.06);opacity:1}100%{transform:rotate(-44deg) scale(.95);opacity:.95}}
+@keyframes fireB{0%{transform:rotate(-45deg) scale(1)}50%{transform:rotate(-38deg) scale(.8)}100%{transform:rotate(-50deg) scale(1.1)}}
+@keyframes fireGlow{from{opacity:.55}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#twChip .fire i,#twChip .fire::before{animation:none}}
 /* các nút & điều khiển dùng màu nhấn chung */
 .acts button.pri,.bact .pri,.addf button,.jbtn.pri{background:var(--acc)!important;color:#fff!important}
 .acts button,.bact a,.bact button{border-radius:var(--r1)!important}
@@ -1026,7 +1038,7 @@ details.more>summary,.back,.mnote summary,.jlinks button,.row .t em{color:var(--
 #themeBtn svg{width:20px;height:20px}
 
 /* ======================= BẢNG BÊN PHẢI DÙNG CHUNG (#trip) =======================
-   “Hôm nay đi đâu?” và “Tạo lịch hẹn” cùng một khung: đầu bảng, nội dung cuộn, chân bảng cố định. */
+   “Hôm nay Chơi zì” và “Tạo lịch hẹn” cùng một khung: đầu bảng, nội dung cuộn, chân bảng cố định. */
 @media(min-width:861px){
  .trip{top:72px!important;right:12px!important;bottom:12px!important;width:min(440px,38vw)!important;max-height:none!important;border-radius:var(--r3)!important}
  .tgrid{display:block!important}
@@ -1555,7 +1567,7 @@ async function suggestDest(){if(!DM.B){PDP.toast('Chọn vị trí người ấy
  RT.sugg=cand.map((x,i)=>{const m=modeMin(Math.max(1,Math.round(t[i].min)),t[i].km,t[i].real);const p=DM.mode==='car'?parkNear(x.v.c):null;return{id:x.v.id,n:x.v.n,min:m,km:t[i].km,real:t[i].real,s:m-((x.v.r||4)-4)*4-Math.log10(x.v.rc+1)+(p&&p.lvl==='low'?4:0)}}).sort((a,b)=>a.s-b.s).slice(0,3);
  RT.busy=false;refresh()}
 
-/* ---------- khi đang ở “Hôm nay đi đâu?” (bảng phải hoặc vòng quay): ẩn ký hiệu địa điểm xung quanh, phóng to ≥ 16 mới hiện ---------- */
+/* ---------- khi đang ở “Hôm nay Chơi zì” (bảng phải hoặc vòng quay): ẩn ký hiệu địa điểm xung quanh, phóng to ≥ 16 mới hiện ---------- */
 const ZSHOW=16;
 const twOn=()=>{const r=document.getElementById('trip');return (r.classList.contains('on')&&r.dataset.kind!=='appt')||document.body.classList.contains('sloton')};
 const placesOn=()=>!twOn()||map.getZoom()>=ZSHOW;
@@ -1619,7 +1631,7 @@ function whoHTML(){const p=w=>{const o=DM[w],A=w==='A';return `<button class="dm
   <div class="dm-note">Không bắt buộc bật GPS. Vị trí chỉ lưu trên máy này.</div></div>`}
  return h+`<div class="dm-seg" role="group" aria-label="Phương tiện" style="margin-top:8px">${Object.entries(MODES).map(([k,[n,ic]])=>`<button data-dm="mode" data-m="${k}" aria-pressed="${DM.mode===k}">${svg(ic)}${n}</button>`).join('')}</div>`}
 function jrHTML(){const j=journey();const C=Cv();const f=x=>x?`${x.min} phút · ${x.km.toFixed(1).replace('.',',')} km`:(RT.busy?'đang tính…':'–');
- if(!hasB())return `<div class="dm-jr"><h4>Hành trình A → B → C</h4><div class="dm-note" style="margin:0">Chọn <b>A</b> (bạn) và <b>B</b> (người ấy – nơi bạn đón), rồi chọn điểm hẹn <b>C</b> – hoặc để vòng quay chọn giúp.</div><div class="dm-row"><button class="dm-btn sm pri" data-dm="spin">🎰 Hôm nay đi đâu?</button></div></div>`;
+ if(!hasB())return `<div class="dm-jr"><h4>Hành trình A → B → C</h4><div class="dm-note" style="margin:0">Chọn <b>A</b> (bạn) và <b>B</b> (người ấy – nơi bạn đón), rồi chọn điểm hẹn <b>C</b> – hoặc để vòng quay chọn giúp.</div><div class="dm-row"><button class="dm-btn sm pri" data-dm="spin">🎰 Hôm nay Chơi zì</button></div></div>`;
  let h=`<div class="dm-jr"><h4>Hành trình A → B → C${RT.busy?' <small>· đang tính đường…</small>':''}</h4><ol class="dm-jl">
  <li class="jp a"><i>A</i><span><b>Bạn</b><small>${esc(DM.A.n)}</small></span></li>
  <li class="lg ab${DM.picked?' done':''}"><span><b>A → B · Đi đón người ấy</b><small>${f(j&&j.ab)}${DM.picked?' · đã đón ✓':''}</small></span></li>
@@ -1686,7 +1698,7 @@ function timeline(){const R=RT.planR,S=DM.plan.stops;if(!S.length)return null;co
 function planHTML(){const S=DM.plan.stops;if(!DM.plan.date)DM.plan.date=dateDefault();
  let h=`<div class="dm-when"><label>Ngày hẹn<input type="date" class="dm-ip" id="dmDate" value="${DM.plan.date}"></label><label>Giờ đón người ấy<input type="time" class="dm-ip" id="dmTime" step="900" value="${hm(PDP.getT())}"></label></div>
  <div class="dm-note">Đồng bộ với thanh thời gian phía dưới bản đồ – chỗ đỗ được ước tính theo giờ đến từng nơi.</div>`;
- if(!S.length)return h+`<div class="dm-empty">Chưa có điểm hẹn.<br>Quay chọn quán hoặc chọn từ tab <b>Khám phá</b>.</div><div class="dm-row" style="justify-content:center"><button class="dm-btn sm pri" data-dm="spin">🎰 Hôm nay đi đâu?</button><button class="dm-btn sm" data-dm="tab" data-t="surp">Gợi ý bất ngờ</button></div>`;
+ if(!S.length)return h+`<div class="dm-empty">Chưa có điểm hẹn.<br>Quay chọn quán hoặc chọn từ tab <b>Khám phá</b>.</div><div class="dm-row" style="justify-content:center"><button class="dm-btn sm pri" data-dm="spin">🎰 Hôm nay Chơi zì</button><button class="dm-btn sm" data-dm="tab" data-t="surp">Gợi ý bất ngờ</button></div>`;
  const T=timeline();h+=`<ol class="dm-tl">`;
  T.items.forEach(it=>{
   if(it.k==='leg'){const c=it.i===0?CAB:CB;h+=`<li style="min-height:0"><div class="dm-leg" style="color:${c}">${svg(MODES[DM.mode][1])}${it.i===0?'A → B':it.i===1?'B → C':'Tiếp'} · ${it.min} phút · ${it.km.toFixed(1).replace('.',',')} km</div></li>`;return}
@@ -1774,7 +1786,7 @@ function drawDraft(){if(!RT.draft)return;drawMap();RT.draft.forEach((s,i)=>{cons
 
 
 /* =====================================================================
-   BẢNG BÊN PHẢI DÙNG CHUNG (#trip): “Hôm nay đi đâu?” và “Tạo lịch hẹn” chỉ thay nội dung.
+   BẢNG BÊN PHẢI DÙNG CHUNG (#trip): “Hôm nay Chơi zì” và “Tạo lịch hẹn” chỉ thay nội dung.
    Mở bảng → thu gọn bảng trái; đóng bảng (và vòng quay) → khôi phục trạng thái cũ.
    ===================================================================== */
 const RPN=$('trip');const RP={prev:null};
@@ -1830,7 +1842,7 @@ function apptHTML(){const s=apptState();const S=DM.plan.stops;const DUR=[[60,'1 
  <div class="dm-acts"><button class="dm-btn full" data-dm="apmklink">${svg('share')}Tạo link & gửi cho người ấy</button></div>${RT.apptLink?`<div class="dm-share" style="margin-top:6px">${esc(RT.apptLink)}</div>`:''}</section>
  <div class="dm-note">Google Calendar sẽ mở sẵn sự kiện; bạn bấm <b>Lưu</b> trong Google là xong. Ứng dụng không kết nối tài khoản Google nên không biết sự kiện đã được lưu hay chưa.</div>
  </div><div class="tfoot"><a class="tspin" id="apGcal" target="_blank" rel="noopener" href="${esc(gcalURL(s))}">${svg('cal')}Thêm vào Google Calendar 💕</a></div>`}
-function openAppt(){if(!active()){PDP.toast('Tạo lịch hẹn chỉ có trong chế độ Hẹn hò');return}if(!Cv()){PDP.toast('Chọn điểm hẹn (C) trước – mở “Hôm nay đi đâu?”');openSpin();return}
+function openAppt(){if(!active()){PDP.toast('Tạo lịch hẹn chỉ có trong chế độ Hẹn hò');return}if(!Cv()){PDP.toast('Chọn điểm hẹn (C) trước – mở “Hôm nay Chơi zì”');openSpin();return}
  if(DM.appt.c&&!DM.plan.stops.some(s=>s.id===DM.appt.c))DM.appt.c=null;RT.apptLink='';rpShow('appt',apptHTML())}
 function apptUpdate(){const s=apptState();const g=$('apGcal');if(g)g.href=gcalURL(s);const e=$('apEnd');if(e)e.textContent='Về lúc khoảng '+hm((s.start+s.dur)%1440);const c=$('apCard');if(c)c.outerHTML=cardHTMLAppt(s);const ta=$('apDesc');if(ta&&DM.appt.desc==null&&document.activeElement!==ta)ta.value=s.desc;save()}
 
@@ -1975,7 +1987,7 @@ function slotDetail(btn){const i=+btn.dataset.vd;const T=PDP.TR;const S=T.sets&&
  btn.closest('.tcb').before(x)}
 document.addEventListener('click',e=>{const f=e.target.closest('[data-vfly]');if(!f)return;const c=f.dataset.vfly.split(',').map(Number);map.flyTo(c,16.5,{duration:.6})});
 
-/* ---------- “Hôm nay đi đâu?” trong chế độ Hẹn hò: chọn quán → thành điểm hẹn C ---------- */
+/* ---------- “Hôm nay Chơi zì” trong chế độ Hẹn hò: chọn quán → thành điểm hẹn C ---------- */
 function openSpin(){const T=PDP.TR;T.who='date';delete RPN.dataset.kind;
  if(!T.pick&&DM.A){T.pick=DM.A.c.slice();T.pickN=DM.A.n}
  if(!T.partner&&DM.B){T.partner=DM.B.c.slice();T.partnerN=DM.B.n;T.corridor=null}
@@ -1988,9 +2000,9 @@ function onChoose(v){if(!active())return false;const T=PDP.TR;
  setDest(id);PDP.openPanel();
  PDP.toast(DM.B?'♡ Điểm hẹn C: '+v.n+' – hành trình A → B → C':'♡ Đã chọn '+v.n+' – chọn thêm vị trí người ấy (B) để tính đường đón');return true}
 
-/* ---------- nút “Hôm nay đi đâu?” trên thanh điều hướng ---------- */
+/* ---------- nút “Hôm nay Chơi zì” trên thanh điều hướng ---------- */
 (function(){const hh=document.querySelector('.chip[data-v=hh]');if(!hh)return;const b=document.createElement('button');b.type='button';b.className='chip';b.id='twChip';b.style.setProperty('--c','var(--acc)');
- b.innerHTML=`<svg viewBox="0 0 24 24"><path fill="currentColor" d="${I.food}"/></svg>Hôm nay đi đâu?`;hh.after(b);
+ b.innerHTML=`<svg viewBox="0 0 24 24"><path fill="currentColor" d="${I.food}"/></svg>Hôm nay Chơi zì<span class="fire" aria-hidden="true"><i></i><i></i></span>`;hh.after(b);
  b.addEventListener('click',e=>{e.stopPropagation();if(rpOpen()&&RPN.dataset.kind!=='appt'){const x=$('tClose');x?x.click():rpClose();return}if(active())openSpin();else{delete RPN.dataset.kind;PDP.openTrip()}})})();
 
 /* ---------- API cho ứng dụng gốc ---------- */

@@ -9,6 +9,11 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-15 14:17 · Hoàng
+- [Bản nháp] Bỏ tab "Hẹn hò" ở thanh trên cùng cho đỡ trùng; muốn hẹn hò thì vào "Hôm nay Chơi zì" → Đi với ai? → Hẹn hò như trước.
+- Đổi tên "Hôm nay đi đâu?" thành **"Hôm nay Chơi zì"** (cả nút trên thanh và nút lớn ở dưới).
+- Thêm một ngọn lửa nhỏ bập bùng cạnh tab "Hôm nay Chơi zì" cho nổi bật.
+
 ## 2026-12-15 11:46 · Kniusocute
 - Từ giờ ai sửa bản đồ thì **cả Hoàng và Kniusocute** đều nhận thông báo trên GitHub (trước đây chỉ người còn lại được báo).
 - Quy tắc mới: Hoàng và Kniusocute dùng chung một **bản nháp**, luôn dựng từ bản đang chạy trên web. Claude của hai người chỉ sửa trên bản nháp; xem thử tại https://raw.githack.com/MrHoangchuyensuachua/bando-doxe-phandinhphung/ban-nhap/index.html
