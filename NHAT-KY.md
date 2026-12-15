@@ -9,6 +9,10 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-15 22:58 · Kniusocute
+- [Bản nháp] Điện thoại gọn hơn: ô tìm, nút lọc, nút Bản đồ/Vệ tinh/Địa hình, thanh giờ, thanh điều hướng, dòng "Bảng thông tin" và các nút nổi đều nhỏ lại để thấy được nhiều bản đồ hơn.
+- Nút "Hôm nay chơi gì?" đổi màu cực quang (tím → xanh → cyan), có viền sáng chạy quanh khi nút hiện ra và tia lấp lánh khi bấm; đã bỏ hẳn chữ "Mới" ở mọi cỡ màn.
+
 ## 2026-12-15 23:05 · Kniusocute
 - [Bản nháp] Điện thoại (đứng dọc): giao diện mới kiểu kính mờ. Ô tìm kiếm có nút bộ lọc vuông bên phải; ngay dưới là 3 nút "Bản đồ · Vệ tinh · Địa hình"; dưới cùng có thanh điều hướng Tổng quan · Chơi zì · Bãi đỗ · Xăng & sạc · Thêm (Thêm gồm Được đỗ, Cấm đỗ, Địa điểm, Khảo sát đoạn, chú giải).
 - Nút "Hôm nay chơi gì?" mới: xanh dương sâu, viền cyan, biểu tượng lấp lánh, bỏ chữ "Mới", gợn sóng khi bấm; luôn nằm giữa, ngay trên bảng thông tin, không đè nút định vị.

@@ -13,6 +13,7 @@ Xem bản nháp: https://raw.githack.com/MrHoangchuyensuachua/bando-doxe-phandin
 - 2026-12-15 22:00 · Kniusocute: chia sẻ hành trình cho người thân – link xem đường đi, điểm đến, vị trí; nút "Đã tới nơi an toàn"; giấu vị trí nhà mặc định; vị trí trực tiếp cần máy chủ Apps Script
 - 2026-12-15 22:12 · Kniusocute: quy tắc phiên bản – mỗi lần xuất bản tăng số phiên bản, bản cũ lưu vào thư mục "kỳ lân tái sinh" (CLAUDE.md mục 1c, tools/luu-ban.py)
 - 2026-12-15 23:05 · Kniusocute: giao diện điện thoại mới (kính mờ, thanh điều hướng dưới, nút Hôm nay chơi gì mới, bảng thông tin thu gọn/mở, hết chồng lấn) + sửa chế độ Vệ tinh không hiện ảnh
+- 2026-12-15 22:58 · Kniusocute: thu gọn giao diện điện thoại, nút Hôm nay chơi gì màu cực quang có hiệu ứng, bỏ chữ Mới
 
 ## Duyệt
 
