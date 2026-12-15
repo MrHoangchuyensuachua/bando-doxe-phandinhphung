@@ -1,9 +1,6 @@
 # Trạng thái sửa bản đồ
 
-Trạng thái: ĐANG SỬA
-Người sửa: Kniusocute
-Bắt đầu: 2026-12-15 22:50
-Đang sửa phần: thu gọn giao diện điện thoại, màu mới cho nút Hôm nay chơi gì
+Trạng thái: TRỐNG
 
 <!--
 Khi bắt đầu sửa, thay khối trên bằng:
