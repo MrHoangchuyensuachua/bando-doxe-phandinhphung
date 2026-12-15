@@ -3,7 +3,13 @@ on:
   push:
     branches: [main]
     paths: [NHAT-KY.md]
+  workflow_run:
+    workflows: [pages-build-deployment]
+    types: [completed]
+  schedule:
+    - cron: '*/15 * * * *'
   workflow_dispatch:
+concurrency: thong-bao
 permissions:
   issues: write
   contents: read
@@ -30,5 +36,8 @@ jobs:
             if (!issue) issue = (await github.rest.issues.create({ owner, repo, title,
               body: 'Mỗi lần có người sửa bản đồ, tóm tắt sẽ được đăng ở đây và người còn lại nhận thông báo.\n\nWeb: https://' + owner.toLowerCase() + '.github.io/' + repo + '/' })).data;
             const web = 'https://' + owner.toLowerCase() + '.github.io/' + repo + '/';
+            const head = entry.split('\n')[0].trim();
+            const cm = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: issue.number, per_page: 100 });
+            if (cm.some(c => (c.body || '').includes('<!-- ' + head + ' -->'))) return;
             await github.rest.issues.createComment({ owner, repo, issue_number: issue.number,
-              body: (mention ? mention + ' ' : '') + '**' + who + '** vừa sửa bản đồ:\n\n' + entry.split('\n').slice(1).join('\n') + '\n\nXem bản mới: ' + web });
+              body: (mention ? mention + ' ' : '') + '**' + who + '** vừa sửa bản đồ:\n\n' + entry.split('\n').slice(1).join('\n') + '\n\nXem bản mới: ' + web + '\n<!-- ' + head + ' -->' });
