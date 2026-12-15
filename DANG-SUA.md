@@ -1,9 +1,6 @@
 # Trạng thái sửa bản đồ
 
-Trạng thái: ĐANG SỬA
-Người sửa: Kniusocute
-Bắt đầu: 2026-12-15 22:10
-Đang sửa phần: quy tắc đánh số phiên bản + lưu bản cũ (kỳ lân tái sinh)
+Trạng thái: TRỐNG
 
 <!--
 Khi bắt đầu sửa, thay khối trên bằng:
