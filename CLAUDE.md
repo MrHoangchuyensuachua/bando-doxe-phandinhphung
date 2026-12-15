@@ -78,13 +78,27 @@ mới được xuất bản (gộp vào `main` + `gh-pages`).
    push `ban-nhap` → cả hai được báo. **Không bao giờ duyệt thay người kia**, không tự suy ra là người dùng đồng ý.
 6. **Xuất bản:** chỉ khi `DUYET.md` có **cả `Hoàng: ✅` và `Kniusocute: ✅`** cho đúng các thay đổi đang chờ.
    Claude của người duyệt sau cùng làm (giữ chỗ ở mục 1 trước):
-   - Trên `ban-nhap`: thêm mục nhật ký `## <giờ> · <tên>` với `- Xuất bản bản nháp lên web (Hoàng và Kniusocute đã đồng ý): <tóm tắt>`;
+   - Số phiên bản mới = số trong file `PHIEN-BAN` trên `main` + 1 (chưa có file thì bản đang chạy là 1, bản mới là 2).
+   - Trên `ban-nhap`: thêm mục nhật ký `## <giờ> · <tên>` với `- Xuất bản phiên bản <số mới> lên web (Hoàng và Kniusocute đã đồng ý): <tóm tắt>`;
      đưa `DUYET.md` về `Bản nháp: TRỐNG` (xoá danh sách thay đổi, 2 dòng về `⏳ chưa duyệt`); commit, push `ban-nhap`.
-   - `git checkout main && git pull origin main && git merge --no-ff origin/ban-nhap -m "Xuất bản bản nháp: <tóm tắt>"`,
+   - `git checkout main && git pull origin main`, rồi **lưu bản đang chạy vào "kỳ lân tái sinh" và tăng phiên bản**:
+     `python3 tools/luu-ban.py "<tóm tắt>"` → commit `Lưu phiên bản <số cũ> vào kỳ lân tái sinh` (xem mục 1c).
+   - `git merge --no-ff origin/ban-nhap -m "Xuất bản phiên bản <số mới>: <tóm tắt>"`,
      `python3 build.py` (nếu `index.html` khác thì commit), kiểm tra, trả `DANG-SUA.md` về `TRỐNG`,
      `git push origin main main:gh-pages`.
 7. Một người muốn bỏ thay đổi của chính mình khỏi nháp: hoàn tác commit đó trên `ban-nhap` (`git revert`) và
    đưa duyệt về ⏳. Muốn bỏ thay đổi của người kia: hỏi người kia trước.
+
+## 1c. Phiên bản và thư mục "kỳ lân tái sinh"
+
+- Mỗi lần xuất bản (cả Hoàng và Kniusocute đã ✅) là **một phiên bản mới**, số tăng dần 1, 2, 3… File `PHIEN-BAN`
+  (trên `main`) ghi số của bản đang chạy trên web; số này hiện trong trang (`<meta name="pdp-version">`).
+- Trước khi gộp bản nháp, bản web đang chạy được **lưu nguyên vẹn** vào thư mục `kỳ lân tái sinh/v<số>/`
+  (index.html, invite.html, track.html, ảnh, json) bằng `tools/luu-ban.py`. Mỗi bản cũ vẫn mở được trên web:
+  https://mrhoangchuyensuachua.github.io/bando-doxe-phandinhphung/kỳ%20lân%20tái%20sinh/ (trang mục lục liệt kê mọi bản).
+- **Không sửa, không xoá** bản nào trong `kỳ lân tái sinh/`; không tự tạo hay đổi `PHIEN-BAN` ngoài lúc xuất bản;
+  không đụng tới hai thứ này trên `ban-nhap`.
+- Muốn quay về bản cũ: không chép đè. Mở bản cũ để xem, rồi làm thay đổi như bình thường (bản nháp → 2 người duyệt → xuất bản phiên bản mới).
 
 **Áp dụng cho mọi thay đổi** – bản đồ, dữ liệu, và cả quy tắc này (`CLAUDE.md`, `.github/`).
 Chỉ riêng việc giữ chỗ (`DANG-SUA.md`) và ghi `Người chờ` là làm thẳng trên `main`.
@@ -101,6 +115,8 @@ Chỉ riêng việc giữ chỗ (`DANG-SUA.md`) và ghi `Người chờ` là là
 | `src/venues.json` | Quán ăn, cà phê, vui chơi, khách sạn dùng cho vòng quay (sinh bởi `tools/venues.py`) |
 | `src/survey.json` | Kết quả khảo sát đoạn đường |
 | `build.py` | Ghép `src/` → `index.html` (trang chính) |
+| `PHIEN-BAN` (trên `main`) | Số phiên bản đang chạy trên web (mục 1c) |
+| `kỳ lân tái sinh/` | Các bản web đã xuất bản trước đây, mỗi bản 1 thư mục `v<số>`; `tools/luu-ban.py` lưu tự động |
 | `NHAT-KY.md` | Nhật ký sửa, mục mới ở trên; dùng để báo cho cả 2 người |
 | `DUYET.md` (nhánh `ban-nhap`) | Bản nháp có gì chờ duyệt, Hoàng / Kniusocute đã đồng ý chưa |
 | `.github/thanh-vien.json` | Tên + tài khoản GitHub của 2 người |
