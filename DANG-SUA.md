@@ -1,6 +1,9 @@
 # Trạng thái sửa bản đồ
 
-Trạng thái: TRỐNG
+Trạng thái: ĐANG SỬA
+Người sửa: Kniusocute
+Bắt đầu: 2026-12-15 11:44
+Đang sửa phần: quy tắc bản nháp chung + thông báo cho cả 2 người
 
 <!--
 Khi bắt đầu sửa, thay khối trên bằng:
