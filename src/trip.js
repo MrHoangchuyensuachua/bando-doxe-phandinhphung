@@ -1,0 +1,338 @@
+/* ---------- Vòng quay chọn quán ---------- */
+const VEN=D.venues||[];
+const TRIPL=L.layerGroup().addTo(map);
+const CUN={viet:'Món Việt',han:'Món Hàn',nhat:'Món Nhật',thai:'Món Thái',trung:'Món Hoa',au:'Món Âu / đồ ăn nhanh',chay:'Món chay'};
+const prTxt=v=>v.prt||(PRN[v.pr]+(v.pe?' (ước tính)':''));
+const PRN={1:'Dưới 100k',2:'100–200k',3:'200–300k',4:'300–500k',5:'Trên 500k'};
+const KN={food:'Ăn uống',cafe:'Cà phê',fun:'Vui chơi',hotel:'Khách sạn / nhà nghỉ',park:'Công viên / đi dạo',cinema:'Rạp phim'};
+const KCAT={food:'food',cafe:'cafe',fun:'cafe',hotel:'hotel',park:'cult',cinema:'cult'};
+const TR={x:{},xo:{},first:'food',pick:null,pickN:'',rad:5,scope:'pick',who:'fam',n:4,partner:null,partnerN:'',cu:[],dish:[],pmax:0,sp:[],avoid:[],st:[],sets:[],si:0,respin:1,cur:null,legFrom:null,corridor:null};
+const tKm=(a,b)=>dist(a,b)/1000;
+const segD=(p,a,b)=>{const ax=a[1]*KX,ay=a[0]*KY,bx=b[1]*KX,by=b[0]*KY,px=p[1]*KX,py=p[0]*KY,dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-ax-t*dx,py-ay-t*dy)};
+const lineD=(p,g)=>{let m=1e9;for(let i=1;i<g.length;i++)m=Math.min(m,segD(p,g[i-1],g[i]));return m};
+async function osrmM(pts){try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),6000);
+ const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${pts.map(p=>p[1]+','+p[0]).join(';')}?overview=full&geometries=geojson`,{signal:ctl.signal});clearTimeout(to);const j=await r.json();const R=j.routes[0];
+ return{g:R.geometry.coordinates.map(([x,y])=>[y,x]),km:R.distance/1000,min:Math.max(2,Math.round(R.duration/60*1.25)),legs:R.legs.map(l=>({km:l.distance/1000,min:Math.max(1,Math.round(l.duration/60*1.25))})),real:true}}
+ catch(_){const legs=pts.slice(1).map((p,i)=>{const km=tKm(pts[i],p)*1.35;return{km,min:Math.max(1,Math.round(km/22*60+2))}});return{g:pts,km:legs.reduce((a,l)=>a+l.km,0),min:legs.reduce((a,l)=>a+l.min,0),legs,real:false}}}
+async function osrm(a,b){try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),4500);
+ const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`,{signal:ctl.signal});clearTimeout(to);const j=await r.json();const R=j.routes[0];
+ return{g:R.geometry.coordinates.map(([x,y])=>[y,x]),km:R.distance/1000,min:Math.max(2,Math.round(R.duration/60*1.25)),real:true}}catch(_){const km=tKm(a,b)*1.35;return{g:[a,b],km,min:Math.max(2,Math.round(km/22*60+2)),real:false}}}
+const OTHER_PH={cu:'VD: món Mường, món Lào, Ấn Độ',dish:'VD: bún chả, nem nướng, lẩu cá',sp:'VD: có chỗ cho trẻ em chơi, view hồ',avoid:'VD: hành, nội tạng, thịt chó',st:'VD: sinh tố, cacao, matcha'};
+const chipRow=(name,opts,sel,multi)=>{const ox=TR.x[name]||'',oo=TR.xo[name]||ox;return `<div class="tchips" data-name="${name}" data-multi="${multi?1:0}">${opts.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${multi?sel.includes(v):sel===v}">${t}</button>`).join('')}${multi&&OTHER_PH[name]?`<button type="button" class="toth" data-other="${name}" aria-pressed="${!!oo}">Khác…</button>`:''}</div>${multi&&OTHER_PH[name]?`<input class="tother" data-xname="${name}" ${oo?'':'hidden'} placeholder="${OTHER_PH[name]} – cách nhau bằng dấu phẩy" value="${esc(ox)}">`:''}`};
+const SPK='pdp_saved_places';
+// địa điểm người dùng đã dán từ Google Maps, thêm cố định cho mọi người dùng
+const PLACES_EXTRA=[{n:'Xưởng gỗ Vinh Hà',s:'Từ Google Maps',c:[21.5942656,105.8284446]},{n:'Vũ Tô Hair Salon (tóc Vũ Tô)',s:'2 ngõ 125 Bắc Sơn · từ Google Maps',c:[21.5944336,105.8286452]}];
+const svLoad=()=>{try{return JSON.parse(localStorage.getItem(SPK)||'[]')}catch(_){return[]}};
+const svSave=a=>{try{localStorage.setItem(SPK,JSON.stringify(a.slice(0,60)))}catch(_){}};
+const svGeneric=n=>/^(Mã vị trí|Vị trí từ link|Địa điểm từ link|Toạ độ)/.test(n||'');
+function svAdd(x){if(!x||!x.c||x.local)return;const a=svLoad().filter(p=>dist(p.c,x.c)>15&&p.n!==x.n);a.unshift({n:x.n,s:/^-?\d+\.\d+,/.test(x.s||'')||/sai số/.test(x.s||'')?'Từ Google Maps':(x.s||''),c:[+x.c[0].toFixed(6),+x.c[1].toFixed(6)],t:Date.now()});svSave(a)}
+function svRename(c,n){const a=svLoad();const p=a.find(p=>dist(p.c,c)<=15);if(p){p.n=n;svSave(a)}}
+function svDel(c){svSave(svLoad().filter(p=>dist(p.c,c)>15))}
+const xTerms=nm=>(TR.x[nm]||'').split(/[,;]/).map(x=>vnorm(x.trim())).filter(x=>x.length>1);
+const hay=v=>v._h||(v._h=vnorm([v.n,(v.dish||[]).join(' '),(v.sig||[]).join(' '),(v.pop||[]).join(' '),(v.st||[]).join(' '),(v.sp||[]).join(' '),v.note||'',CUN[v.cu]||'',v.note||''].join(' | ')));
+const xHit=(v,nm)=>xTerms(nm).some(t=>hay(v).includes(t));
+const tripHTML=()=>{const f=TR.first;
+ let flt='';
+ if(f==='food')flt=`<h4>Phong cách món <small>bỏ trống = tất cả</small></h4>${chipRow('cu',Object.entries(CUN),TR.cu,1)}
+  <h4>Món muốn ăn</h4>${chipRow('dish',['Lẩu','Nướng','Hải sản','Gà','Bò','Dê','Cá','Phở','Bún/miến','Cơm/món Việt','Buffet','Pizza/mì Ý','Sushi','Ăn vặt'].map(x=>[x,x]),TR.dish,1)}
+  <h4>Giá mỗi người</h4>${chipRow('pmax',[[1,'<100k'],[2,'<200k'],[3,'<300k'],[4,'<500k'],[0,'Tuỳ']],TR.pmax,0)}
+  <h4>Không ăn được</h4>${chipRow('avoid',[['spicy','Đồ cay'],['shell','Tôm, cua, ốc, sò'],['sea','Hải sản (cả cá)'],['alc','Quán nhậu'],['odd','Món lạ']],TR.avoid,1)}`;
+ else if(f==='cafe')flt=`<h4>Đồ uống</h4>${chipRow('st',['Cà phê','Trà / trà sữa','Specialty','Kem / nước ép'].map(x=>[x,x]),TR.st,1)}
+  <h4>Giá mỗi người</h4>${chipRow('pmax',[[1,'Dưới 50k'],[2,'Dưới 100k'],[0,'Không giới hạn']],TR.pmax,0)}`;
+ else flt=`<h4>Muốn chơi gì</h4>${chipRow('st',[['Karaoke','Karaoke'],['Bi-a / Pickleball','Bi-a, pickleball'],['cinema','Xem phim'],['park','Công viên, đi dạo, bảo tàng']],TR.st,1)}`;
+ return `<div class="thead"><h3>Hôm nay đi đâu?</h3><button class="tclose" id="tClose" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button></div>
+ <div class="tbody">
+ ${(()=>{const p=lpLoad();if(!p||!p.t)return'';const m=lpSummary(p);return `<div class="tplan"><div class="tpi"><b>Kế hoạch gần nhất</b><span title="${esc(m.full)}">${esc(m.line)}${p.dest?' · '+esc(p.dest.n):''}</span></div><button type="button" class="tpb" id="tPlan">${TR.planUsed?'Điền lại':'Dùng lại'}</button>${p.dest&&p.pick?`<button type="button" class="tpb sec" id="tPlanGo" title="Đi lại ${esc(p.dest.n)}">Đi lại</button>`:''}<button type="button" class="tpx" id="tPlanX" aria-label="Xoá kế hoạch gần nhất">×</button></div>`})()}
+ <div class="tgrid"><div class="tcol">
+ <h4>Muốn đi đâu trước</h4>${chipRow('first',[['food','Đi ăn'],['cafe','Cà phê'],['fun','Vui chơi']],TR.first,0)}
+ <h4>Điểm đón</h4><div class="tpick"><button type="button" id="tGps">Vị trí của tôi</button><button type="button" id="tMap">Chọn trên bản đồ</button></div>
+ <div class="tsearch"><input id="tPlace" data-for="pick" autocomplete="off" placeholder="Tìm địa chỉ hoặc dán link Google Maps" value="${esc(TR.pick&&TR.pickN!=='Vị trí của tôi'?TR.pickN:'')}"><div class="tsug" hidden></div></div>
+ <div class="tsel">${TR.pick?`Đã chọn: <b>${esc(TR.pickN||'điểm trên bản đồ')}</b>${TR.pickSaved?' · đã lưu cho lần sau':''}`:'Chưa chọn điểm đón'}</div>${TR.pick&&TR.pickSaved&&svGeneric(TR.pickN)?`<div class="tren"><input id="tRenN" placeholder="Đặt tên để lần sau dễ tìm (VD: Nhà mình)"><button type="button" id="tRen">Lưu tên</button></div>`:''}${svLoad().length?`<details class="tsv"><summary>Địa điểm đã lưu (${svLoad().length})</summary>${svLoad().map((p,i)=>`<div class="tsvr"><button type="button" data-svp="${i}"><b>${esc(p.n)}</b></button><button type="button" class="tsvx" data-svx="${i}" aria-label="Xoá ${esc(p.n)}">×</button></div>`).join('')}</details>`:''}
+
+ <h4>Đi với ai</h4>${chipRow('who',[['fam','Gia đình'],['fri','Bạn bè'],['date','Hẹn hò'],['solo','Một mình']],TR.who,0)}
+ ${TR.who==='fam'||TR.who==='fri'?`<div class="tnum"><span>Số người</span><button type="button" data-n="-1">−</button><b>${TR.n}</b><button type="button" data-n="1">+</button><small>${TR.n>=5?'Sẽ ưu tiên quán rộng, có phòng riêng hoặc bàn lớn':''}</small></div>`:''}
+ ${TR.who==='date'?`<div class="tpick"><button type="button" id="tPartner">${TR.partner?'Đổi nhà người ấy':'Chọn nhà người ấy trên bản đồ'}</button>${TR.partner?'<button type="button" id="tPartnerX">Bỏ qua</button>':''}</div><div class="tsearch"><input id="tPartnerQ" data-for="partner" autocomplete="off" placeholder="Nhập địa chỉ của người ấy nếu bạn là người đón" value="${esc(TR.partner?TR.partnerN:'')}"><div class="tsug" hidden></div></div>${TR.partner?'':'<div class=\"tsel\">Không bắt buộc. Nếu chọn, quán được gợi ý sẽ nằm dọc đường đi.</div>'}`:''}
+ ${TR.who==='date'&&TR.partner?`<h4>Phạm vi tìm</h4>${chipRow('scope',[['pick','Quanh điểm đón'],['partner','Quanh nhà người ấy'],['route','Dọc đường đón → nhà người ấy'],['all','Cả 3 vùng']],TR.scope,0)}`:''}
+ </div><div class="tcol">${flt}</div></div>
+ </div><div class="tfoot"><button class="tspin" id="tSpin">Xác nhận</button></div>`};
+function setTripMode(on){window.TRIPMODE=!!on;document.body.classList.toggle('tripmode',!!on);
+ const show={lot:['tong','bai','dd'].includes(VIEW),fuel:['tong','nl'].includes(VIEW),ev:['tong','nl'].includes(VIEW),dest:['tong','dd','ks'].includes(VIEW),open:['tong','trong'].includes(VIEW)};
+ for(const k in show)(show[k]&&!on)?grp[k].addTo(map):grp[k].remove();if(typeof venSync==='function')venSync();
+ const b=$('tripExit');if(b)b.hidden=!on}
+function exitTrip(){closeTrip();closeSlot();TR.cur=null;TR.journey=false;TR.route=null;TRIPL.clearLayers();setTripMode(false);if(DESTI!=null&&VIEW==='dd')destBox()}
+function openTrip(){setTripMode(true);const o=$('trip');o.innerHTML=tripHTML();o.classList.add('on');document.body.classList.add('tripon')}
+function closeTrip(){$('trip').classList.remove('on');document.body.classList.remove('tripon')}
+function score(v,from){let s=(xHit(v,'dish')||xHit(v,'cu')?.8:0)+(xHit(v,'sp')||xHit(v,'st')?.4:0)+(v.r||3.5)*1.2+Math.log10((v.rc||0)+1)*.9-tKm(from,v.c)*.18;
+ if(v.k==='food'){const big=TR.n>=5&&(TR.who==='fam'||TR.who==='fri');
+  if(TR.who==='fam'){s+=v.fam*.6+(v.dish.length>=2||v.dish.includes('Buffet')||v.dish.includes('Cơm/món Việt')?.4:0)-(v.alc?.8:0)}
+  if(TR.who==='fri'){s+=v.young*.4+(v.rc>=150?.3:0)+(v.r>=4.4?.3:0)}
+  if(TR.who==='date'){s+=v.young*.5+(v.r>=4.4?.5:0)+(['Lãng mạn','Ấm cúng','Yên tĩnh','Sang trọng'].some(x=>v.sp.includes(x))?.5:0)-(v.alc?1:0)}
+  if(big)s+=v.grp*.6+(v.sp.includes('Rộng rãi')?.4:0);if(TR.sp.length)s+=TR.sp.filter(x=>v.sp.includes(x)).length*.3}
+ else if(TR.who==='date'&&v.sp)s+=(v.sp.includes('Ấm cúng')||v.sp.includes('Thoáng mát'))?.4:0;
+ return s}
+const DKW={'Lẩu':['lau','hotpot','hot pot'],'Nướng':['nuong','bbq','grill'],'Hải sản':['hai san','tom','cua','ghe','muc','hau','oc '],'Gà':['ga '],'Bò':['bo '],'Dê':['de '],'Cá':['ca '],'Phở':['pho'],'Bún/miến':['bun','mien'],'Cơm/món Việt':['com '],'Buffet':['buffet'],'Pizza/mì Ý':['pizza','mi y','spaghetti'],'Sushi':['sushi'],'Ăn vặt':['an vat','tokbokki','banh trang','nem ']};
+const hayW=v=>' '+hay(v).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ')+' ';
+const dishTier=v=>{if(!(TR.dish.length||xTerms('dish').length))return 2;const nm=' '+vnorm(v.n).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ')+' ';
+ if(TR.dish.some(x=>(v.dish||[]).includes(x)||(DKW[x]||[]).some(k=>nm.includes(' '+k.trim()+' ')))||xTerms('dish').some(t=>nm.includes(t)))return 2;return dishHit(v)?1:0};
+const dishHit=v=>{const h=hayW(v);return TR.dish.some(x=>(v.dish||[]).includes(x)||(DKW[x]||[]).some(k=>h.includes(' '+k.trim()+' ')||(k.trim().includes(' ')&&h.includes(' '+k.trim()))))||xHit(v,'dish')};
+const SEAKW=['hai san','tom','cua','ghe','muc','hau','ngao','so diep','oc ','bach tuoc','ca hoi','sashimi','sushi'];
+const seaHit=v=>{const h=hayW(v);return !!v.sea||SEAKW.some(k=>h.includes(' '+k.trim()+' '))};
+// ---- phạm vi tìm kiếm & tiêu chí ----
+const SHELLKW=['tom','cua','ghe','oc','hen','so','ngao','hau','muc','bach tuoc','tom hum','so diep','sushi','sashimi'];
+const FISHKW=['ca','ca hoi','ca bien','ca chep','ca lang','ca tam','ca kho','ca nuong','lau ca','cha ca'];
+const kwHit=(v,L)=>{const h=hayW(v);return L.some(k=>h.includes(' '+k+' '))};
+const shellHit=v=>kwHit(v,SHELLKW)||/hải sản|hai san/.test(hay(v));
+const seaAllHit=v=>!!v.sea||shellHit(v)||kwHit(v,FISHKW);
+const avoidHit=v=>{for(const a of TR.avoid){if(a==='sea'?seaAllHit(v):a==='shell'?shellHit(v):v[a])return true}return xHit(v,'avoid')};
+const AVN={spicy:'đồ cay',sea:'hải sản (gồm cả cá)',shell:'tôm, cua, ốc, sò…',alc:'quán nhậu',odd:'món lạ'};
+const SCOPEN={next:'quanh điểm vừa chọn',pick:'quanh điểm đón',partner:'quanh nhà người ấy',route:'dọc đường đón → nhà người ấy',all:'cả 3 vùng'};
+const scopeOf=()=>TR.partner&&TR.who==='date'?TR.scope:'pick';
+function inArea(v,r){const sc=scopeOf();const buf=1000+(r-TR.rad)*1000;
+ const a=TR.pick&&tKm(TR.pick,v.c)<=r,b=TR.partner&&tKm(TR.partner,v.c)<=r,c=TR.corridor&&lineD(v.c,TR.corridor)<=buf;
+ return sc==='pick'?a:sc==='partner'?b:sc==='route'?c:(a||b||c)}
+const areaFrom=v=>{const sc=scopeOf();if(sc==='partner')return TR.partner;if(sc==='all'&&TR.partner&&tKm(TR.partner,v.c)<tKm(TR.pick,v.c))return TR.partner;return TR.pick};
+function kindOk(v,kind){if(kind==='fun'){const st=TR.st;if(st.length)return (st.includes('cinema')&&v.k==='cinema')||(st.includes('park')&&v.k==='park')||(v.k==='fun'&&st.some(x=>(v.st||[]).includes(x)));return ['fun','cinema','park'].includes(v.k)}return v.k===kind}
+function fullOk(v,kind){TR.sp=[];if(TR.x)TR.x.sp='';const big=TR.n>=5&&(TR.who==='fam'||TR.who==='fri');
+ if(kind==='food'){if(v.wed&&!(TR.n>=10))return false;if(avoidHit(v))return false;
+  if((TR.dish.length||xTerms('dish').length)&&!dishHit(v))return false;
+  if((TR.cu.length||xTerms('cu').length)&&!(TR.cu.includes(v.cu)||xHit(v,'cu')))return false;if(TR.pmax&&v.pr>TR.pmax)return false;
+  if(TR.who==='fam'&&v.odd)return false;if((TR.sp.length||xTerms('sp').length)&&!(TR.sp.some(x=>v.sp.includes(x))||xHit(v,'sp')))return false;if(big&&!v.grp)return false}
+ if(kind==='cafe'){if((TR.st.length||xTerms('st').length)&&!(TR.st.some(x=>v.st.includes(x))||xHit(v,'st')))return false;
+  if(TR.pmax&&v.pr>TR.pmax)return false;if((TR.sp.length||xTerms('sp').length)&&!(TR.sp.some(x=>v.sp.includes(x))||xHit(v,'sp')))return false}
+ return true}
+// Tìm ≥9 nơi (3 lần quay; dùng lại kế hoạch cũ thì ≥6 nơi mới + 3 nơi cũ) khớp đủ tiêu chí: bắt đầu từ bán kính đã chọn, mỗi lần +1 km tới 10 km; thiếu thì bù bằng "gợi ý".
+function buildPool(){TR.rad=5;const kind=TR.first;const EX=new Set(TR.prevUse?TR.prevShown:[]);const NEED=EX.size?6:9;const cnt=a=>a.filter(v=>!EX.has(v.n)).length;let r=Math.min(TR.rad,10),full=[];
+ for(;;){full=VEN.filter(v=>kindOk(v,kind)&&inArea(v,r)&&fullOk(v,kind));if(cnt(full)>=NEED||r>=10)break;r=Math.min(10,r+1)}
+ let sug=[];
+ if(cnt(full)<NEED){const have=new Set([...full.map(v=>v.n),...EX]);const base=VEN.filter(v=>v.k===(kind==='fun'?v.k:kind)&&kindOk(v,kind)&&inArea(v,10)&&!have.has(v.n)&&!(kind==='food'&&avoidHit(v))&&!(kind==='food'&&(TR.dish.length||xTerms('dish').length)&&!dishHit(v))&&!(kind==='cafe'&&(TR.st.length||xTerms('st').length)&&!(TR.st.some(x=>v.st.includes(x))||xHit(v,'st')))&&!(v.wed&&!(TR.n>=10)));
+  const byRc=[...base].sort((a,b)=>(b.rc||0)-(a.rc||0)).slice(0,3);const rest=base.filter(v=>!byRc.includes(v)).sort((a,b)=>(b.r||0)-(a.r||0)||(b.rc||0)-(a.rc||0));
+  sug=[...byRc,...rest].slice(0,NEED-cnt(full))}
+ const KL={food:'quán',cafe:'quán cà phê',fun:'chỗ vui chơi'}[kind];const km=x=>String(+x.toFixed(1)).replace('.',',');
+ let note='';if(r>TR.rad&&cnt(full)>=NEED)note=`Trong ${km(TR.rad)} km chưa đủ ${NEED} ${KL} khớp hết tiêu chí nên mình mở rộng lên ${km(r)} km.`;
+ if(sug.length)note=`Trong 10 km chỉ có ${full.length} ${KL} khớp hết tiêu chí. Thêm ${sug.length} ${KL} gợi ý vẫn đúng món bạn muốn ăn và tránh món bạn không ăn được (bỏ qua phong cách, giá).`;
+ TR.pool={full,sug,r,note,scope:scopeOf()};return TR.pool}
+function pick3(){const P=TR.pool||buildPool();const k=TR.sets.length;const used=new Set(TR.sets.flatMap(s=>s.out).map(v=>v.n));
+ const prev=TR.prevUse?TR.prevShown:[];const ex=new Set([...used,...(k<2?prev:[])]);
+ if(prev.length&&k===2){const cand=prev.filter(n=>!used.has(n)).map(n=>VEN.find(v=>v.n===n)).filter(Boolean);for(let i=cand.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cand[i],cand[j]]=[cand[j],cand[i]]}
+  if(cand.length>=3)return{out:cand.slice(0,3).map(v=>({...v,_prev:1})),relax:'Lần quay cuối: 3 nơi chọn ngẫu nhiên trong 9 nơi đã gợi ý ở lần lên kế hoạch trước.',n:P.full.length,r:P.r}}
+ const left=P.full.filter(v=>!ex.has(v.n));const top=TR.next?0:Math.max(0,...left.map(dishTier));let pool=left.filter(v=>TR.next||dishTier(v)===top).map(v=>({v,s:TR.next?(v.r||3.5)*1.2+Math.log10((v.rc||0)+1)*.9-tKm(TR.next.from,v.c)*.35:score(v,areaFrom(v))})).sort((a,b)=>b.s-a.s).slice(0,14);const out=[];
+ const rest=TR.next?[]:left.filter(v=>dishTier(v)<top).map(v=>({v,s:score(v,areaFrom(v))+dishTier(v)*5})).sort((a,b)=>b.s-a.s);
+ while(out.length<3&&pool.length){const w=pool.map((x,i)=>1/(i+2));const tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot,i=0;for(;i<w.length;i++){r-=w[i];if(r<=0)break}out.push(pool.splice(Math.min(i,pool.length-1),1)[0].v)}
+ for(const x of rest){if(out.length>=3)break;out.push(x.v)}
+ for(const v of [...P.sug].sort((a,b)=>dishTier(b)-dishTier(a))){if(out.length>=3)break;if(!ex.has(v.n)&&!out.some(o=>o.n===v.n))out.push({...v,_sug:1})}
+ if(out.length<3){for(const v of [...P.full,...P.sug]){if(out.length>=3)break;if(!used.has(v.n)&&!out.some(o=>o.n===v.n))out.push(v)}}
+ return{out,relax:P.note,n:P.full.length,r:P.r}}
+// ---- điểm đến tiếp theo: quay số quanh điểm hiện tại ----
+const NKL={food:'quán ăn',cafe:'quán cà phê',fun:'chỗ vui chơi',cinema:'rạp phim',park:'công viên, chỗ đi dạo',hotel:'khách sạn, nhà nghỉ'};
+function startNext(kind){const cur=TR.cur;if(!cur)return;const from=cur.c;const NEED=9;let r=5,list=[];
+ const ok=v=>v.n!==cur.n&&(kind==='fun'?v.k==='fun':v.k===kind)&&!(v.k==='food'&&(avoidHit(v)||(v.wed&&!(TR.n>=10))));
+ for(;;){list=VEN.filter(v=>ok(v)&&tKm(from,v.c)<=r);if(list.length>=NEED||r>=10)break;r++}
+ if(!list.length){toast(`Không có ${NKL[kind]} nào trong 10 km quanh ${cur.n}`);return}
+ const sc=v=>(v.r||3.5)*1.2+Math.log10((v.rc||0)+1)*.9-tKm(from,v.c)*.35;list.sort((a,b)=>sc(b)-sc(a));
+ TR.next={kind,from,fromN:cur.n};TR.prevUse=false;
+ TR.pool={full:list,sug:[],r,note:r>5?`Trong 5 km chưa đủ 9 ${NKL[kind]} nên mình mở rộng lên ${r} km.`:'',scope:'next'};
+ TR.sets=[];TR.si=0;const s1=pick3();TR.sets=[s1];TR.respin=2;spinView('idle')}
+// ---- kế hoạch gần nhất ----
+const LPK='pdp_last_plan';const PF=['first','pick','pickN','rad','scope','who','n','partner','partnerN','cu','dish','pmax','sp','avoid','st','x','xo'];
+const lpLoad=()=>{try{return JSON.parse(localStorage.getItem(LPK)||'null')}catch(_){return null}};
+const lpSave=p=>{try{localStorage.setItem(LPK,JSON.stringify(p))}catch(_){}};
+function lpStore(extra){if(TR.next&&extra==='spin')return;const p=lpLoad()||{};const crit=JSON.parse(JSON.stringify(Object.fromEntries(PF.map(k=>[k,TR[k]]))));
+ if(extra==='confirm'){lpSave({...crit,t:Date.now(),shown:p.shown||[],shownPick:p.shownPick||null,dest:null,pending:[]});return}
+ if(extra==='spin'){const q=lpLoad()||{};q.pending=TR.sets.flatMap(s=>s.out).map(v=>v.n);if(q.pending.length>=9||TR.sets.length>=3){q.shown=q.pending.slice(0,9);q.shownPick=TR.pick}lpSave(q);return}
+ if(extra&&extra.dest){const q=lpLoad()||{};q.dest={n:extra.dest.n,c:extra.dest.c};if(q.pending&&q.pending.length){q.shown=q.pending.slice(-9);q.shownPick=TR.pick}lpSave(q)}}
+function lpSummary(p){const KN2={food:'Đi ăn',cafe:'Cà phê',fun:'Vui chơi'},WN={fam:'Gia đình',fri:'Bạn bè',date:'Hẹn hò',solo:'Một mình'};
+ const a=[KN2[p.first],p.pickN?'Đón: '+p.pickN:'',WN[p.who]+(p.who==='fam'||p.who==='fri'?' '+p.n+' người':''),p.who==='date'&&p.partnerN?'Người ấy: '+p.partnerN:'',[...(p.cu||[]).map(c=>CUN[c]),...(p.dish||[]),p.x&&p.x.dish].filter(Boolean).join(', '),(p.avoid||[]).length?'Tránh: '+p.avoid.map(a=>AVN[a]).join(', '):''].filter(Boolean);
+ const short=[KN2[p.first],p.pickN,[...(p.dish||[]),p.x&&p.x.dish].filter(Boolean).join(', ')||[...(p.cu||[]).map(c=>CUN[c])].join(', '),WN[p.who]].filter(Boolean);const d=new Date(p.t);return{line:short.join(' · '),full:a.join(' · '),when:d.toLocaleDateString('vi-VN')+' '+d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}}
+function lpApply(){const p=lpLoad();if(!p)return;PF.forEach(k=>{if(p[k]!==undefined)TR[k]=JSON.parse(JSON.stringify(p[k]))});TR.prevShown=p.shown||[];TR.prevPick=p.shownPick;TR.planUsed=true;TR.corridor=null;
+ $('trip').innerHTML=tripHTML();drawTripPins();if(TR.pick)map.panTo(TR.pick);toast('Đã điền sẵn kế hoạch gần nhất')}
+// ---- chỗ đỗ quanh một điểm (≤200 m hoặc đủ 10 chỗ) ----
+function parkAt(c,NEED=10,MAX=200){const ok=[];SL.forEach(s=>{const dd=dist(s.c,c);if(dd<=MAX){const st=stat(s.p);if(usable(st))ok.push({s,dd,fr:1-occAt(s.i)})}});ok.sort((a,b)=>a.dd-b.dd);
+ const ST=[50,80,100,120,140,160,180,200].filter(x=>x<=MAX);const fIn=r=>ok.reduce((a,x)=>a+(x.dd<=r?x.fr:0),0);const R=ST.find(r=>fIn(r)>=NEED)||MAX;const top=ok.filter(x=>x.dd<=R);
+ const gm=new Map(),GR=[];top.forEach(x=>{const k=x.s.p.seg.id+':'+x.s.p.side;let g=gm.get(k);if(!g){g={seg:x.s.p.seg,side:x.s.p.side,n:0,f:0,d:x.dd,c:x.s.c};gm.set(k,g);GR.push(g)}g.n++;g.f+=x.fr});
+ return{R,f:Math.round(fIn(R)),n:top.length,top,GR}}
+function vSub(v){const d=TR.pick?tKm(TR.pick,v.c):0;const a=[];if(v.k==='food')a.push(CUN[v.cu],prTxt(v));else if(v.st)a.push(v.st.join(', '));else a.push(KN[v.k]);if(TR.pick)a.push(d.toFixed(1).replace('.',',')+' km');return a.filter(Boolean).join(' · ')}
+function vCard(v,i){const sig=v.sig&&v.sig.length?`<div class="tsig"><b>Món nổi bật:</b> ${esc(v.sig.join(', '))}</div>`:v.dish?`<div class="tsig"><b>Món chủ đạo:</b> ${esc(v.dish.join(', '))}</div>`:'';
+ return `<div class="tcard${v._sug?' sug':''}" data-i="${i}"><div class="tcn">${v._sug?'<span class="tsugb">Gợi ý</span>':''}${v._prev?'<span class="tsugb tprevb">Đã gợi ý lần trước</span>':''}${esc(v.n)}</div>${v._sug?'<div class="tcm">Đúng món bạn muốn, nhưng chưa khớp phong cách hoặc giá</div>':''}<div class="tcm">${v.r?`★ ${String(v.r).replace('.',',')} (${fmt(v.rc)} đánh giá) · `:''}${esc(vSub(v))}</div>${sig}${v.note?`<div class="tcm">${v.chk?'⚠ ':''}${esc(v.note)}</div>`:''}${v.sp?`<div class="ttags">${v.sp.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}<button class="tgo" data-go="${i}">Chọn nơi này</button></div>`}
+function doRespin(){if(!TR.respin){toast('Đã hết lượt quay');return}const r=pick3();if(!r.out.length){TR.respin=0;toast('Đã hết quán phù hợp trong 10 km – xem lại các lần quay trước');spinView('show');return}TR.respin--;TR.sets.push(r);TR.si=TR.sets.length-1;lpStore('spin');spinView()}
+function openSlot(){let m=$('slotM');if(!m){m=document.createElement('div');m.id='slotM';m.className='slotm';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','Vòng quay chọn quán');document.body.appendChild(m)}m.classList.add('on');document.body.classList.add('sloton');return m}
+function closeSlot(){$('slotM')?.classList.remove('on');document.body.classList.remove('sloton')}
+function spinView(mode='spin'){const S=TR.sets[TR.si];if(mode!=='idle')S._shown=1;const m=openSlot();const KL=TR.next?NKL[TR.next.kind]:{food:'quán ăn',cafe:'quán cà phê',fun:'chỗ vui chơi'}[TR.first];
+ m.innerHTML=`<div class="slotc"><button class="tclose sx" id="sClose" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button>
+ <div class="sbox"><div class="slot big"><div class="sl-top">7 7 7</div><div class="reels">${[0,1,2].map(i=>`<div class="reel"><div class="strip" id="strip${i}">${mode==='idle'?'<div>?</div>':''}</div></div>`).join('')}</div><div class="sl-led"></div></div>
+ <button class="lever" id="sLever" aria-label="${mode==='idle'?'Quay':'Quay lại'}" ${mode==='idle'||TR.respin?'':'disabled'} title="${mode==='idle'?'Kéo để quay':TR.respin?`Kéo để quay lại (còn ${TR.respin} lần)`:'Hết lượt quay'}"><span></span></button></div>
+ <div class="smsg" id="sMsg">${mode==='idle'?`${TR.next?`Có <b>${TR.pool.full.length}</b> ${KL} trong ${String(TR.pool.r).replace('.',',')} km quanh <b>${esc(TR.next.fromN)}</b>.`:(()=>{const P=TR.pool||{full:[],sug:[]};const tot=P.full.length+P.sug.length;const km=String(S.r).replace('.',',');return P.sug.length?`Đã có <b>${tot} lựa chọn</b> cho 3 lần quay: <b>${P.full.length}</b> ${KL} khớp hết tiêu chí trong ${km} km ${SCOPEN[P.scope||'pick']} + <b>${P.sug.length}</b> ${KL} gợi ý.<br><small>Quán gợi ý vẫn đúng món bạn muốn ăn, tránh món bạn không ăn được; chỉ bỏ qua phong cách, giá.</small>`:`Đã có <b>${tot} lựa chọn</b> khớp hết tiêu chí trong ${km} km ${SCOPEN[P.scope||'pick']}.${S.relax?'<br><small>'+esc(S.relax)+'</small>':''}`})()}<br><b class="spull">Kéo cần hoặc bấm Quay!</b>`:TR.si?'3 lựa chọn mới':'3 lựa chọn cho bạn'}</div>
+ ${mode==='idle'?`<button class="tspin sgo" id="sGo">Quay!</button>`:''}
+ ${S.relax&&mode!=='idle'?`<div class="tnote">${esc(S.relax)}</div>`:''}<div id="tCards" class="tcards"></div>
+ <div class="tacts" id="tActs" hidden><button id="tAgain" ${TR.respin?'':'disabled'}>${TR.respin?`Quay lại (còn ${TR.respin} lần)`:'Hết lượt quay'}</button><button id="tOne">Chọn giúp tôi 1 nơi</button>${TR.sets.length>1?TR.sets.map((x,i)=>`<button data-set="${i}" aria-pressed="${i===TR.si}">Lần ${i+1}</button>`).join(''):''}<button id="tEdit">Sửa tiêu chí</button></div></div>`;
+ if(mode==='idle')return;
+ for(let i=S.out.length;i<3;i++){const st=$('strip'+i);if(st)st.innerHTML='<div>—</div>'}
+ const all=VEN.filter(v=>v.k===S.out[0]?.k||v.k===TR.first);const reduce=mode==='show'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ S.out.forEach((v,i)=>{const st=$('strip'+i);const names=[];if(!reduce)for(let k=0;k<18;k++)names.push(all[Math.floor(Math.random()*all.length)]?.n||'…');names.push(v.n);st.innerHTML=names.map(n=>`<div>${esc(n)}</div>`).join('');
+  st.style.transition='none';st.style.transform='translateY(0)';void st.offsetHeight;
+  st.style.transition=reduce?'none':`transform ${1.4+i*.5}s cubic-bezier(.15,.85,.25,1)`;st.style.transform=`translateY(-${(names.length-1)*72}px)`});
+ if(!reduce){const lv=$('sLever');lv&&lv.classList.add('pull')}
+ setTimeout(()=>{$('tCards').innerHTML=S.out.map(vCard).join('');$('tActs').hidden=false;drawTripPins(S.out);if(!reduce)m.querySelector('.slot').classList.add('win')},reduce?30:2500)}
+const pinI=(cls,lab,inner)=>L.divIcon({className:'',iconSize:[0,0],html:`<div class="tpin ${cls}"><span class="tp-ring"></span><span class="tp-pin"><svg viewBox="0 0 38 50"><path d="M19 1C9.1 1 1 9 1 18.9 1 32 19 49 19 49s18-17 18-30.1C37 9 28.9 1 19 1z" fill="var(--pc)" stroke="#fff" stroke-width="2"/><circle cx="19" cy="18.5" r="11" fill="#fff"/>${inner}</svg></span>${lab?`<span class="tp-lab">${lab}</span>`:''}</div>`});
+const IC_START='<path d="M19 10.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm-5.5 15c0-3 2.5-5 5.5-5s5.5 2 5.5 5z" fill="var(--pc)"/>',IC_LOVE='<path d="M19 27s-7.5-4.6-7.5-9.4A4 4 0 0 1 19 15a4 4 0 0 1 7.5 2.6C26.5 22.4 19 27 19 27z" fill="var(--pc)"/>',IC_NUM=n=>`<text x="19" y="23.5" text-anchor="middle" font-size="14" font-weight="800" fill="var(--pc)" font-family="Be Vietnam Pro,system-ui,sans-serif">${n}</text>`;
+const startLab=()=>'Điểm đón'+(TR.pickN&&!/^Vị trí của tôi|Điểm chọn/.test(TR.pickN)?': '+esc(TR.pickN):'');
+function drawTripPins(list){TRIPL.clearLayers();if(TR.pick)L.marker(TR.pick,{icon:pinI('start',startLab(),IC_START),zIndexOffset:2000}).addTo(TRIPL);
+ if(TR.partner)L.marker(TR.partner,{icon:pinI('love','Nhà người ấy',IC_LOVE),zIndexOffset:1900}).addTo(TRIPL);
+ if(TR.corridor)L.polyline(TR.corridor,{color:'#c2185b',weight:4,opacity:.5,dashArray:'6 8'}).addTo(TRIPL);
+ (list||[]).forEach((v,i)=>L.marker(v.c,{icon:pinI('num','',IC_NUM(i+1)),zIndexOffset:1800}).bindTooltip(esc(v.n),{direction:'top',className:'htip'}).addTo(TRIPL));
+ const pts=[TR.pick,TR.partner,...(list||[]).map(v=>v.c)].filter(Boolean);if(pts.length>1&&!isMobile())map.fitBounds(L.latLngBounds(pts),{paddingTopLeft:[420,80],paddingBottomRight:[440,90]})}
+function destIdx(v){let i=DEST.findIndex(d=>d.n===v.n);if(i<0){DEST.push({n:v.n,k:vSub(v),cat:KCAT[v.k],c:v.c,rt:v.r,rc:v.rc,tier:v.rc>=200?'nhieu':v.rc>=30?'tb':'it',trip:1});i=DEST.length-1;if(typeof nearPois==='function')nearPois()}return i}
+async function chooseVenue(v,from){TR.legFromN=from?(TR.cur?.n||'Điểm trước'):null;closeTrip();closeSlot();if(!from)lpStore({dest:v});TR.cur=v;TR.legFrom=from||TR.pick;TR.route=null;TR.journey=false;const i=destIdx(v);TRIPL.clearLayers();
+ if(TR.legFrom)L.marker(TR.legFrom,{icon:pinI('start',TR.legFrom===TR.pick?startLab():'Từ: '+esc(TR.legFromN||'điểm trước'),IC_START),zIndexOffset:2000}).addTo(TRIPL);
+ if(TR.who==='date'&&TR.partner&&TR.legFrom===TR.pick)L.marker(TR.partner,{icon:pinI('love','Nhà người ấy',IC_LOVE),zIndexOffset:1900}).addTo(TRIPL);
+ L.marker(v.c,{icon:pinI('dest',esc(v.n),IC_NUM('★')),zIndexOffset:1800}).addTo(TRIPL);setTripMode(true);window.NOFLY=1;showDest(i);window.NOFLY=0;fitTrip([TR.legFrom,TR.who==='date'&&TR.legFrom===TR.pick?TR.partner:null,v.c])}
+function fitTrip(pts){pts=pts.filter(Boolean);if(!pts.length)return;const m=isMobile();
+ map.flyToBounds(L.latLngBounds(pts),{duration:.7,maxZoom:15.5,paddingTopLeft:[m?30:360,m?90:110],paddingBottomRight:[m?30:60,m?window.innerHeight*.5:120]})}
+const jPts=()=>{const p=[TR.legFrom];if(TR.who==='date'&&TR.partner&&TR.legFrom===TR.pick)p.push(TR.partner);p.push(TR.cur.c);return p};
+const LEGC={love:'#ff2d55',food:'#007aff',next:['#af52de','#ff9500','#34c759','#5856d6']};
+async function startJourney(){if(!TR.cur||!TR.legFrom)return;TR.journey=true;TR.route=null;destBox();const pts=jPts();
+ const legs=await Promise.all(pts.slice(1).map((p,i)=>osrm(pts[i],p)));
+ const via=pts.length===3,isNext=TR.legFrom!==TR.pick;const nc=LEGC.next[(TR.hop=(TR.hop||0)+(isNext?1:0))%LEGC.next.length];
+ TR.route={g:legs.flatMap(l=>l.g),km:legs.reduce((a,l)=>a+l.km,0),min:legs.reduce((a,l)=>a+l.min,0),real:legs.every(l=>l.real),
+  legs:legs.map((l,i)=>({km:l.km,min:l.min,g:l.g,color:via&&i===0?LEGC.love:isNext?nc:LEGC.food}))};
+ drawRoute();destBox();
+ fitTrip([...TR.route.g,NEAR?L.latLng(TR.cur.c).toBounds(NEAR.R*2).getNorthEast():null])}
+function partnerPark(){const pk=parkAt(TR.partner);TR.ppk=pk;
+ return `<div class="jpark"><div class="jpk-h"><i></i>Chỗ đỗ đón người ấy<b>${pk.n?`~${pk.f} trống · ${pk.R} m`:'Không có ô đỗ'}</b></div>${pk.n?`<ul class="jlist">${pk.GR.slice(0,3).map(o=>`<li><button data-go="${o.c[0]},${o.c[1]},19"><div><b>${esc(o.seg.road)}</b><span>cách ${Math.round(o.d)} m · ${o.side===1?'bên phải':'bên trái'} hướng ${esc(o.seg.to)}</span></div><em>~${Math.round(o.f)}/${o.n}</em></button></li>`).join('')}</ul>`:`<p class="jnote">Trong 200 m không có ô đỗ hợp lệ – nên dừng nhanh đón rồi đi.</p>`}</div>`}
+function drawRoute(){TRIPL.clearLayers();const R=TR.route;if(!TR.cur)return;
+ if(R){const segs=R.legs&&R.legs[0]&&R.legs[0].g?R.legs:[{g:R.g,color:LEGC.food}];segs.forEach(l=>L.polyline(l.g,{color:'#fff',weight:10,opacity:.95}).addTo(TRIPL));
+  segs.forEach(l=>{L.polyline(l.g,{color:l.color,weight:6,opacity:.95}).addTo(TRIPL);L.polyline(l.g,{color:'#fff',weight:1.6,opacity:.75,dashArray:'2 12'}).addTo(TRIPL)})}
+ L.marker(TR.legFrom,{icon:pinI('start',TR.legFrom===TR.pick?startLab():'Từ: '+esc(TR.legFromN||'điểm trước'),IC_START),zIndexOffset:2000}).addTo(TRIPL);
+ if(R&&jPts().length===3){L.marker(TR.partner,{icon:pinI('love','Đón người ấy',IC_LOVE),zIndexOffset:1900}).addTo(TRIPL);const pk=parkAt(TR.partner);
+  L.circle(TR.partner,{radius:pk.R,color:'#c2185b',weight:1.5,dashArray:'6 6',fillColor:'#c2185b',fillOpacity:.05,interactive:false}).addTo(TRIPL);
+  pk.top.forEach(x=>L.circleMarker(x.s.c,{radius:3.2,color:'#fff',weight:1,fillColor:x.fr>.5?'#16a34a':x.fr>.25?'#f9a825':'#d32f2f',fillOpacity:1,interactive:false}).addTo(TRIPL));
+  L.marker(L.latLng(TR.partner[0]-pk.R/KY,TR.partner[1]),{icon:L.divIcon({className:'',iconSize:[0,0],html:`<div class="rlab" style="background:#c2185b">${pk.R} m · ~${pk.f} chỗ trống</div>`}),interactive:false}).addTo(TRIPL)}
+ L.marker(TR.cur.c,{icon:pinI('dest',esc(TR.cur.n),IC_NUM('★')),zIndexOffset:1800}).addTo(TRIPL)}
+const NEXTK=[['cafe','Cà phê'],['fun','Vui chơi'],['cinema','Rạp phim'],['park','Công viên, đi dạo'],['hotel','Khách sạn, nhà nghỉ'],['food','Ăn uống']];
+function tripBox(){if(!TR.cur||DEST[DESTI]?.n!==TR.cur.n)return'';const R=TR.route,v=TR.cur;
+ const pts=TR.legFrom?jPts():[];const fmtK=k=>k.toFixed(1).replace('.',',');const via=pts.length===3;
+ const gdir=TR.legFrom?`https://www.google.com/maps/dir/?api=1&origin=${TR.legFrom[0]},${TR.legFrom[1]}&destination=${v.c[0]},${v.c[1]}${via?`&waypoints=${TR.partner[0]},${TR.partner[1]}`:''}&travelmode=driving`:'';
+ const estKm=pts.length>1?pts.slice(1).reduce((a,p,i)=>a+tKm(pts[i],p),0)*1.35:0;
+ const sub=[v.k==='food'?CUN[v.cu]:KN[v.k],v.k==='food'?prTxt(v)+'/người':'',v.r?`★ ${String(v.r).replace('.',',')} · ${fmt(v.rc)} đánh giá`:''].filter(Boolean).join(' · ');
+ let h=`<div class="tripbox"><section class="jc"><header class="jc-hd"><small>${TR.journey?'Đang đi tới':'Điểm đến đã chọn'}</small><h3>${esc(v.n)}</h3><p>${esc(sub)}</p></header>`;
+ if(TR.legFrom){
+  const lc=i=>R&&R.legs&&R.legs[i]?R.legs[i].color:'';const stp=(c,lab,name,meta,col)=>`<li class="js ${c}"${col?` style="--lc:${col}"`:''}><i></i><div><small>${lab}</small><b>${esc(name)}</b>${meta?`<em>${meta}</em>`:''}</div></li>`;
+  const L0=R&&R.legs?R.legs[0]:null,L1=R&&R.legs&&via?R.legs[1]:null;
+  h+=`<ol class="jroute">${stp('s',TR.legFrom===TR.pick?'Điểm đón':'Xuất phát',TR.legFrom===TR.pick?(TR.pickN||'Điểm đón'):(TR.legFromN||'Điểm trước'))}${via?stp('l','Đón người ấy',TR.partnerN||'Nhà người ấy',L0?`${fmtK(L0.km)} km · ${L0.min} phút`:'',lc(0)):''}${stp('d','Điểm đến',v.n,via&&L1?`${fmtK(L1.km)} km · ${L1.min} phút`:(!via&&L0?`${fmtK(L0.km)} km · ${L0.min} phút`:''),lc(via?1:0))}</ol>`;
+  const km=R?R.km:estKm,mn=R?R.min:Math.max(2,Math.round(estKm/22*60+2));
+  h+=`<div class="jstats"><div><b>${fmtK(km)}</b><span>km${R&&R.real?'':' (ước)'}</span></div><div><b>${mn}</b><span>phút</span></div><div><b>${TR.journey&&NEAR?'~'+Math.round(NEAR.top.reduce((a,x)=>a+x.fr,0)):'–'}</b><span>chỗ đỗ trống</span></div></div>`;
+  if(!TR.journey)h+=`<button class="jbtn pri" data-trip="go"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Bắt đầu hành trình</button>`;
+  else{h+=`<a class="jbtn pri" target="_blank" rel="noopener" href="${gdir}"><svg viewBox="0 0 24 24"><path d="M21.7 11.3 12.7 2.3a1 1 0 0 0-1.4 0l-9 9a1 1 0 0 0 0 1.4l9 9a1 1 0 0 0 1.4 0l9-9a1 1 0 0 0 0-1.4zM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5z"/></svg>Dẫn đường bằng Google Maps</a>
+   <div class="jgrid"><button class="jbtn" data-trip="park">Chỗ đỗ ở quán${NEAR?` · ${NEAR.R} m`:''}</button>${via?`<button class="jbtn" data-trip="ppark">Chỗ đỗ nhà người ấy</button>`:''}</div>${via?partnerPark():''}`}
+ }else h+=`<p class="jnote">Chưa có điểm đón. Mở "Hôm nay đi đâu?" để chọn điểm đón.</p>`;
+ const dishes=v.sig&&v.sig.length?v.sig:v.dish||[];
+ if(dishes.length||v.note)h+=`<dl class="jinfo">${dishes.length?`<div><dt>${v.sig&&v.sig.length?'Món nổi bật':'Món chủ đạo'}</dt><dd>${esc(dishes.join(', '))}</dd></div>`:''}${v.note?`<div><dt>Ghi chú</dt><dd>${v.chk?'⚠ ':''}${esc(v.note)}</dd></div>`:''}</dl>`;
+ h+=`<div class="jlinks"><button data-trip="open">Quay lại vòng quay</button><button data-trip="exit">Thoát hành trình</button></div></section>`;
+ h+=`<section class="jnext"><h4>Điểm đến tiếp theo <small>chọn loại để quay</small></h4><div class="jseg" data-name="nextk">${NEXTK.map(([k,t])=>`<button data-nk="${k}" aria-pressed="${TR.nk===k}">${t}</button>`).join('')}</div>`;
+
+ return h+'</section></div>'}
+document.addEventListener('click',async e=>{const t=e.target;
+ if(t.closest('#tripFab')){openTrip();return}
+ if(t.closest('#tripExit')){exitTrip();return}
+ if(!t.closest('#trip')&&!t.closest('.tripbox')&&!t.closest('#slotM'))return;
+ if(t.closest('#sGo')||(t.closest('#sLever')&&!TR.sets[TR.si]?._shown)){if(TR.sets[TR.si])TR.sets[TR.si]._shown=1;spinView('spin');return}
+ if(t.closest('#sLever')){const lv=t.closest('#sLever');if(lv.disabled||!TR.respin){toast('Đã hết lượt quay');return}doRespin();return}
+ if(t.closest('#sClose')){closeSlot();if(!TR.cur)setTripMode(false);return}
+ const ot=t.closest('[data-other]');if(ot){const nm=ot.dataset.other,inp=document.querySelector(`.tother[data-xname="${nm}"]`);const on=inp.hidden;inp.hidden=!on;ot.setAttribute('aria-pressed',on);TR.xo[nm]=on;if(on)inp.focus();else{TR.x[nm]='';inp.value=''}return}
+ const ch=t.closest('.tchips button');if(ch&&ch.parentElement.dataset.name!=='nextk'){const row=ch.parentElement,nm=row.dataset.name,multi=row.dataset.multi==='1';let v=ch.dataset.v;if(nm==='pmax')v=+v;
+  if(multi){const a=TR[nm];const j=a.indexOf(v);j<0?a.push(v):a.splice(j,1)}else{TR[nm]=v;if(nm==='first'){TR.st=[];TR.sp=[];TR.pmax=0;TR.x={};TR.xo={}}}
+  if(nm==='first'||nm==='who')$('trip').innerHTML=tripHTML();else row.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',multi?TR[nm].includes(nm==='pmax'?+b.dataset.v:b.dataset.v):String(TR[nm])===b.dataset.v));return}
+ const nb=t.closest('[data-n]');if(nb&&t.closest('.tnum')){TR.n=Math.max(1,Math.min(30,TR.n+ +nb.dataset.n));$('trip').innerHTML=tripHTML();return}
+ if(t.closest('#tRen')){const n=$('tRenN').value.trim();if(!n){toast('Nhập tên');return}svRename(TR.pick,n);TR.pickN=n;$('trip').innerHTML=tripHTML();drawTripPins();toast('Đã lưu tên: '+n);return}
+ const svp=t.closest('[data-svp]');if(svp){const p=svLoad()[+svp.dataset.svp];if(p){TR.pick=p.c;TR.pickN=p.n;TR.pickSaved=false;if(TR.partner){const R=await osrm(p.c,TR.partner);TR.corridor=R.g}$('trip').innerHTML=tripHTML();drawTripPins();map.panTo(p.c);toast('Đã chọn: '+p.n)}return}
+ const svx=t.closest('[data-svx]');if(svx){const p=svLoad()[+svx.dataset.svx];if(p){svDel(p.c);$('trip').innerHTML=tripHTML();toast('Đã xoá: '+p.n)}return}
+ if(t.closest('#tClose')){closeTrip();if(!TR.cur)setTripMode(false);return}
+ if(t.closest('#tGps')){if(!navigator.geolocation){toast('Trình duyệt không cho lấy vị trí');return}toast('Đang lấy vị trí của bạn…');navigator.geolocation.getCurrentPosition(p=>{TR.pick=[p.coords.latitude,p.coords.longitude];TR.pickN='Vị trí của tôi';$('trip').innerHTML=tripHTML();drawTripPins()},()=>toast('Không lấy được vị trí. Hãy chọn trên bản đồ.'),{enableHighAccuracy:true,timeout:8000});return}
+ if(t.closest('#tMap')||t.closest('#tPartner')){const isP=!!t.closest('#tPartner');closeTrip();toast(isP?'Chạm vào bản đồ tại nhà người ấy':'Chạm vào bản đồ tại điểm đón');
+  map.once('click',async ev=>{const c=[+ev.latlng.lat.toFixed(5),+ev.latlng.lng.toFixed(5)];if(isP){TR.partner=c;TR.partnerN='Nhà người ấy';if(TR.pick){const R=await osrm(TR.pick,c);TR.corridor=R.g}}else{TR.pick=c;TR.pickN='Điểm chọn trên bản đồ';if(TR.partner){const R=await osrm(c,TR.partner);TR.corridor=R.g}}drawTripPins();openTrip()});return}
+ if(t.closest('#tPartnerX')){TR.partner=null;TR.corridor=null;$('trip').innerHTML=tripHTML();drawTripPins();return}
+ if(t.closest('#tSpin')){
+  if(!TR.pick){toast('Chọn điểm đón trước đã');return}if(TR.partner&&!TR.corridor){const R=await osrm(TR.pick,TR.partner);TR.corridor=R.g}
+  TR.prevUse=!!(TR.planUsed&&TR.prevShown&&TR.prevShown.length&&TR.prevPick&&TR.pick&&dist(TR.prevPick,TR.pick)<=300);if(!TR.prevUse){const p=lpLoad();if(p&&p.shown&&p.shown.length&&p.shownPick&&TR.pick&&dist(p.shownPick,TR.pick)<=300){TR.prevShown=p.shown;TR.prevUse=true}}
+  TR.next=null;lpStore('confirm');TR.pool=null;TR.sets=[];buildPool();const r=pick3();if(!r.out.length){toast('Không tìm được nơi nào phù hợp. Thử nới bán kính hoặc bỏ bớt tiêu chí.');return}
+  TR.sets=[r];TR.si=0;TR.respin=2;lpStore('spin');closeTrip();spinView('idle');return}
+ if(t.closest('#tAgain')){doRespin();return}
+ const sn=t.closest('[data-set]');if(sn){TR.si=+sn.dataset.set;spinView('show');return}
+ if(t.closest('#tPlanX')){try{localStorage.removeItem(LPK)}catch(_){}TR.planUsed=false;TR.prevShown=[];$('trip').innerHTML=tripHTML();toast('Đã xoá kế hoạch gần nhất');return}
+ if(t.closest('#tPlan')){lpApply();return}
+ if(t.closest('#tPlanGo')){const p=lpLoad();lpApply();const v=VEN.find(x=>x.n===p.dest.n)||{n:p.dest.n,c:p.dest.c,k:'food',dish:[],sp:[]};chooseVenue(v);return}
+ if(t.closest('#tPrev')){TR.si=TR.si?0:TR.sets.length-1;spinView('show');return}
+ if(t.closest('#tEdit')){closeSlot();openTrip();return}
+ if(t.closest('#tOne')){const cs=[...document.querySelectorAll('#tCards .tcard')];if(cs.filter(c=>!c.classList.contains('out')).length<=1)return;const keep=Math.floor(Math.random()*cs.length);cs.forEach((c,i)=>{if(i!==keep)c.classList.add('out')});cs[keep].classList.add('win');toast('Chốt: '+TR.sets[TR.si].out[keep].n);return}
+ const go=t.closest('[data-go]');if(go&&t.closest('#slotM')){closeSlot();const v=TR.sets[TR.si].out[+go.dataset.go];if(TR.next){const f=TR.next.from;TR.next=null;TR.nk=null;chooseVenue(v,f)}else chooseVenue(v);return}
+ if(t.closest('[data-trip="exit"]')){exitTrip();return}
+ const jg=t.closest('.tripbox [data-go]');if(jg){const[a,b,z]=jg.dataset.go.split(',').map(Number);map.flyTo([a,b],z||18,{duration:.6});return}
+ if(t.closest('[data-trip="go"]')){startJourney();return}
+ if(t.closest('[data-trip="ppark"]')){if(TR.partner)flyB(L.latLng(TR.partner).toBounds((TR.ppk?.R||150)*2.3));return}
+ if(t.closest('[data-trip="park"]')){const d=DEST[DESTI];if(d&&NEAR)flyB(L.latLng(d.c).toBounds(NEAR.R*2.3));return}
+ if(t.closest('[data-trip="open"]')){TR.legFrom=TR.pick;if(TR.sets.length)spinView('show');else openTrip();return}
+ const nk=t.closest('[data-nk]');if(nk){TR.nk=nk.dataset.nk;startNext(TR.nk);return}
+ const nx=t.closest('[data-next]');if(nx){const v=VEN.find(x=>x.n===nx.dataset.next);if(v){const from=TR.cur.c;TR.nk=null;chooseVenue(v,from)}return}
+});
+document.addEventListener('input',e=>{if(e.target.matches('.tother'))TR.x[e.target.dataset.xname]=e.target.value;if(e.target.matches('.tsearch input'))geoSuggest(e.target);if(e.target.id==='tRad'){TR.rad=+e.target.value;$('tRadV').textContent=String(TR.rad).replace('.',',')+' km'}});
+/* lớp hiển thị các quán top 80% */
+const VCOL={food:'#e65100',cafe:'#8d5524',fun:'#6a1b9a',hotel:'#00838f',park:'#2e7d32',cinema:'#ad1457'};
+const VENL=L.layerGroup();VEN.forEach(v=>L.circleMarker(v.c,{radius:4.5,color:'#fff',weight:1.5,fillColor:VCOL[v.k],fillOpacity:.95}).bindTooltip(`<b>${esc(v.n)}</b><br>${v.r?`★ ${String(v.r).replace('.',',')} (${fmt(v.rc)} đánh giá) · `:''}${esc(v.k==='food'?CUN[v.cu]+' · '+prTxt(v):KN[v.k])}${v.sig&&v.sig.length?'<br>Món nổi bật: '+esc(v.sig.join(', ')):''}`,{direction:'top',className:'htip'}).on('click',()=>{TR.nk=null;chooseVenue(v,TR.pick)}).addTo(VENL));
+const venSync=()=>{const on=!window.TRIPMODE&&map.getZoom()>=(isMobile()?16:15);on?VENL.addTo(map):VENL.remove()};map.on('zoomend',venSync);venSync();
+
+/* ---- tìm địa chỉ bất kỳ (như Google Maps) ---- */
+const vnorm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
+let geoT=null,geoSeq=0;
+const OLC_A='23456789CFGHJMPQRVWX',OLC_R=[20,1,.05,.0025,.000125];
+function olcDecode(code){code=code.replace('+','').toUpperCase();let la=-90,ln=-180,sl=0,sn=0;
+ for(let i=0;i<5&&2*i+1<code.length;i++){const a=OLC_A.indexOf(code[2*i]),b=OLC_A.indexOf(code[2*i+1]);if(a<0||b<0)return null;la+=a*OLC_R[i];ln+=b*OLC_R[i];sl=sn=OLC_R[i]}
+ if(code.length>10){const g=OLC_A.indexOf(code[10]);if(g<0)return null;sl=OLC_R[4]/5;sn=OLC_R[4]/4;la+=Math.floor(g/4)*sl;ln+=(g%4)*sn}
+ return[la+sl/2,ln+sn/2]}
+function olcRecover(short,ref){const s=short.toUpperCase(),sep=s.indexOf('+');if(sep<0)return null;if(sep>=8)return olcDecode(s);
+ const pad=8-sep,res=Math.pow(20,2-pad/2),half=res/2;let la=ref[0]+90,ln=ref[1]+180,pre='';
+ for(let i=0;pre.length<pad;i++){const a=Math.floor(la/OLC_R[i]),b=Math.floor(ln/OLC_R[i]);la-=a*OLC_R[i];ln-=b*OLC_R[i];pre+=OLC_A[a]+OLC_A[b]}
+ const c=olcDecode(pre.slice(0,pad)+s);if(!c)return null;let[x,y]=c;
+ if(ref[0]+half<x&&x-res>=-90)x-=res;else if(ref[0]-half>x&&x+res<=90)x+=res;
+ if(ref[1]+half<y)y-=res;else if(ref[1]-half>y)y+=res;return[x,y]}
+const GKEY=(window.GMAPS_KEY||'').trim();
+const TN_BOX=[21.30,105.40,22.80,106.30];
+const inTN=c=>c[0]>=TN_BOX[0]&&c[0]<=TN_BOX[2]&&c[1]>=TN_BOX[1]&&c[1]<=TN_BOX[3];
+function parseCoord(q){let m=q.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||q.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||q.match(/[?&](?:q|query|ll|destination)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/)||q.match(/^\s*(-?\d{1,2}\.\d{3,})\s*[, ]\s*(-?\d{2,3}\.\d{3,})\s*$/);
+ return m?[+m[1],+m[2]]:null}
+async function geoGoogle(q){if(!GKEY)return[];try{const r=await fetch('https://places.googleapis.com/v1/places:autocomplete',{method:'POST',headers:{'Content-Type':'application/json','X-Goog-Api-Key':GKEY},
+ body:JSON.stringify({input:q,languageCode:'vi',regionCode:'vn',locationRestriction:{rectangle:{low:{latitude:TN_BOX[0],longitude:TN_BOX[1]},high:{latitude:TN_BOX[2],longitude:TN_BOX[3]}}}})});const j=await r.json();
+ return (j.suggestions||[]).filter(x=>x.placePrediction).map(x=>{const p=x.placePrediction;return{n:p.structuredFormat?.mainText?.text||p.text.text,s:p.structuredFormat?.secondaryText?.text||'',pid:p.placeId,g:1}})}catch(_){return[]}}
+async function gPlaceLoc(pid){try{const r=await fetch(`https://places.googleapis.com/v1/places/${pid}`,{headers:{'X-Goog-Api-Key':GKEY,'X-Goog-FieldMask':'location'}});const j=await r.json();return j.location?[j.location.latitude,j.location.longitude]:null}catch(_){return null}}
+async function geoRemote(q){const sl=q.match(/https?:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs)\/[A-Za-z0-9_\-?=&.%]+/);
+ if(sl){const first=q.split(/\n/).map(x=>x.trim()).filter(x=>x&&!/^https?:/.test(x))[0];const RES=(window.GLINK_RESOLVER||'').trim();
+  if(RES){try{const c=new AbortController();setTimeout(()=>c.abort(),12000);const j=await (await fetch(RES+'?u='+encodeURIComponent(sl[0]),{signal:c.signal})).json();
+   let cc=j.lat?[+j.lat,+j.lng]:parseCoord(j.url||'');let nm=(String(j.url||'').match(/\/place\/([^/@]+)/)||[])[1];try{nm=nm&&decodeURIComponent(nm.replace(/\+/g,' '))}catch(_){}
+   if(cc)return[{n:first||nm||j.name||'Địa điểm từ link Google Maps',s:'Từ link chia sẻ Google Maps',c:cc}]}catch(_){}}
+  return[{n:'Chưa đọc được link chia sẻ này',s:'Mở link trên trình duyệt rồi copy địa chỉ trang Google Maps (dạng google.com/maps/place/…) dán lại vào đây',c:null,bad:1}]}
+ const pm=q.match(/(?:^|\s)([23456789CFGHJMPQRVWX]{2,8}\+[23456789CFGHJMPQRVWX]{2,3})(?=\s|,|$)/i);
+ if(pm){const ref=/b[aắ]c k[aạ]n|ba b[eể]|ch[oợ] [đd][oồ]n|ng[aâ]n s[oơ]n|p[aá]c n[aặ]m|na r[iì]|b[aạ]ch th[oô]ng|ch[oợ] m[oớ]i/i.test(q)?[22.15,105.83]:[21.59,105.83];const c=olcRecover(pm[1],ref);
+  if(c)return[{n:'Mã vị trí '+pm[1].toUpperCase(),s:(q.replace(pm[1],'').replace(/^[\s,]+/,'')||'Từ Google Maps')+' · sai số ≤ 14 m',c}]}
+ if(/google\.[a-z.]+\/maps\/search\//.test(q)&&!/!3d-?\d/.test(q)){let sq=(q.match(/\/maps\/search\/([^/@?]+)/)||[])[1]||'';try{sq=decodeURIComponent(sq.replace(/\+/g,' '))}catch(_){}
+  const warn={n:'Link này là trang tìm kiếm, chưa có vị trí địa điểm',s:'Trong Google Maps, chạm vào tên "'+sq+'" để mở trang địa điểm (link đổi thành …/maps/place/…), rồi copy lại link dán vào đây',c:null,bad:1};
+  const more=sq?await geoRemote(sq):[];return[warn,...more.filter(x=>x.c)]}
+ const pc=parseCoord(q);let pn=(q.match(/\/place\/([^/@]+)/)||[])[1];try{pn=pn&&decodeURIComponent(pn.replace(/\+/g,' '))}catch(_){}
+ if(pc)return[{n:pn||'Vị trí từ link đã dán',s:pc.map(x=>x.toFixed(5)).join(', '),c:pc}];
+ const g=await geoGoogle(q);if(g.length)return g;const out=[];
+ try{const r=await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=21.59&lon=105.83&limit=10&lang=default&bbox=${TN_BOX[1]},${TN_BOX[0]},${TN_BOX[3]},${TN_BOX[2]}`);const j=await r.json();
+  j.features.forEach(f=>{const p=f.properties,c=f.geometry.coordinates;if(p.state&&!/th[aá]i nguy[eê]n/i.test(p.state))return;const sub=[p.housenumber&&p.street?p.housenumber+' '+p.street:p.street,p.district,p.city||p.county,p.state].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i&&x!==p.name).join(', ');out.push({n:p.name||sub,s:sub,c:[c[1],c[0]]})})}catch(_){}
+ if(out.length<2){try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=vn&accept-language=vi&bounded=1&viewbox=${TN_BOX[1]},${TN_BOX[2]},${TN_BOX[3]},${TN_BOX[0]}&q=${encodeURIComponent(q)}`);const j=await r.json();
+  j.forEach(x=>{if(!/Thái Nguyên/.test(x.display_name))return;const parts=x.display_name.split(', ');out.push({n:parts[0],s:parts.slice(1,4).join(', '),c:[+x.lat,+x.lon]})})}catch(_){}}
+ return out.filter(x=>inTN(x.c))}
+function geoSuggest(inp){const q=inp.value.trim(),box=inp.nextElementSibling;clearTimeout(geoT);if(q.length<2){box.hidden=true;return}
+ const nq=vnorm(q);const seen=new Set();const loc=[...svLoad().map(p=>({n:p.n,s:'Đã lưu'+(p.s?' · '+p.s:''),c:p.c,local:1,sv:1})),...PLACES_EXTRA.map(p=>({...p,local:1})),...DEST.map(d=>({n:d.n,s:CATS[d.cat]?.[0]||'',c:d.c,local:1})),...VEN.map(v=>({n:v.n,s:KN[v.k],c:v.c,local:1}))].filter(x=>{if(seen.has(x.n)||!vnorm(x.n).includes(nq))return false;seen.add(x.n);return true}).slice(0,5);
+ const draw=(rem,busy)=>{const all=[...loc,...rem.filter(r=>!seen.has(r.n))];box.hidden=false;box.innerHTML=all.map((x,i)=>`<button type="button" data-gi="${i}"><b>${esc(x.n)}</b><span>${esc(x.s||'')}</span></button>`).join('')+(busy?'<div class="tsm">Đang tìm thêm địa chỉ…</div>':(all.length?'':'<div class="tsm">Không tìm thấy trong tỉnh Thái Nguyên.</div>')+(GKEY||/https?:\/\//.test(q)?'':`<div class="tsm">Không thấy? <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(q+' Thái Nguyên')}">Tìm "${esc(q)}" trên Google Maps</a>, chạm vào đúng địa điểm, đợi trang địa điểm mở ra rồi copy link (hoặc mã vị trí dạng HRVH+QF) dán vào ô này.</div>`));box._list=all};
+ const isLink=/https?:\/\/|[23456789CFGHJMPQRVWX]{4,8}\+[23456789CFGHJMPQRVWX]{2}/i.test(q);
+ draw([],true);const my=++geoSeq;geoT=setTimeout(async()=>{const rem=await geoRemote(q);if(my!==geoSeq)return;
+  if(isLink&&rem.length===1&&rem[0].c){box.hidden=true;pickGeo(inp,rem[0]);return}
+  draw(rem,false)},isLink?0:380)}
+async function pickGeo(inp,x){inp.value=x.n;svAdd(x);if(inp.dataset.for!=='partner')TR.pickSaved=!x.local;else TR.partnerSaved=!x.local;
+ if(inp.dataset.for==='partner'){TR.partner=x.c;TR.partnerN=x.n;if(TR.pick){const R=await osrm(TR.pick,x.c);TR.corridor=R.g}}
+ else{TR.pick=x.c;TR.pickN=x.n;if(TR.partner){const R=await osrm(x.c,TR.partner);TR.corridor=R.g}}
+ $('trip').innerHTML=tripHTML();drawTripPins();map.panTo(x.c);toast(x.local?'Đã chọn: '+x.n:'Đã chọn và lưu lại: '+x.n)}
+document.addEventListener('click',async e=>{const b=e.target.closest('.tsug [data-gi]');if(!b)return;const box=b.parentElement,inp=box.previousElementSibling,x=box._list[+b.dataset.gi];if(x.bad)return;box.hidden=true;if(x.pid&&!x.c){x.c=await gPlaceLoc(x.pid);if(!x.c){toast('Không lấy được vị trí địa điểm này');return}}
+ pickGeo(inp,x)});
+window.TRIP={TR,buildPool,pick3};
