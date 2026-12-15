@@ -9,6 +9,9 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-15 11:38 · Thử thông báo
+- Đây là tin thử để kiểm tra app GitHub của Hoàng và Kniusocute đã nhận được thông báo chưa. Bản đồ không thay đổi gì.
+
 ## 2026-12-15 11:35 · Hoàng
 - Thêm Kniusocute vào danh sách nhận thông báo: từ giờ mỗi lần Hoàng sửa xong, Kniusocute được báo qua GitHub.
 - Khi một người đang sửa mà người kia gửi yêu cầu, Claude của người gửi sẽ giữ yêu cầu, báo cho người đang sửa và tự làm khi người kia xong.
