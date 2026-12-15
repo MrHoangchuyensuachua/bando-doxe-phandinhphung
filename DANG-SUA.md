@@ -1,9 +1,6 @@
 # Trạng thái sửa bản đồ
 
-Trạng thái: ĐANG SỬA
-Người sửa: Hoàng
-Bắt đầu: 2026-12-15 14:29
-Đang sửa phần: sửa lỗi theo báo cáo kiểm thử (đổi tab bị kẹt, lời nhắc bị che, nút nổi điện thoại, Esc, chữ)
+Trạng thái: TRỐNG
 
 <!--
 Khi bắt đầu sửa, thay khối trên bằng:
