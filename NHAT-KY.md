@@ -9,6 +9,11 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-15 22:12 · Kniusocute
+- [Bản nháp] Quy tắc mới: mỗi lần cả Hoàng và Kniusocute đồng ý xuất bản là lên một phiên bản mới (1, 2, 3…).
+- Bản web đang chạy được lưu nguyên vào thư mục "kỳ lân tái sinh" trước khi thay bằng bản mới; mỗi bản cũ vẫn mở xem được, có trang mục lục liệt kê tất cả.
+- Bản đang chạy bây giờ tính là phiên bản 1; lần xuất bản tới sẽ là phiên bản 2.
+
 ## 2026-12-15 22:00 · Kniusocute
 - [Bản nháp] Hành trình có nút mới "Báo người thân" (Một mình) / "Chia sẻ hành trình" (Gia đình, Bạn bè) / "📤 Báo người thân" (Hẹn hò): gửi link cho người thân qua Zalo, Messenger… để họ xem bạn đi đâu, xuất phát lúc mấy giờ, dự kiến tới và về lúc mấy giờ.
 - Người thân mở link thấy bản đồ đường đi, điểm đến và vị trí của bạn; khi tới nơi bấm "✓ Đã tới nơi an toàn" là họ biết ngay. Có thể dừng chia sẻ bất cứ lúc nào; tự dừng sau 12 giờ.
