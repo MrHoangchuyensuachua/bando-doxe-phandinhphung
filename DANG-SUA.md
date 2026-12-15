@@ -1,9 +1,6 @@
 # Trạng thái sửa bản đồ
 
-Trạng thái: ĐANG SỬA
-Người sửa: Kniusocute
-Bắt đầu: 2026-12-15 21:15
-Đang sửa phần: thiệp mời hẹn hò online (cá nhân hoá, trang mở thiệp tim 3D, gửi qua Messenger)
+Trạng thái: TRỐNG
 
 <!--
 Khi bắt đầu sửa, thay khối trên bằng:
