@@ -9,6 +9,9 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-15 13:06 · Thử thông báo
+- Cốc cốc nhận được noti chưa anh thợ sửa chữa 🔔 (tin thử của Kniusocute – bản đồ không đổi gì)
+
 ## 2026-12-15 11:46 · Kniusocute
 - Từ giờ ai sửa bản đồ thì **cả Hoàng và Kniusocute** đều nhận thông báo trên GitHub (trước đây chỉ người còn lại được báo).
 - Quy tắc mới: Hoàng và Kniusocute dùng chung một **bản nháp**, luôn dựng từ bản đang chạy trên web. Claude của hai người chỉ sửa trên bản nháp; xem thử tại https://raw.githack.com/MrHoangchuyensuachua/bando-doxe-phandinhphung/ban-nhap/index.html
