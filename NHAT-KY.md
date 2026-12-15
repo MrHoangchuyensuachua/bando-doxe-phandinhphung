@@ -9,6 +9,11 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-15 23:20 · Kniusocute
+- [Bản nháp] Điện thoại: bỏ thanh tab ngang trên bản đồ – thanh điều hướng dưới (Tổng quan · Chơi zì · Bãi đỗ · Xăng & sạc · Thêm) là điều hướng duy nhất; nút bộ lọc cạnh ô tìm mở bảng mọi chế độ xem + chú giải, không mất tab nào.
+- Bỏ nút nổi "Hôm nay chơi gì?" khỏi bản đồ. Nút lớn "Hôm nay chơi gì?" (xanh dương kính, viền cyan, ánh sáng chạy quanh, gợn sóng, ánh sáng hội tụ rồi bung khi bắt đầu quay) nay nằm trong bảng Chơi zì, thay nút "Tìm địa điểm phù hợp" – quay, kết quả vẫn như cũ.
+- Giờ xem thu thành chip nhỏ "Thứ 3 · 23:00 ⌄", bấm mới mở bảng chỉnh ngày/giờ/Bây giờ. Kiểu bản đồ + giao diện sáng/tối gom vào nút Lớp; bên phải chỉ còn 2 nút Lớp và Định vị.
+
 ## 2026-12-15 22:58 · Kniusocute
 - [Bản nháp] Điện thoại gọn hơn: ô tìm, nút lọc, nút Bản đồ/Vệ tinh/Địa hình, thanh giờ, thanh điều hướng, dòng "Bảng thông tin" và các nút nổi đều nhỏ lại để thấy được nhiều bản đồ hơn.
 - Nút "Hôm nay chơi gì?" đổi màu cực quang (tím → xanh → cyan), có viền sáng chạy quanh khi nút hiện ra và tia lấp lánh khi bấm; đã bỏ hẳn chữ "Mới" ở mọi cỡ màn.

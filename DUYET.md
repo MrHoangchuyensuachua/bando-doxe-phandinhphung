@@ -14,6 +14,7 @@ Xem bản nháp: https://raw.githack.com/MrHoangchuyensuachua/bando-doxe-phandin
 - 2026-12-15 22:12 · Kniusocute: quy tắc phiên bản – mỗi lần xuất bản tăng số phiên bản, bản cũ lưu vào thư mục "kỳ lân tái sinh" (CLAUDE.md mục 1c, tools/luu-ban.py)
 - 2026-12-15 23:05 · Kniusocute: giao diện điện thoại mới (kính mờ, thanh điều hướng dưới, nút Hôm nay chơi gì mới, bảng thông tin thu gọn/mở, hết chồng lấn) + sửa chế độ Vệ tinh không hiện ảnh
 - 2026-12-15 22:58 · Kniusocute: thu gọn giao diện điện thoại, nút Hôm nay chơi gì màu cực quang có hiệu ứng, bỏ chữ Mới
+- 2026-12-15 23:20 · Kniusocute: tái cấu trúc điện thoại – bỏ thanh tab trên, bỏ nút nổi Hôm nay chơi gì (chuyển vào bảng Chơi zì), chip giờ thu gọn, nút Lớp bản đồ
 
 ## Duyệt
 
