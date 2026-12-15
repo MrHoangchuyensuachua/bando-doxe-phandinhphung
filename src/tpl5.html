@@ -163,6 +163,7 @@ table.r tr.hit td{font-weight:700;color:var(--blue)}
 </div>
 <div class="ui tilenote" id="tilenote">Đang dùng nền sơ đồ đơn giản vì khung xem này chặn ảnh bản đồ. Mở bản GitHub Pages để xem nền thật.</div>
 <div class="ui toast" id="toast"></div>
+<div class="ui baseld" id="baseLd" role="status" hidden></div>
 
 <style>
 .leaflet-container{font-family:Roboto,Arial,sans-serif;background:light-dark(#eef0f2,#17181b)}
@@ -688,11 +689,12 @@ const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dar
 const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/';
 const BASES={
  map:{n:'Bản đồ',make:()=>dark()?L.layerGroup([L.tileLayer(ESRI+'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:20,attribution:'© Esri, HERE, Garmin, OpenStreetMap contributors'}),L.tileLayer(ESRI+'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:20})]):L.tileLayer(ESRI+'World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:20,attribution:'© Esri, HERE, Garmin, USGS, OpenStreetMap contributors'}),th:'linear-gradient(135deg,#f8f4ec 0 40%,#fde293 40% 46%,#f8f4ec 46% 70%,#aadaff 70%)'},
- sat:{n:'Vệ tinh',make:()=>L.layerGroup([L.tileLayer(ESRI+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:20,attribution:'Ảnh © Esri, Maxar, Earthstar Geographics'}),L.tileLayer(ESRI+'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:20,opacity:.85}),L.tileLayer(ESRI+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:20})]),th:'linear-gradient(135deg,#3b4a2f,#6b7a4f 45%,#8a8170 55%,#2f3a28)'},
+ sat:{n:'Vệ tinh',make:()=>L.layerGroup([L.tileLayer(ESRI+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:18,maxZoom:20,attribution:'Ảnh © Esri, Maxar, Earthstar Geographics'}),L.tileLayer(ESRI+'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:20,opacity:.85}),L.tileLayer(ESRI+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:20})]),th:'linear-gradient(135deg,#3b4a2f,#6b7a4f 45%,#8a8170 55%,#2f3a28)'},
  ter:{n:'Địa hình',make:()=>L.tileLayer(ESRI+'World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:18,maxZoom:20,attribution:'© Esri, HERE, Garmin, OpenStreetMap contributors'}),th:'radial-gradient(circle at 30% 30%,#c9d9b4,#e9eddc 45%,#d8cfb8 70%,#bfd4a6)'},
  plain:{n:'Sơ đồ',make:()=>L.layerGroup(),th:'repeating-linear-gradient(45deg,#eef0f2 0 10px,#fff 10px 12px)'}};
-let BK='map';try{const b=localStorage.getItem('pdp_base2');if(BASES[b])BK=b}catch(_){}
-let baseLayer=null,tOk=0,tErr=0,blocked=false;
+/* pdp_base3: khoá mới – khoá cũ pdp_base2 có thể đã bị ghi 'plain' do lần tải chậm trước đây, làm vệ tinh không bao giờ hiện lại */
+let BK='map';try{const b=localStorage.getItem('pdp_base3');if(BASES[b])BK=b}catch(_){}
+let baseLayer=null,blocked=false,baseSeq=0;
 const bgL=L.layerGroup();
 D.water.forEach(([t,n,e])=>{const g=dec(e);(t==='river'?L.polyline(g,{color:'#aadaff',weight:7,interactive:false}):L.polygon(g,{stroke:false,fillColor:'#aadaff',fillOpacity:1,interactive:false})).addTo(bgL)});
 const W={1:8,2:6,3:3};
@@ -700,16 +702,27 @@ D.bg.forEach(([c,n,e])=>L.polyline(dec(e),{color:c===1?'#fde293':'#ffffff',weigh
 const lblL=L.layerGroup();const seen=new Set();
 D.bg.filter(b=>b[1]).sort((a,b)=>a[0]-b[0]).forEach(([c,n,e])=>{if(seen.has(n))return;const g=dec(e);if(g.length<2)return;seen.add(n);L.tooltip({permanent:true,direction:'center',className:'lbl',interactive:false}).setLatLng(g[Math.floor(g.length/2)]).setContent(esc(n.replace(/^Đường /,''))).addTo(lblL)});
 L.polygon(bndPolys,{color:'#0b5cad',weight:2,dashArray:'2 6',lineCap:'round',fill:false,interactive:false}).addTo(map);
-function setBase(k,quiet){if(blocked&&k!=='plain'){toast('Khung xem này không tải được ảnh bản đồ');k='plain'}BK=k;try{localStorage.setItem('pdp_base2',k)}catch(_){}
+/* Đổi nền bản đồ: giữ nguyên tâm, mức phóng, ghim, đường đi (chỉ thay lớp ảnh nền, không dựng lại bản đồ).
+   Lỗi cũ: hết 6 giây chưa tải xong ảnh (mạng điện thoại chậm) là chuyển hẳn sang "Sơ đồ" và LƯU lại → bấm Vệ tinh cũng không hiện.
+   Nay: chỉ coi là lỗi khi nhiều ô ảnh báo lỗi mà chưa ô nào tải được; người dùng chọn lại thì luôn thử lại. */
+function setBase(k,quiet){if(!BASES[k])k='map';const my=++baseSeq,old=BK;BK=k;if(!quiet)try{localStorage.setItem('pdp_base3',k)}catch(_){}
  if(baseLayer)map.removeLayer(baseLayer);baseLayer=BASES[k].make().addTo(map);
- const ls=[];if(baseLayer.eachLayer)baseLayer.eachLayer(l=>ls.push(l));else ls.push(baseLayer);
- ls.forEach(l=>{l.on('tileload',()=>tOk++);l.on('tileerror',()=>{tErr++;if(tErr>=4&&tOk===0)fallback()})});
+ const ls=[];if(baseLayer.eachLayer)baseLayer.eachLayer(l=>ls.push(l));else ls.push(baseLayer);const main=ls[0];
+ if(k!=='plain'&&main&&main.on){let ok=0,err=0;baseLoading(k);
+  main.on('tileload',()=>{if(my!==baseSeq)return;if(!ok++){blocked=false;baseLoading(null)}});
+  main.on('load',()=>{if(my===baseSeq)baseLoading(null)});
+  main.on('tileerror',()=>{if(my!==baseSeq)return;if(++err>=6&&!ok)baseFail(k,old)})}
+ else baseLoading(null);
  if(k==='plain'){bgL.addTo(map);bgL.eachLayer(l=>l.bringToBack())}else bgL.remove();
- syncLbl();drawLayerBtns();if(!quiet&&k!=='plain')setTimeout(()=>{if(BK===k&&tOk===0&&!blocked)fallback()},6000)}
-function fallback(){if(blocked)return;blocked=true;$('tilenote').style.display='block';setTimeout(()=>$('tilenote').style.display='none',6000);setBase('plain',true)}
+ syncLbl();drawLayerBtns()}
+function baseLoading(k){const el=$('baseLd');if(el){el.hidden=!k;if(k)el.textContent='Đang tải '+(k==='sat'?'ảnh vệ tinh':k==='ter'?'bản đồ địa hình':'bản đồ')+'…'}document.body.classList.toggle('baseld',!!k);if(window.syncBaseSeg)syncBaseSeg()}
+function baseFail(k,old){baseLoading(null);
+ if(k!=='map'&&BASES[old]&&old!==k&&old!=='plain'){toast(`Không tải được ${k==='sat'?'ảnh vệ tinh':'bản đồ '+BASES[k].n.toLowerCase()} – kiểm tra mạng rồi chọn lại. Đang về “${BASES[old].n}”.`);setBase(old,true);return}
+ fallback()}
+function fallback(){blocked=true;$('tilenote').style.display='block';setTimeout(()=>$('tilenote').style.display='none',6000);if(isMobile())toast('Không tải được ảnh bản đồ – đang dùng sơ đồ đơn giản. Chọn lại Bản đồ / Vệ tinh để thử lại.');setBase('plain',true)}
 function syncLbl(){if(BK==='plain'&&map.getZoom()>=15.5)lblL.addTo(map);else lblL.remove()}
 function drawLayerBtns(){const m=$('lyrMain'),alt=BK==='map'?'sat':'map';m.style.background=BASES[alt].th;$('lyrMainT').textContent=BASES[alt].n;m.onclick=e=>{e.stopPropagation();$('lyrs').classList.toggle('on')};
- $('lyrs').innerHTML=Object.entries(BASES).map(([k,b])=>`<button class="lyr" data-b="${k}" aria-pressed="${k===BK}" style="background:${b.th}"><span>${b.n}</span></button>`).join('')}
+ if(window.syncBaseSeg)syncBaseSeg();$('lyrs').innerHTML=Object.entries(BASES).map(([k,b])=>`<button class="lyr" data-b="${k}" aria-pressed="${k===BK}" style="background:${b.th}"><span>${b.n}</span></button>`).join('')}
 $('lyrs').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;setBase(b.dataset.b);$('lyrs').classList.remove('on')});
 document.addEventListener('click',e=>{if(!e.target.closest('#layers'))$('lyrs').classList.remove('on')});
 
@@ -2326,6 +2339,155 @@ if(active())enter();readHash();
  sync();box.insertBefore(b,box.firstChild)})();
 </script>
 
+
+<style id="mshell">
+/* ===================== GIAO DIỆN ĐIỆN THOẠI 2026-12 · Liquid Glass =====================
+   Nguyên nhân chồng lấn cũ: mỗi nút nổi (Hôm nay chơi gì, nút định vị, lớp bản đồ, thanh giờ, bảng thông tin)
+   tự đặt toạ độ "bottom: 46vh + 72px…" riêng, cộng dồn qua nhiều đợt sửa và nhiều trạng thái (tools, dating,
+   sheetoff…) nên lệch nhau; 46vh còn đổi theo thanh địa chỉ Safari.
+   Nay: một bộ biến bố cục duy nhất – vùng trên (an toàn trên → ô tìm → bộ lọc/giờ → kiểu bản đồ),
+   vùng dưới (thanh điều hướng → bảng thông tin → hàng nút nổi). Mọi thứ neo theo biến, không tự đặt số.
+   Thứ tự lớp: bản đồ (0) < nút trên bản đồ (500) < nút chính (510) < bảng thông tin (600)
+             < vùng trên (650) < thanh điều hướng (700) < cửa sổ / hộp thoại (≥1600). */
+@media (max-width:860px) and (min-height:501px){
+ html body{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--navh:58px;--nav:calc(var(--navh) + var(--sb));--peek:48px;--gap:10px;
+  --topS:calc(var(--st) + 10px);--topC:calc(var(--st) + 66px);--topT:calc(var(--st) + 118px);--topB:calc(var(--st) + 66px);
+  --sheet:min(46dvh,calc(100dvh - var(--st) - var(--nav) - 210px));--sheetmax:calc(100dvh - var(--st) - var(--nav) - 68px);
+  --fl:calc(var(--nav) + var(--peek) + 14px);--ctl:44px;
+  --glassbg:rgba(20,24,33,.72);--glassbd:rgba(255,255,255,.09)}
+ html[data-theme=light] body{--glassbg:rgba(255,255,255,.82);--glassbd:rgba(0,0,0,.08)}
+ html body.tools{--topB:calc(var(--st) + 202px)}
+ html body:not(.sheetoff):not(.sheetfull){--fl:calc(var(--nav) + var(--sheet) + 14px)}
+ #map{z-index:0}
+ /* --- vùng trên --- */
+ html body .search{top:var(--topS)!important;left:var(--gap)!important;right:calc(var(--gap) + 56px)!important;width:auto!important;height:48px!important;z-index:660!important;border-radius:16px!important}
+ html body .toolsbtn,html body.tools .toolsbtn{top:var(--topS)!important;right:var(--gap)!important;width:48px;height:48px!important;padding:0!important;justify-content:center;border-radius:16px!important;z-index:650!important;border:1px solid var(--glassbd)!important}
+ html body .toolsbtn span{display:none}html body .toolsbtn svg{width:22px!important;height:22px!important;transform:none!important}
+ html body.tools .toolsbtn{background:var(--accbg)!important;color:var(--acc-ink)!important;box-shadow:inset 0 0 0 1.5px rgba(var(--acc-rgb),.6)!important}
+ html body .chips{top:var(--topC)!important;left:var(--gap)!important;right:var(--gap)!important;height:44px!important;z-index:650!important}
+ html body .timebar,html body.dating .timebar,html body.sheetoff .timebar{top:var(--topT)!important;bottom:auto!important;left:var(--gap)!important;right:var(--gap)!important;height:76px!important;max-width:none!important;z-index:650!important;opacity:1}
+ html body:not(.tools) .timebar,html body:not(.tools) .chips{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+ html body .layers{display:none!important}
+ html body .tilenote{display:none!important}
+ #baseSeg{position:fixed;top:var(--topB);left:50%;transform:translateX(-50%);z-index:650;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:min(340px,calc(100% - 2*var(--gap)));height:42px;padding:4px;border-radius:14px;background:var(--glassbg);border:1px solid var(--glassbd);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);box-shadow:0 6px 20px rgba(0,0,0,.22);transition:top .28s var(--ease)}
+ #baseSeg button{display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;background:none;color:var(--mute);font:inherit;font-size:13px;font-weight:600;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
+ #baseSeg button svg{width:17px;height:17px;fill:currentColor;flex:none}
+ #baseSeg button[aria-pressed=true]{background:linear-gradient(180deg,rgba(var(--acc-rgb),.34),rgba(var(--acc-rgb),.18));color:var(--acc-ink);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.55),0 2px 10px rgba(var(--acc-rgb),.25)}
+ body.baseld #baseSeg button[aria-pressed=true]::after{content:"";position:absolute;right:7px;top:50%;width:9px;height:9px;margin-top:-6px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:bspin .8s linear infinite}
+ @keyframes bspin{to{transform:rotate(360deg)}}
+ html body.sheetfull #baseSeg,html body.sheetfull.tools .timebar,html body.sheetfull.tools .chips{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+ #baseSeg{transition:top .28s var(--ease),opacity .2s}
+ html body .baseld,html body .tripexit,html body #jsBar{top:calc(var(--topB) + 50px)!important;bottom:auto!important}
+ html body .baseld{left:50%;transform:translateX(-50%);z-index:640}
+ html body #jsBar{left:var(--gap)!important;z-index:640}
+ html body .leaflet-bottom.leaflet-right{bottom:auto;top:calc(var(--topB) + 46px)}
+ html body .leaflet-control-attribution{font-size:9.5px;background:rgba(0,0,0,.35)!important;color:rgba(255,255,255,.75)!important;border-radius:6px 0 0 6px;padding:0 5px}
+ html body .leaflet-control-attribution a{color:inherit!important}
+ /* --- vùng dưới: thanh điều hướng --- */
+ #bnav{position:fixed;left:0;right:0;bottom:0;z-index:700;height:var(--nav);padding:0 6px var(--sb);display:grid;grid-template-columns:repeat(5,1fr);background:var(--glassbg);border-top:1px solid var(--glassbd);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}
+ html[data-theme=dark] #bnav{background:rgba(14,17,24,.9)}
+ #bnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;border:0;background:none;color:var(--mute);font:inherit;font-size:11px;font-weight:500;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0}
+ #bnav button svg{width:23px;height:23px;fill:currentColor;transition:transform .2s var(--ease)}
+ #bnav button span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #bnav button[aria-current=true]{color:var(--acc-ink);font-weight:700}
+ #bnav button[aria-current=true] svg{color:var(--acc)}
+ #bnav button:active svg{transform:scale(.88)}
+ /* --- bảng thông tin: thu gọn (chỉ tiêu đề) / mở / mở rộng --- */
+ html body .panel,html body.dating .panel,html body .panel.tall{top:auto!important;left:0!important;right:0!important;bottom:var(--nav)!important;width:auto!important;height:var(--sheet)!important;max-height:var(--sheetmax)!important;border-radius:22px 22px 0 0!important;z-index:600!important;border:1px solid var(--glassbd);border-bottom:0;transition:transform .38s var(--ease),height .38s var(--ease)!important;transform:none}
+ html body .panel.full,html body.dating .panel.full{height:var(--sheetmax)!important}
+ html body .panel.off{transform:translateY(calc(100% - var(--peek)))!important}
+ html body .panel .handle{position:relative;height:22px;flex:none;cursor:grab;touch-action:none}
+ html body .panel .handle::after{content:"";display:block!important;position:absolute;left:50%;top:8px;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:rgba(127,127,127,.45);transform:none}
+ html body .panel.off .handle{height:var(--peek)!important;cursor:pointer}
+ html body .panel.off .hlab{display:flex!important;height:100%;padding-top:6px;align-items:center;justify-content:center;gap:4px;font-weight:600;font-size:14px;color:var(--acc-ink)}
+ /* --- hàng nút nổi: neo ngay trên bảng thông tin --- */
+ html body .mapctl,html body.dating .mapctl,html body.sheetoff .mapctl,html body.tools .mapctl{right:var(--gap)!important;bottom:var(--fl)!important;z-index:500!important;gap:8px;flex-direction:column;transition:bottom .38s var(--ease),opacity .2s}
+ html body .mapctl .mbtn{width:var(--ctl)!important;height:var(--ctl)!important;border-radius:14px!important;border:1px solid var(--glassbd)!important}
+ html body.sheetfull .mapctl,html body.tripon .mapctl{opacity:0;pointer-events:none}
+ html body .toast,html body.sheetoff .toast{top:calc(var(--topB) + 52px)!important;bottom:auto!important;max-width:calc(100% - 2*var(--gap));text-align:center;z-index:1700!important}
+ html body.sheetfull .toast{top:auto!important;bottom:calc(var(--nav) + 16px)!important}
+ /* --- nút "Hôm nay chơi gì?" --- */
+ html body .tripfab{left:50%!important;bottom:var(--fl)!important;transform:translateX(-50%)!important;z-index:510!important;height:50px!important;max-width:calc(100% - 2*(var(--gap) + var(--ctl) + 10px));padding:0 16px 0 14px!important;gap:9px!important;border-radius:26px!important;overflow:hidden;isolation:isolate;
+  background:linear-gradient(135deg,rgba(9,44,120,.92),rgba(18,104,214,.9) 55%,rgba(37,99,235,.92))!important;border:1px solid rgba(103,232,249,.55)!important;color:#fff!important;font-size:15.5px!important;font-weight:700!important;letter-spacing:-.01em;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -8px 18px rgba(3,20,60,.45),0 0 0 4px rgba(34,211,238,.10),0 10px 28px rgba(22,137,232,.45)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);transition:bottom .38s var(--ease),transform .16s var(--ease),opacity .2s!important;-webkit-tap-highlight-color:transparent}
+ html body .tripfab .tnew{display:none!important}
+ html body .tripfab::after{display:none!important;animation:none!important}
+ html body .tripfab::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;background:linear-gradient(100deg,transparent 30%,rgba(125,211,252,.45) 48%,transparent 64%);background-size:250% 100%;animation:tfFlow 2.4s var(--ease) .6s 2 both!important;pointer-events:none}
+ @keyframes tfFlow{from{background-position:120% 0}to{background-position:-60% 0}}
+ html body .tripfab svg{width:22px!important;height:22px!important;fill:#e0f7ff!important;filter:none;flex:none}
+ html body .tripfab .tchev{width:18px!important;height:18px!important;opacity:.85;margin-left:-2px}
+ html body .tripfab span{overflow:hidden;text-overflow:ellipsis}
+ html body .tripfab:active{transform:translateX(-50%) scale(.96)!important}
+ html body .tripfab .rip{position:absolute;border-radius:50%;background:rgba(186,230,253,.55);transform:scale(0);animation:tfRip .55s ease-out forwards;pointer-events:none;z-index:-1}
+ @keyframes tfRip{to{transform:scale(1);opacity:0}}
+ html body.sheetfull .tripfab,html body.tripmode .tripfab,html body.tripon .tripfab,html body.dating .tripfab,html body.sloton .tripfab{opacity:0;pointer-events:none}
+ /* --- bảng "Thêm" --- */
+ #moreS{position:fixed;inset:0;z-index:1650;display:none;background:rgba(4,6,10,.45)}
+ #moreS.on{display:block;animation:fadeIn .2s ease both}
+ #moreS .mc{position:absolute;left:0;right:0;bottom:0;padding:8px 14px calc(var(--nav) + 10px);border-radius:22px 22px 0 0;background:var(--bg);border-top:1px solid var(--glassbd);box-shadow:0 -10px 40px rgba(0,0,0,.35);animation:popIn .3s var(--ease) both;max-height:80dvh;overflow:auto}
+ #moreS .mc::before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:rgba(127,127,127,.45);margin:2px auto 12px}
+ #moreS h3{margin:0 4px 10px;font-size:15px}
+ #moreS .mg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+ #moreS .mg button{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 12px;border:1px solid var(--line);border-radius:14px;background:var(--hover);color:var(--ink);font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
+ #moreS .mg button[aria-pressed=true]{background:var(--accbg);color:var(--acc-ink);border-color:rgba(var(--acc-rgb),.5)}
+ #moreS .mg svg{width:22px;height:22px;flex:none}
+ #moreS .lgw{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;font-size:13px}
+ #moreS .lgw summary{font-weight:600;cursor:pointer;padding:4px}
+ /* bảng Hôm nay chơi gì / Hẹn hò mở toàn màn: tránh tai thỏ */
+ html body .trip{top:var(--st)!important;bottom:var(--nav)!important;left:0!important;right:0!important;border-radius:0 0 18px 18px!important}
+ @media (max-width:374px){html body .timebar .tag{display:none!important}}
+ @media (max-width:359px){html body .tripfab{font-size:14px!important;padding:0 12px!important}html body .tripfab .tchev{display:none}#baseSeg button{font-size:12px;gap:4px}#baseSeg button svg{width:15px;height:15px}#bnav button{font-size:10px}}
+}
+@media (min-width:861px),(max-height:500px){#bnav,#baseSeg,#moreS{display:none!important}}
+@media (prefers-reduced-motion:reduce){html body .tripfab::before,body.baseld #baseSeg button::after{animation:none!important}}
+</style>
+<script>
+/* Giao diện điện thoại: thanh điều hướng dưới, chọn kiểu bản đồ, bảng "Thêm", hiệu ứng nút chính.
+   Chỉ gọi lại đúng nút/hàm sẵn có (chip, Hôm nay Chơi zì, setBase) – không đổi logic gốc. */
+(function(){const P=window.PDP;if(!P)return;const $=id=>document.getElementById(id);
+ const SV=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+ const IC={home:'M12 3 2.5 11h2.5v9h5.5v-6h3v6H19v-9h2.5z',spark:'M9.5 2l1.7 4.6a3 3 0 0 0 1.8 1.8L17.5 10l-4.5 1.6a3 3 0 0 0-1.8 1.8L9.5 18l-1.7-4.6a3 3 0 0 0-1.8-1.8L1.5 10l4.5-1.6a3 3 0 0 0 1.8-1.8zM18.5 1l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9zM18 14l1 2.6 2.6 1-2.6 1L18 21.2l-1-2.6-2.6-1 2.6-1z',
+  car:'M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11a2 2 0 0 1 2 2v5h-2v2h-2.5v-2h-9v2H5v-2H3v-5a2 2 0 0 1 2-2zm2.1 0h9.8l-1.1-3.5a.7.7 0 0 0-.7-.5H8.9a.7.7 0 0 0-.7.5zM6.5 16a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm11 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z',
+  fuel:'M5 3h8a1 1 0 0 1 1 1v7h1.5a2 2 0 0 1 2 2v4a1 1 0 0 0 2 0V9.4l-2.2-2.2 1.4-1.4 2.5 2.5a2 2 0 0 1 .6 1.4V17a3 3 0 0 1-6 0v-4H14v8H4V4a1 1 0 0 1 1-1zm1 2v5h6V5z',
+  more:'M5 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+  map:'M15 5.1 9 3 3 5.3v15.6l6-2.3 6 2.1 6-2.3V2.8zM10 5.4l4 1.4v11.8l-4-1.4z',
+  globe:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-3a15.7 15.7 0 0 0-1.3-3.6A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8.2 8.2 0 0 1 0-4h3.4a16.5 16.5 0 0 0 0 4zm.8 2h3a15.7 15.7 0 0 0 1.3 3.6A8 8 0 0 1 5.1 16zm3-8h-3a8 8 0 0 1 4.3-3.6C8.8 5.5 8.4 6.7 8.1 8zM12 20c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4zm.3 5.6c.6-1.1 1-2.3 1.3-3.6h3a8 8 0 0 1-4.3 3.6zm1.7-5.6a16.5 16.5 0 0 0 0-4h3.4a8.2 8.2 0 0 1 0 4z',
+  mtn:'M14 6l-3.75 5 2.85 3.8-1.6 1.2C9.81 13.75 7 10 7 10l-6 8h22z',
+  filt:'M4 7h9.2a3 3 0 0 0 5.6 0H20v2h-1.2a3 3 0 0 0-5.6 0H4zm12 2a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM4 15h1.2a3 3 0 0 0 5.6 0H20v2h-9.2a3 3 0 0 0-5.6 0H4zm4 2a1 1 0 1 0 0-2 1 1 0 0 0 0 2z',
+  chev:'M9.4 6 8 7.4l4.6 4.6L8 16.6 9.4 18l6-6z'};
+ /* nút lọc: biểu tượng thanh trượt */
+ const tb=$('toolsBtn');if(tb){const s=tb.querySelector('svg');if(s)s.outerHTML=SV(IC.filt);tb.setAttribute('aria-label','Bộ lọc & giờ')}
+ /* nút chính */
+ const fab=$('tripFab');if(fab){fab.innerHTML=SV(IC.spark)+'<span>Hôm nay chơi gì?</span>'+SV(IC.chev).replace('<svg','<svg class="tchev"');fab.setAttribute('aria-label','Hôm nay chơi gì?');
+  fab.addEventListener('pointerdown',e=>{const r=fab.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,x=document.createElement('i');x.className='rip';x.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;fab.appendChild(x);setTimeout(()=>x.remove(),600)})}
+ /* chọn kiểu bản đồ */
+ const seg=document.createElement('div');seg.id='baseSeg';seg.setAttribute('role','group');seg.setAttribute('aria-label','Kiểu bản đồ');
+ seg.innerHTML=[['map','Bản đồ',IC.map],['sat','Vệ tinh',IC.globe],['ter','Địa hình',IC.mtn]].map(([k,n,i])=>`<button type="button" data-base="${k}" aria-pressed="false">${SV(i)}${n}</button>`).join('');
+ document.body.appendChild(seg);
+ seg.addEventListener('click',e=>{const b=e.target.closest('[data-base]');if(!b)return;P.setBase(b.dataset.base)});
+ window.syncBaseSeg=()=>seg.querySelectorAll('[data-base]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.base===P.getBase()));syncBaseSeg();
+ /* thanh điều hướng dưới */
+ const NAV=[['tong','Tổng quan',IC.home],['tw','Chơi zì',IC.spark],['bai','Bãi đỗ',IC.car],['nl','Xăng & sạc',IC.fuel],['more','Thêm',IC.more]];
+ const MORE=['duoc','cam','dd','ks'];
+ const nav=document.createElement('nav');nav.id='bnav';nav.setAttribute('aria-label','Điều hướng chính');
+ nav.innerHTML=NAV.map(([k,n,i])=>`<button type="button" data-nav="${k}">${SV(i)}<span>${n}</span></button>`).join('');document.body.appendChild(nav);
+ const chip=v=>document.querySelector(`#chips .chip[data-v="${v}"]`);
+ const cur=()=>{const tw=$('twChip');if(tw&&tw.classList.contains('on'))return'tw';const c=document.querySelector('#chips .chip[aria-pressed=true]');const v=c&&c.dataset.v;return v==='hh'?'tw':MORE.includes(v)?'more':v||''};
+ const syncNav=()=>{const c=cur();nav.querySelectorAll('[data-nav]').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===c))};
+ nav.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;const k=b.dataset.nav;closeMore();
+  if(k==='more'){openMore();return}
+  if(k==='tw'){const tw=$('twChip');if(tw&&tw.classList.contains('on'))return;(tw||$('tripFab')).click();return}
+  const c=chip(k);if(c&&c.getAttribute('aria-pressed')!=='true')c.click();else if(c&&document.body.classList.contains('sheetoff'))P.openPanel()});
+ /* bảng "Thêm": các tab còn lại + chú giải */
+ const ms=document.createElement('div');ms.id='moreS';ms.setAttribute('role','dialog');ms.setAttribute('aria-modal','true');ms.setAttribute('aria-label','Thêm');document.body.appendChild(ms);
+ function openMore(){ms.innerHTML=`<div class="mc"><h3>Xem thêm</h3><div class="mg">${MORE.map(v=>{const c=chip(v);return c?`<button type="button" data-mv="${v}" aria-pressed="${c.getAttribute('aria-pressed')}" style="color:${c.getAttribute('aria-pressed')==='true'?'':'var(--ink)'}">${c.querySelector('svg')?c.querySelector('svg').outerHTML:''}<span>${[...c.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()}</span></button>`:''}).join('')}</div>${$('legend')?`<details class="lgw"><summary>Chú giải màu trên bản đồ</summary><div class="lg">${$('legend').innerHTML}</div></details>`:''}</div>`;ms.classList.add('on')}
+ function closeMore(){ms.classList.remove('on')}
+ ms.addEventListener('click',e=>{if(e.target===ms){closeMore();return}const b=e.target.closest('[data-mv]');if(!b)return;const c=chip(b.dataset.mv);closeMore();if(c)c.click()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMore()});
+ new MutationObserver(syncNav).observe($('chips'),{subtree:true,attributes:true,attributeFilter:['aria-pressed','class']});syncNav();
+})();
+</script>
 
 </body>
 </html>

@@ -9,6 +9,12 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-15 23:05 · Kniusocute
+- [Bản nháp] Điện thoại (đứng dọc): giao diện mới kiểu kính mờ. Ô tìm kiếm có nút bộ lọc vuông bên phải; ngay dưới là 3 nút "Bản đồ · Vệ tinh · Địa hình"; dưới cùng có thanh điều hướng Tổng quan · Chơi zì · Bãi đỗ · Xăng & sạc · Thêm (Thêm gồm Được đỗ, Cấm đỗ, Địa điểm, Khảo sát đoạn, chú giải).
+- Nút "Hôm nay chơi gì?" mới: xanh dương sâu, viền cyan, biểu tượng lấp lánh, bỏ chữ "Mới", gợn sóng khi bấm; luôn nằm giữa, ngay trên bảng thông tin, không đè nút định vị.
+- Bảng thông tin: thu gọn chỉ còn dòng "Bảng thông tin", kéo lên mở nửa màn hoặc gần hết màn, không che thanh điều hướng; nút nổi tự nâng theo bảng, không còn chồng lên nhau ở 320–430 px và máy tính bảng.
+- Sửa Vệ tinh: trước đây mạng chậm hơn 6 giây là app tự chuyển hẳn sang "sơ đồ đơn giản" và nhớ luôn, nên bấm Vệ tinh không hiện ảnh. Nay chọn lại là tải lại ảnh vệ tinh thật (Esri), có chữ "Đang tải…", lỗi thì báo rõ và quay về kiểu trước. Máy tính và điện thoại xoay ngang giữ bố cục cũ.
+
 ## 2026-12-15 22:12 · Kniusocute
 - [Bản nháp] Quy tắc mới: mỗi lần cả Hoàng và Kniusocute đồng ý xuất bản là lên một phiên bản mới (1, 2, 3…).
 - Bản web đang chạy được lưu nguyên vào thư mục "kỳ lân tái sinh" trước khi thay bằng bản mới; mỗi bản cũ vẫn mở xem được, có trang mục lục liệt kê tất cả.
