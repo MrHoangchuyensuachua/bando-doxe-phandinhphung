@@ -1,7 +1,7 @@
 # Hướng dẫn cho Claude khi sửa kho này
 
 Kho này là trang **Bản đồ đỗ xe phường Phan Đình Phùng, Thái Nguyên**
-(web: https://huyhoangchuyensua.github.io/bando-doxe-phandinhphung/). Có **2 người cùng sửa**,
+(web: https://mrhoangchuyensuachua.github.io/bando-doxe-phandinhphung/). Có **2 người cùng sửa**,
 mỗi người dùng Claude của mình. Trả lời người dùng bằng tiếng Việt.
 
 ## 1. Quy tắc báo "đang sửa" – BẮT BUỘC làm theo thứ tự
