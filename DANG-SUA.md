@@ -1,9 +1,6 @@
 # Trạng thái sửa bản đồ
 
-Trạng thái: ĐANG SỬA
-Người sửa: Hoàng
-Bắt đầu: 2026-12-15 14:16
-Đang sửa phần: thanh tab trên (bỏ tab Hẹn hò, đổi tên "Hôm nay đi đâu?")
+Trạng thái: TRỐNG
 
 <!--
 Khi bắt đầu sửa, thay khối trên bằng:
