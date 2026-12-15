@@ -1,15 +1,15 @@
 name: Thong bao sua ban do
 on:
   push:
-    branches: [main]
-    paths: [NHAT-KY.md, DANG-SUA.md]
+    branches: [main, ban-nhap]
+    paths: [NHAT-KY.md, DANG-SUA.md, DUYET.md]
   workflow_run:
     workflows: [pages-build-deployment]
     types: [completed]
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
-concurrency: thong-bao
+concurrency: thong-bao-${{ github.ref }}
 permissions:
   issues: write
   contents: read
@@ -22,34 +22,58 @@ jobs:
         with:
           script: |
             const fs = require('fs');
-            const tv0 = JSON.parse(fs.readFileSync('.github/thanh-vien.json', 'utf8')).thanh_vien;
-            const gh = n => { const m = tv0.find(x => x.ten === n); return m && m.github ? '@' + m.github : n; };
-            const { owner: o0, repo: r0 } = context.repo;
-            const ds = fs.readFileSync('DANG-SUA.md', 'utf8').split('<!--')[0];
-            const wait = ds.match(/^Người chờ:\s*(.+)$/m), editor = ds.match(/^Người sửa:\s*(.+)$/m);
-            if (/Trạng thái:\s*ĐANG SỬA/.test(ds) && wait) {
-              const key = '<!-- cho: ' + wait[1].trim() + ' -->';
-              const iss = (await github.rest.issues.listForRepo({ owner: o0, repo: r0, state: 'open', per_page: 100 })).data.find(i => i.title === 'Nhật ký sửa bản đồ' && !i.pull_request);
-              if (iss) { const cms = await github.paginate(github.rest.issues.listComments, { owner: o0, repo: r0, issue_number: iss.number, per_page: 100 });
-                if (!cms.some(c => (c.body || '').includes(key))) await github.rest.issues.createComment({ owner: o0, repo: r0, issue_number: iss.number,
-                  body: gh((editor ? editor[1] : '').trim()) + ' có người đang chờ sửa bản đồ: **' + wait[1].trim() + '**. Bạn sửa xong thì trả trạng thái TRỐNG giúp nhé.\n' + key }); }
+            const { owner, repo } = context.repo;
+            const draft = context.ref === 'refs/heads/ban-nhap';
+            const web = 'https://' + owner.toLowerCase() + '.github.io/' + repo + '/';
+            const preview = 'https://raw.githack.com/' + owner + '/' + repo + '/ban-nhap/index.html';
+            const tv = JSON.parse(fs.readFileSync('.github/thanh-vien.json', 'utf8')).thanh_vien;
+            const gh = n => { const m = tv.find(x => x.ten === n); return m && m.github ? '@' + m.github : n; };
+            // Gắn tên CẢ 2 người: ai sửa thì cả hai đều nhận thông báo (người sửa cũng được báo để biết đã đăng)
+            const all = tv.filter(m => m.github).map(m => '@' + m.github).join(' ');
+            const title = 'Nhật ký sửa bản đồ';
+            const found = await github.rest.issues.listForRepo({ owner, repo, state: 'open', per_page: 100 });
+            let issue = found.data.find(i => i.title === title && !i.pull_request);
+            if (!issue) issue = (await github.rest.issues.create({ owner, repo, title,
+              body: 'Mỗi lần có người sửa bản đồ, tóm tắt sẽ được đăng ở đây và cả 2 người nhận thông báo.\n\nWeb: ' + web + '\nBản nháp: ' + preview })).data;
+            const cm = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: issue.number, per_page: 100 });
+            const posted = k => cm.some(c => (c.body || '').includes(k));
+            const say = body => github.rest.issues.createComment({ owner, repo, issue_number: issue.number, body });
+
+            // 1. Có người chờ sửa (chỉ đọc DANG-SUA.md trên main – nơi giữ chỗ)
+            if (!draft && fs.existsSync('DANG-SUA.md')) {
+              const ds = fs.readFileSync('DANG-SUA.md', 'utf8').split('<!--')[0];
+              const wait = ds.match(/^Người chờ:\s*(.+)$/m), editor = ds.match(/^Người sửa:\s*(.+)$/m);
+              if (/Trạng thái:\s*ĐANG SỬA/.test(ds) && wait) {
+                const key = '<!-- cho: ' + wait[1].trim() + ' -->';
+                if (!posted(key)) await say(gh((editor ? editor[1] : '').trim()) + ' có người đang chờ sửa bản đồ: **' + wait[1].trim() + '**. Bạn sửa xong thì trả trạng thái TRỐNG giúp nhé.\n' + key);
+              }
             }
+
+            // 2. Trạng thái duyệt bản nháp (DUYET.md trên nhánh ban-nhap)
+            if (draft && fs.existsSync('DUYET.md')) {
+              const d = fs.readFileSync('DUYET.md', 'utf8').split('<!--')[0];
+              const lines = tv.map(m => { const x = d.match(new RegExp('^- ' + m.ten + ':\\s*(.+)$', 'm')); return [m.ten, x ? x[1].trim() : '⏳ chưa duyệt']; });
+              const pending = /^Bản nháp:\s*CÓ THAY ĐỔI/m.test(d);
+              const touched = lines.some(([, s]) => /✅|❌/.test(s));
+              if (pending && touched) {
+                const st = lines.map(([n, s]) => '- **' + n + '**: ' + s).join('\n');
+                const key = '<!-- duyet: ' + lines.map(([n, s]) => n + '=' + s).join('|') + ' -->';
+                const ok = lines.every(([, s]) => s.startsWith('✅'));
+                if (!posted(key)) await say(all + ' Trạng thái duyệt **bản nháp**:\n' + st + '\n\n' +
+                  (ok ? '🎉 Cả 2 đã đồng ý – Claude của người duyệt sau sẽ xuất bản lên web.' : 'Cần cả Hoàng và Kniusocute ✅ thì mới xuất bản.') +
+                  '\nXem bản nháp: ' + preview + '\n' + key);
+              }
+            }
+
+            // 3. Mục nhật ký mới nhất
             const log = fs.readFileSync('NHAT-KY.md', 'utf8');
             const body = log.split('<!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->')[1] || '';
             const entry = (body.split(/\n(?=## )/).map(s => s.trim()).filter(s => s.startsWith('## '))[0]) || '';
             if (!entry) return;
-            const who = (entry.split('\n')[0].split('·')[1] || '').trim();
-            const tv = JSON.parse(fs.readFileSync('.github/thanh-vien.json', 'utf8')).thanh_vien;
-            const mention = tv.filter(m => m.github && m.ten !== who).map(m => '@' + m.github).join(' ');
-            const title = 'Nhật ký sửa bản đồ';
-            const { owner, repo } = context.repo;
-            const found = await github.rest.issues.listForRepo({ owner, repo, state: 'open', per_page: 100 });
-            let issue = found.data.find(i => i.title === title && !i.pull_request);
-            if (!issue) issue = (await github.rest.issues.create({ owner, repo, title,
-              body: 'Mỗi lần có người sửa bản đồ, tóm tắt sẽ được đăng ở đây và người còn lại nhận thông báo.\n\nWeb: https://' + owner.toLowerCase() + '.github.io/' + repo + '/' })).data;
-            const web = 'https://' + owner.toLowerCase() + '.github.io/' + repo + '/';
             const head = entry.split('\n')[0].trim();
-            const cm = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: issue.number, per_page: 100 });
-            if (cm.some(c => (c.body || '').includes('<!-- ' + head + ' -->'))) return;
-            await github.rest.issues.createComment({ owner, repo, issue_number: issue.number,
-              body: (mention ? mention + ' ' : '') + '**' + who + '** vừa sửa bản đồ:\n\n' + entry.split('\n').slice(1).join('\n') + '\n\nXem bản mới: ' + web + '\n<!-- ' + head + ' -->' });
+            const who = (head.split('·')[1] || '').trim();
+            // mục đã đăng lúc còn là bản nháp thì không đăng lại khi xuất bản
+            if (posted('<!-- ' + head + ' -->') || posted('<!-- nhap: ' + head + ' -->')) return;
+            await say(all + ' **' + who + '** vừa sửa ' + (draft ? '**bản nháp**' : 'bản đồ') + ':\n\n' + entry.split('\n').slice(1).join('\n') +
+              (draft ? '\n\nXem bản nháp: ' + preview + '\nChưa lên web – cần cả Hoàng và Kniusocute đồng ý.\n<!-- nhap: ' + head + ' -->'
+                     : '\n\nXem bản mới: ' + web + '\n<!-- ' + head + ' -->'));
