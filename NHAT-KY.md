@@ -9,6 +9,11 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-15 23:25 · Kniusocute
+- [Bản nháp] Nút "Hôm nay chơi gì?" trong bảng Chơi zì làm lại cho tinh tế: một viền mảnh, bóng nhỏ, biểu tượng lấp lánh bên trái, mũi tên bên phải; chữ giữ nguyên "Hôm nay chơi gì?" / "Tìm địa điểm phù hợp & quay chọn".
+- Màu nút tự theo "Đi với ai?" đúng màu sẵn có của app (Gia đình xanh lá, Bạn bè cam, Hẹn hò hồng, Một mình xanh dương), đổi màu mượt khi chọn lại.
+- Hiệu ứng nhẹ: vệt sáng mềm lướt chậm trên mặt nút rồi nghỉ, ngôi sao thỉnh thoảng lấp lánh, bấm thì nút lún nhẹ và ánh sáng hội tụ vào giữa lúc bắt đầu quay. Phần đáy chứa nút mỏng hơn, bỏ đường kẻ đậm.
+
 ## 2026-12-15 23:20 · Kniusocute
 - [Bản nháp] Điện thoại: bỏ thanh tab ngang trên bản đồ – thanh điều hướng dưới (Tổng quan · Chơi zì · Bãi đỗ · Xăng & sạc · Thêm) là điều hướng duy nhất; nút bộ lọc cạnh ô tìm mở bảng mọi chế độ xem + chú giải, không mất tab nào.
 - Bỏ nút nổi "Hôm nay chơi gì?" khỏi bản đồ. Nút lớn "Hôm nay chơi gì?" (xanh dương kính, viền cyan, ánh sáng chạy quanh, gợn sóng, ánh sáng hội tụ rồi bung khi bắt đầu quay) nay nằm trong bảng Chơi zì, thay nút "Tìm địa điểm phù hợp" – quay, kết quả vẫn như cũ.

@@ -15,6 +15,7 @@ Xem bản nháp: https://raw.githack.com/MrHoangchuyensuachua/bando-doxe-phandin
 - 2026-12-15 23:05 · Kniusocute: giao diện điện thoại mới (kính mờ, thanh điều hướng dưới, nút Hôm nay chơi gì mới, bảng thông tin thu gọn/mở, hết chồng lấn) + sửa chế độ Vệ tinh không hiện ảnh
 - 2026-12-15 22:58 · Kniusocute: thu gọn giao diện điện thoại, nút Hôm nay chơi gì màu cực quang có hiệu ứng, bỏ chữ Mới
 - 2026-12-15 23:20 · Kniusocute: tái cấu trúc điện thoại – bỏ thanh tab trên, bỏ nút nổi Hôm nay chơi gì (chuyển vào bảng Chơi zì), chip giờ thu gọn, nút Lớp bản đồ
+- 2026-12-15 23:25 · Kniusocute: làm lại nút Hôm nay chơi gì trong bảng Chơi zì – theo màu chế độ Đi với ai, hiệu ứng nhẹ, đáy bảng mỏng hơn
 
 ## Duyệt
 
