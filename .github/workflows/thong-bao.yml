@@ -2,7 +2,7 @@ name: Thong bao sua ban do
 on:
   push:
     branches: [main]
-    paths: [NHAT-KY.md]
+    paths: [NHAT-KY.md, DANG-SUA.md]
   workflow_run:
     workflows: [pages-build-deployment]
     types: [completed]
@@ -22,6 +22,18 @@ jobs:
         with:
           script: |
             const fs = require('fs');
+            const tv0 = JSON.parse(fs.readFileSync('.github/thanh-vien.json', 'utf8')).thanh_vien;
+            const gh = n => { const m = tv0.find(x => x.ten === n); return m && m.github ? '@' + m.github : n; };
+            const { owner: o0, repo: r0 } = context.repo;
+            const ds = fs.readFileSync('DANG-SUA.md', 'utf8').split('<!--')[0];
+            const wait = ds.match(/^Người chờ:\s*(.+)$/m), editor = ds.match(/^Người sửa:\s*(.+)$/m);
+            if (/Trạng thái:\s*ĐANG SỬA/.test(ds) && wait) {
+              const key = '<!-- cho: ' + wait[1].trim() + ' -->';
+              const iss = (await github.rest.issues.listForRepo({ owner: o0, repo: r0, state: 'open', per_page: 100 })).data.find(i => i.title === 'Nhật ký sửa bản đồ' && !i.pull_request);
+              if (iss) { const cms = await github.paginate(github.rest.issues.listComments, { owner: o0, repo: r0, issue_number: iss.number, per_page: 100 });
+                if (!cms.some(c => (c.body || '').includes(key))) await github.rest.issues.createComment({ owner: o0, repo: r0, issue_number: iss.number,
+                  body: gh((editor ? editor[1] : '').trim()) + ' có người đang chờ sửa bản đồ: **' + wait[1].trim() + '**. Bạn sửa xong thì trả trạng thái TRỐNG giúp nhé.\n' + key }); }
+            }
             const log = fs.readFileSync('NHAT-KY.md', 'utf8');
             const body = log.split('<!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->')[1] || '';
             const entry = (body.split(/\n(?=## )/).map(s => s.trim()).filter(s => s.startsWith('## '))[0]) || '';

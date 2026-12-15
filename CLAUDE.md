@@ -8,8 +8,9 @@ mỗi người dùng Claude của mình. Trả lời người dùng bằng tiế
 
 1. `git pull origin main`.
 2. Xác định người dùng hiện tại là ai trong `.github/thanh-vien.json` (dựa vào lời người dùng
-   hoặc tên trong phiên trước). Chưa rõ thì hỏi 1 câu ngắn: "Bạn là Hoàng hay bạn của Hoàng?".
-   Nếu thành viên còn để trống `github` mà người dùng cho biết tài khoản GitHub, điền vào và commit.
+   hoặc tên trong phiên trước). Chưa rõ thì hỏi 1 câu ngắn: "Bạn là Hoàng hay Kniusocute?".
+   Nếu thành viên của người dùng còn để trống `github`: hỏi tên đăng nhập GitHub (không phải email; xem ở
+   github.com → ảnh đại diện góc phải) rồi điền vào và commit – để người kia gắn tên báo được cho họ.
 3. Đọc `NHAT-KY.md`. Các mục của **người kia** nằm phía trên mục gần nhất của người dùng hiện tại
    là những thay đổi người dùng chưa biết → **mở đầu câu trả lời** bằng 1 đoạn tóm tắt ngắn, dễ hiểu
    ("Từ lần trước, <tên> đã sửa: …"), rồi mới làm yêu cầu. Không có gì mới thì không nhắc.
@@ -18,9 +19,15 @@ mỗi người dùng Claude của mình. Trả lời người dùng bằng tiế
 
 1. **Trước khi sửa bất cứ thứ gì:** `git pull origin main`, rồi đọc `DANG-SUA.md`.
 2. Nếu `Trạng thái: ĐANG SỬA` và người sửa **không phải** người dùng hiện tại:
-   **dừng lại, không sửa**. Báo cho người dùng: ai đang sửa, từ lúc nào, phần nào.
-   Chỉ được tiếp tục khi người dùng xác nhận đã hỏi người kia, hoặc ghi chú đã quá 3 giờ
-   và người dùng đồng ý giành quyền sửa.
+   - **Không sửa gì.** Báo ngay cho người dùng: ai đang sửa, từ lúc nào, phần nào; yêu cầu của
+     người dùng được **giữ lại**, sẽ tự làm khi người kia xong.
+   - Ghi dòng `Người chờ: <tên> · từ <giờ> · muốn sửa: <mô tả ngắn>` vào `DANG-SUA.md`, commit
+     `Đang chờ sửa: <phần>` và push → GitHub tự gắn tên người đang sửa để họ biết có người chờ.
+   - Chờ: cứ ~1 phút `git pull` và đọc lại `DANG-SUA.md` (tối đa ~30 phút, nói cho người dùng biết
+     đang chờ). Khi thành `TRỐNG` → làm tiếp từ bước 3 với yêu cầu đã giữ (nhớ xoá dòng `Người chờ`).
+     Quá 30 phút vẫn chưa xong → hỏi người dùng: chờ tiếp, bỏ, hay (nếu ghi chú đã quá 3 giờ) giành quyền sửa.
+   - Nếu chính mình đang giữ `ĐANG SỬA` mà thấy có `Người chờ`: báo người dùng hiện tại biết người kia đang
+     chờ, cố làm xong gọn rồi trả `TRỐNG`.
 3. Nếu `TRỐNG`: ghi trạng thái `ĐANG SỬA` (tên người dùng, giờ bắt đầu, phần định sửa),
    commit riêng với thông điệp `Bắt đầu sửa: <phần>` và **push ngay** – để người kia thấy.
    Nếu push bị từ chối (người kia vừa giữ chỗ trước), `git pull` rồi quay lại bước 2.
@@ -51,7 +58,7 @@ mỗi người dùng Claude của mình. Trả lời người dùng bằng tiế
 | `build.py` | Ghép `src/` → `index.html` (trang chính) |
 | `NHAT-KY.md` | Nhật ký sửa, mục mới ở trên; dùng để báo cho người kia |
 | `.github/thanh-vien.json` | Tên + tài khoản GitHub của 2 người |
-| `.github/workflows/thong-bao.yml` | Tự đăng tóm tắt lên issue và gắn tên người kia khi `NHAT-KY.md` đổi |
+| `.github/workflows/thong-bao.yml` | Tự đăng tóm tắt lên issue và gắn tên người kia khi `NHAT-KY.md` đổi; báo người đang sửa khi có `Người chờ` |
 | `tools/` | Script & dữ liệu gốc để sinh `venues.json`, mã Apps Script giải link rút gọn |
 | `index.html`, `venues.json`, `survey.json` ở gốc | **File sinh ra – không sửa tay**, luôn chạy `build.py` |
 
