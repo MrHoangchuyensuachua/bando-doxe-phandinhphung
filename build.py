@@ -32,6 +32,8 @@ assert api == '' or api.startswith('https://script.google.com/') or os.environ.g
 out = out.replace("'/*INVITE_API*/'", json.dumps(api))
 inv = rd(S('invite.html')).replace("'/*INVITE_API*/'", json.dumps(api))
 open(R('invite.html'), 'w', encoding='utf-8').write(inv)
+trk = rd(S('track.html')).replace("'/*INVITE_API*/'", json.dumps(api))  # trang người thân xem hành trình
+open(R('track.html'), 'w', encoding='utf-8').write(trk)
 shutil.copy(S('invite-og.jpg'), R('invite-og.jpg'))
 open(R('index.html'), 'w', encoding='utf-8').write(out)
 open(R('survey.json'), 'w', encoding='utf-8').write(sv + '\n')

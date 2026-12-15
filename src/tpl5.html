@@ -1416,6 +1416,37 @@ body.dating .timebar .tag{display:none}
 .iv-st.mid{background:rgba(245,158,11,.16);color:light-dark(#b45309,#fcd34d)}
 .iv-st.no{background:rgba(148,163,184,.15)}
 .iv-jr{margin-top:8px;font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+/* ---------- CHIA SẺ HÀNH TRÌNH ---------- */
+.jbtn.jsh{margin-top:8px}.jbtn.jsh.on{background:var(--accbg);color:var(--acc-ink)}
+.jsm{position:fixed;inset:0;z-index:2100;background:rgba(6,8,12,.45);display:none;align-items:center;justify-content:center;padding:16px}
+.jsm.on{display:flex;animation:fadeIn .2s ease both}
+.jsc{width:min(420px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:var(--r3);box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+.jshd{display:flex;align-items:center;gap:12px;padding:16px 16px 12px;border-bottom:1px solid var(--line)}
+.jshd h3{margin:0;font-size:16px}.jshd p{margin:2px 0 0;font-size:12.5px;color:var(--mute)}
+.jsic{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;background:var(--accbg);font-size:20px}
+.jsx{margin-left:auto;width:34px;height:34px;flex:none;border:0;border-radius:50%;background:var(--hover);color:var(--ink);font-size:14px;cursor:pointer}
+.jsbd{padding:14px 16px 16px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.jsrt{padding:10px 12px;border-radius:var(--r2);background:var(--hover)}.jsrt b{display:block;font-size:14px}.jsrt small{color:var(--mute);font-size:12.5px}
+.jsf{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600}.jsf small{font-weight:400;color:var(--mute)}
+.jsf input{height:40px;border:1px solid var(--line);border-radius:var(--r1);background:var(--hover);color:var(--ink);padding:0 12px;font:inherit;font-weight:400;font-size:14px}
+.jsf input:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.jstg{display:flex;align-items:center;gap:10px;cursor:pointer;padding:4px 0}.jstg input{position:absolute;opacity:0;pointer-events:none}
+.jstg span{flex:1;min-width:0}.jstg b{display:block;font-size:13.5px}.jstg small{display:block;color:var(--mute);font-size:12px;line-height:1.35}
+.jstg i{width:40px;height:24px;flex:none;border-radius:12px;background:var(--line);position:relative;transition:background .2s}
+.jstg i::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s var(--ease)}
+.jstg input:checked+span+i{background:var(--acc)}.jstg input:checked+span+i::after{transform:translateX(16px)}
+.jstg input:focus-visible+span+i{outline:2px solid var(--acc);outline-offset:2px}.jstg.dis{opacity:.55;cursor:default}
+.jsbtn{min-height:42px;border:1px solid var(--line);border-radius:12px;background:var(--hover);color:var(--ink);font:inherit;font-weight:600;font-size:14px;cursor:pointer;padding:0 12px;flex:1}
+.jsbtn.pri{background:var(--acc);border-color:transparent;color:#fff}.jsbtn.ghost{background:none;color:var(--mute)}.jsbtn:disabled{opacity:.6}
+.jsrow{display:flex;gap:8px}
+.jsok{padding:9px 12px;border-radius:var(--r1);background:rgba(34,197,94,.14);color:light-dark(#15803d,#86efac);font-weight:600;font-size:13.5px}
+.jsst{font-size:12.5px;color:var(--mute);line-height:1.5}.jsst b{color:var(--ink)}
+.jsurl{font-size:12px;color:var(--mute);word-break:break-all;padding:8px 10px;border:1px dashed var(--line);border-radius:var(--r1);user-select:all}
+.jsnote{margin:2px 0 0;font-size:12px;color:var(--mute);line-height:1.45}
+.jsbar{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:1500;display:flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 12px;border:1px solid var(--line);border-radius:18px;background:var(--glass);color:var(--ink);font:inherit;font-size:12.5px;font-weight:600;box-shadow:var(--sh);cursor:pointer}
+.jsbar i{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.25)}.jsbar.off i{background:var(--warn);box-shadow:0 0 0 3px rgba(245,158,11,.25)}
+body.json .jsbar{display:none}
+@media (max-width:600px){.jsm{align-items:flex-end;padding:0}.jsc{width:100%;border-radius:var(--r3) var(--r3) 0 0;max-height:92dvh;padding-bottom:env(safe-area-inset-bottom)}}
 /* tim chạy dọc B → C và tim đập ở điểm hẹn */
 .dm-hrun{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;display:grid;place-items:center;border-radius:50%;box-shadow:0 0 12px rgba(232,62,145,.75);pointer-events:none}
 .dm-hrun svg{width:20px;height:20px;fill:#fff;stroke:#E83E91;stroke-width:2}
@@ -1761,7 +1792,7 @@ function jrHTML(){const j=journey();const C=Cv();const f=x=>x?`${x.min} phút ·
  <li class="lg bc"><span><b>B → C · Cùng đi đến điểm hẹn</b><small>${C?f(j&&j.bc):'chưa chọn điểm hẹn'}</small></span></li>
  <li class="jp c"><i>C</i><span><b>${C?esc(C.n):'Chưa chọn điểm hẹn'}</b><small>${C?CAT[C.k][0]+' · '+esc(priceTxt(C)):'Quay chọn quán hoặc chọn từ danh sách bên dưới'}</small></span></li></ol>
  ${j&&j.tot?`<div class="dm-tot"><span>Tổng hành trình</span><b>${j.tot.min} phút · ${j.tot.km.toFixed(1).replace('.',',')} km</b></div>`:''}
- <div class="dm-acts">${C?`<button class="dm-btn pri full" data-dm="appt">${svg('cal')}Tạo lịch hẹn ♡</button>`:''}<button class="dm-btn${C?'':' pri full'}" data-dm="spin">🎰 ${C?'Đổi điểm hẹn':'Quay chọn điểm hẹn'}</button><button class="dm-btn" data-dm="suggest">Gợi ý C gần B</button>${C?`<button class="dm-btn" data-dm="picked">${DM.picked?'↺ Chưa đón':'✓ Đã đón người ấy'}</button><button class="dm-btn" data-dm="track">${RT.watch?'■ Dừng GPS':'📍 Theo dõi GPS'}</button>`:''}</div>`;
+ <div class="dm-acts">${C?`<button class="dm-btn pri full" data-dm="appt">${svg('cal')}Tạo lịch hẹn ♡</button>`:''}<button class="dm-btn${C?'':' pri full'}" data-dm="spin">🎰 ${C?'Đổi điểm hẹn':'Quay chọn điểm hẹn'}</button><button class="dm-btn" data-dm="suggest">Gợi ý C gần B</button>${C?`<button class="dm-btn" data-dm="picked">${DM.picked?'↺ Chưa đón':'✓ Đã đón người ấy'}</button><button class="dm-btn" data-dm="track">${RT.watch?'■ Dừng GPS':'📍 Theo dõi GPS'}</button><button class="dm-btn" data-dm="jshare">📤 Báo người thân</button>`:''}</div>`;
  if(RT.sugg.length)h+=`<div class="dm-alt">${RT.sugg.map(s=>`<button data-dm="setc" data-id="${s.id}" aria-pressed="${C&&C.id===s.id}" title="${esc(s.n)}"><span>${esc(s.n)}</span><small>B → C ${s.min}′ · ${s.km.toFixed(1).replace('.',',')} km${s.real?'':' (ước)'}</small></button>`).join('')}</div>`;
  {const x=ivList()[0];if(x&&C)h+=`<div class="iv-jr">💌 Lời mời gửi ${esc(x.rn||'người ấy')}: ${ivChip(x)}</div>`}
  h+=`<div class="dm-lgd"><span><i style="background:${CAB}"></i>A → B · Đi đón người ấy</span><span><i style="background:${CB}"></i>B → C · Cùng đi đến điểm hẹn</span></div>`;
@@ -2197,6 +2228,8 @@ document.addEventListener('click',e=>{
  case 'suggest':suggestDest();break;
  case 'setc':setDest(ds.id);PDP.toast('Điểm hẹn (C): '+BYID[ds.id].n);break;
  case 'picked':setPicked(!DM.picked);break;
+ case 'jshare':{const j=journey(),C=Cv(),G=RT.planR&&RT.planR.legsG;if(!C||!window.JSHARE)break;const tot=j&&j.tot;
+  JSHARE.open({who:'date',from:{n:DM.A.n,c:DM.A.c},via:{n:'Đón người ấy'},to:{n:C.n,c:C.c,sub:CAT[C.k][0]},g:G?[].concat(...G.slice(0,2)):[DM.A.c,C.c],km:tot?tot.km:PDP.dist(DM.A.c,C.c)/1000*1.35,min:tot?tot.min:15});break}
  case 'track':RT.watch!=null?(stopTrack(),refresh(),drawMap()):startTrack();break;
  case 'appt':openAppt();break;
  case 'rpclose':rpClose();break;

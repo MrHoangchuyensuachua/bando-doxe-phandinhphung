@@ -1,5 +1,5 @@
 /* =====================================================================
-   MÁY CHỦ THIỆP MỜI HẸN HÒ – Google Apps Script + Google Sheet (miễn phí)
+   MÁY CHỦ THIỆP MỜI HẸN HÒ + CHIA SẺ HÀNH TRÌNH – Google Apps Script + Google Sheet (miễn phí)
    ---------------------------------------------------------------------
    Vì sao cần: trang bản đồ là web tĩnh (GitHub Pages) nên không tự lưu được
    trạng thái lời mời giữa 2 máy, cũng không giấu được chi tiết buổi hẹn.
@@ -8,7 +8,9 @@
      • chỉ trả chi tiết buổi hẹn (giờ, nơi, điểm đón, đường đi) SAU KHI người ấy bấm Đồng ý,
      • chặn bấm trùng (LockService), hết hạn, huỷ,
      • báo email cho người gửi khi người ấy trả lời (nếu người gửi điền email),
-     • gọi AI viết lời mời – khoá AI cất ở Script Properties, KHÔNG nằm trong trang web.
+     • gọi AI viết lời mời – khoá AI cất ở Script Properties, KHÔNG nằm trong trang web,
+     • chia sẻ hành trình cho người thân (sheet "HanhTrinh"): lưu vị trí MỚI NHẤT + 40 điểm gần nhất,
+       chỉ ai có link mới xem được, tự hết hạn sau tối đa 24 giờ.
 
    TRIỂN KHAI (5 phút):
      1. Vào https://script.google.com → New project → dán toàn bộ file này (thay Code.gs).
@@ -26,9 +28,12 @@ var SHEET_NAME = 'LoiMoi';
 var COLS = ['id', 'secret_hash', 'owner_hash', 'pub', 'priv', 'status', 'created_at', 'expires_at', 'responded_at', 'sender_email', 'appointment_id'];
 var MAX_JSON = 12000;          // giới hạn kích thước mỗi phần (ký tự)
 var MAX_DAYS = 30;             // lời mời sống tối đa 30 ngày
+var TRK_SHEET = 'HanhTrinh';
+var TCOLS = ['id', 'secret_hash', 'owner_hash', 'pub', 'pos', 'status', 'created_at', 'expires_at', 'updated_at'];
+var TRK_MAX_H = 24, TRK_TRAIL = 40;
 
 /* ---------------- lõi xử lý (thuần, dùng chung cho Apps Script và bản chạy thử) ---------------- */
-function handle_(req, store) {
+function handle_(req, store, tstore) {
   var a = String(req && req.action || '');
   if (a === 'ping') return { ok: true, ai: aiReady_() };
   if (a === 'gen') return gen_(req.params || {});
@@ -37,6 +42,9 @@ function handle_(req, store) {
   if (a === 'respond') return respond_(req, store);
   if (a === 'status') return ownerOp_(req, store, false);
   if (a === 'cancel') return ownerOp_(req, store, true);
+  if (a === 'trk_create') return trkCreate_(req, tstore);
+  if (a === 'trk_view') return trkView_(req, tstore);
+  if (a === 'trk_push') return trkPush_(req, tstore);
   return { err: 'unknown action' };
 }
 function create_(req, store) {
@@ -98,6 +106,47 @@ function ownerOp_(req, store, cancel) {
   }
   return { ok: true, status: r.status, responded_at: r.responded_at || null, expires_at: Number(r.expires_at) };
 }
+/* ---------------- chia sẻ hành trình ---------------- */
+function pos_(p) {
+  if (!p || !p.c || p.c.length !== 2) return null;
+  var la = Number(p.c[0]), ln = Number(p.c[1]);
+  if (!(la >= -90 && la <= 90 && ln >= -180 && ln <= 180)) return null;
+  return { c: [Math.round(la * 1e5) / 1e5, Math.round(ln * 1e5) / 1e5], acc: Math.max(0, Math.min(99999, Math.round(Number(p.acc) || 0))), t: now_() };
+}
+function trkCreate_(req, store) {
+  var pub = req.pub || {}, ps = JSON.stringify(pub);
+  if (ps.length > MAX_JSON) return { err: 'too large' };
+  if (!pub.to || !pub.to.n) return { err: 'missing destination' };
+  var now = now_(), h = Math.max(1, Math.min(TRK_MAX_H, Number(req.hours) || 12)), exp = now + h * 36e5;
+  var id = rand_(10), secret = rand_(24), owner = rand_(24), p = pos_(req.pos);
+  store.put({ id: id, secret_hash: sha_(secret), owner_hash: sha_(owner), pub: ps, pos: JSON.stringify({ last: p, trail: p ? [p] : [] }),
+    status: 'ACTIVE', created_at: now, expires_at: exp, updated_at: p ? now : '' });
+  return { ok: true, id: id, token: id + '.' + secret, owner_token: id + '.' + owner, status: 'ACTIVE', expires_at: exp };
+}
+function trkLive_(r, store) {
+  if (r.status === 'ACTIVE' && now_() > Number(r.expires_at)) { r.status = 'EXPIRED'; store.update(r); }
+  return r;
+}
+function trkView_(req, store) {
+  var r = find_(req.token, store, 'secret_hash');
+  if (!r) return { err: 'not found', status: 'INVALID' };
+  trkLive_(r, store);
+  var P = JSON.parse(r.pos || '{}');
+  return { ok: true, status: r.status, pub: JSON.parse(r.pub), pos: P.last || null, trail: P.trail || [], updated_at: Number(r.updated_at) || null, expires_at: Number(r.expires_at), now: now_() };
+}
+function trkPush_(req, store) {
+  var r = find_(req.owner_token, store, 'owner_hash');
+  if (!r) return { err: 'not found', status: 'INVALID' };
+  trkLive_(r, store);
+  if (r.status !== 'ACTIVE') return { ok: false, status: r.status };
+  var p = pos_(req.pos), P = JSON.parse(r.pos || '{}');
+  if (p) { P.last = p; P.trail = (P.trail || []).concat([p]).slice(-TRK_TRAIL); r.updated_at = now_(); }
+  var st = String(req.status || '');
+  if (st === 'ARRIVED' || st === 'STOPPED') { r.status = st; r.updated_at = now_(); }
+  r.pos = JSON.stringify(P);
+  store.update(r);
+  return { ok: true, status: r.status, updated_at: Number(r.updated_at) || null };
+}
 function clean_(s, n) { return String(s || '').replace(/[\r\n<>]/g, ' ').trim().slice(0, n); }
 function same_(a, b) { a = String(a || ''); b = String(b || ''); if (a.length !== b.length) return false; var d = 0; for (var i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; }
 
@@ -147,11 +196,12 @@ function doGet() { return out_({ ok: true, ai: aiReady_() }); }
 function doPost(e) {
   var req = {};
   try { req = JSON.parse(e.postData.contents); } catch (err) { return out_({ err: 'bad json' }); }
-  var mutating = /^(create|respond|cancel)$/.test(String(req.action));
+  var mutating = /^(create|respond|cancel|trk_create|trk_push)$/.test(String(req.action));
+  var trk = /^trk_/.test(String(req.action));
   var lock = mutating ? LockService.getScriptLock() : null;
   try {
     if (lock) lock.waitLock(15000);
-    return out_(handle_(req, sheetStore_()));
+    return out_(handle_(req, trk ? null : sheetStore_(SHEET_NAME, COLS), trk ? sheetStore_(TRK_SHEET, TCOLS) : null));
   } catch (err) {
     return out_({ err: String(err && err.message || err) });
   } finally { if (lock) try { lock.releaseLock(); } catch (e2) { } }
@@ -165,17 +215,17 @@ function rand_(n) {
   return s;
 }
 function sha_(s) { return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(s)).map(function (b) { return ((b + 256) % 256).toString(16).padStart(2, '0'); }).join(''); }
-function sheetStore_() {
+function sheetStore_(NAME, C) {
   var props = PropertiesService.getScriptProperties(), id = props.getProperty('SHEET_ID'), ss;
   if (id) ss = SpreadsheetApp.openById(id);
   else { ss = SpreadsheetApp.create('Thiệp mời hẹn hò'); props.setProperty('SHEET_ID', ss.getId()); }
-  var sh = ss.getSheetByName(SHEET_NAME);
-  if (!sh) { sh = ss.insertSheet(SHEET_NAME); sh.appendRow(COLS); sh.setFrozenRows(1); }
+  var sh = ss.getSheetByName(NAME);
+  if (!sh) { sh = ss.insertSheet(NAME); sh.appendRow(C); sh.setFrozenRows(1); }
   function rowOf(id) { var f = sh.getRange('A:A').createTextFinder(id).matchEntireCell(true).findNext(); return f ? f.getRow() : 0; }
-  function toObj(v) { var o = {}; COLS.forEach(function (c, i) { o[c] = v[i]; }); return o; }
+  function toObj(v) { var o = {}; C.forEach(function (c, i) { o[c] = v[i]; }); return o; }
   return {
-    get: function (id) { var r = rowOf(id); return r ? toObj(sh.getRange(r, 1, 1, COLS.length).getValues()[0]) : null; },
-    put: function (o) { sh.appendRow(COLS.map(function (c) { return o[c]; })); },
-    update: function (o) { var r = rowOf(o.id); if (r) sh.getRange(r, 1, 1, COLS.length).setValues([COLS.map(function (c) { return o[c]; })]); }
+    get: function (id) { var r = rowOf(id); return r ? toObj(sh.getRange(r, 1, 1, C.length).getValues()[0]) : null; },
+    put: function (o) { sh.appendRow(C.map(function (c) { return o[c]; })); },
+    update: function (o) { var r = rowOf(o.id); if (r) sh.getRange(r, 1, 1, C.length).setValues([C.map(function (c) { return o[c]; })]); }
   };
 }

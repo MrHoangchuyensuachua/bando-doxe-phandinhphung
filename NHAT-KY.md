@@ -9,6 +9,12 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-15 22:00 · Kniusocute
+- [Bản nháp] Hành trình có nút mới "Báo người thân" (Một mình) / "Chia sẻ hành trình" (Gia đình, Bạn bè) / "📤 Báo người thân" (Hẹn hò): gửi link cho người thân qua Zalo, Messenger… để họ xem bạn đi đâu, xuất phát lúc mấy giờ, dự kiến tới và về lúc mấy giờ.
+- Người thân mở link thấy bản đồ đường đi, điểm đến và vị trí của bạn; khi tới nơi bấm "✓ Đã tới nơi an toàn" là họ biết ngay. Có thể dừng chia sẻ bất cứ lúc nào; tự dừng sau 12 giờ.
+- Mặc định giấu vị trí nhà: không hiện điểm xuất phát và không gửi vị trí khi bạn còn trong 300 m quanh đó (bật được nếu muốn).
+- Vị trí cập nhật liên tục chỉ chạy khi đã cài máy chủ Apps Script (cùng máy chủ thiệp mời) và cần giữ trang mở; chưa cài thì link chỉ chứa hành trình + vị trí lúc bấm gửi.
+
 ## 2026-12-15 21:26 · Kniusocute
 - [Bản nháp] Hẹn hò → bảng Lịch hẹn có nút mới "💌 Tạo thiệp mời online": chọn giới tính hai người (không bắt buộc), giọng văn (Lãng mạn, Hài hước, Đáng yêu, Sang trọng, Thơ mộng, Chân thành, Tùy chỉnh), cách xưng hô, biệt danh… rồi máy viết sẵn lời mời; sửa thoải mái hoặc bấm "Viết bản khác".
 - Bấm "Xác nhận lời mời" → có link thiệp + nút "Gửi lời mời qua Messenger 💗" (mở khung chia sẻ để tự chọn người gửi, không tự gửi). Người nhận mở link thấy trái tim hồng 3D, đọc lời mời, chọn "Đồng ý 💗" hoặc "Để em suy nghĩ một chút"; chỉ khi Đồng ý mới thấy ngày giờ, chỗ đón, điểm hẹn, quãng đường từng chặng và nút "Thêm vào Google Calendar".

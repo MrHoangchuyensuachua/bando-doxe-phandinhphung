@@ -1312,6 +1312,7 @@ function tripBox(){if(!TR.cur||DEST[DESTI]?.n!==TR.cur.n)return'';const R=TR.rou
   if(!TR.journey)h+=`<button class="jbtn pri" data-trip="go"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Bắt đầu hành trình</button>`;
   else{h+=`<a class="jbtn pri" target="_blank" rel="noopener" href="${gdir}"><svg viewBox="0 0 24 24"><path d="M21.7 11.3 12.7 2.3a1 1 0 0 0-1.4 0l-9 9a1 1 0 0 0 0 1.4l9 9a1 1 0 0 0 1.4 0l9-9a1 1 0 0 0 0-1.4zM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5z"/></svg>Dẫn đường bằng Google Maps</a>
    <div class="jgrid"><button class="jbtn" data-trip="park">Chỗ đỗ ở quán${NEAR?` · ${NEAR.R} m`:''}</button>${via?`<button class="jbtn" data-trip="ppark">Chỗ đỗ nhà người ấy</button>`:''}</div>${via?partnerPark():''}`}
+  {const on=JS.cur&&JS.cur.status==='ACTIVE';h+=`<button class="jbtn jsh${on?' on':''}" data-trip="share"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>${on?'Đang chia sẻ hành trình · xem':TR.who==='solo'?'Báo người thân':'Chia sẻ hành trình'}</button>`}
  }else h+=`<p class="jnote">Chưa có điểm xuất phát. Mở "Hôm nay Chơi zì" để chọn điểm xuất phát.</p>`;
  const dishes=v.sig&&v.sig.length?v.sig:v.dish||[];
  if(dishes.length||v.note)h+=`<dl class="jinfo">${dishes.length?`<div><dt>${v.sig&&v.sig.length?'Món nổi bật':'Món chủ đạo'}</dt><dd>${esc(dishes.join(', '))}</dd></div>`:''}${v.note?`<div><dt>Ghi chú</dt><dd>${v.chk?'⚠ ':''}${esc(v.note)}</dd></div>`:''}</dl>`;
@@ -1359,6 +1360,7 @@ document.addEventListener('click',async e=>{const t=e.target;
  if(t.closest('[data-trip="exit"]')){exitTrip();return}
  const jg=t.closest('.tripbox [data-go]');if(jg){const[a,b,z]=jg.dataset.go.split(',').map(Number);map.flyTo([a,b],z||18,{duration:.6});return}
  if(t.closest('[data-trip="go"]')){startJourney();return}
+ if(t.closest('[data-trip="share"]')){jsOpen(JS.cur&&JS.cur.status==='ACTIVE'?null:jsInfoTrip());return}
  if(t.closest('[data-trip="ppark"]')){if(TR.partner)flyB(L.latLng(TR.partner).toBounds((TR.ppk?.R||150)*2.3));return}
  if(t.closest('[data-trip="park"]')){const d=DEST[DESTI];if(d&&NEAR)flyB(L.latLng(d.c).toBounds(NEAR.R*2.3));return}
  if(t.closest('[data-trip="open"]')){TR.legFrom=TR.pick;if(TR.sets.length)spinView('show');else openTrip();return}
@@ -1432,6 +1434,105 @@ window.TRIP={TR,buildPool,pick3};
 window.PDP=Object.assign(window.PDP||{},{map,D,VEN,LOTS,SL,P,DEST,CATS,stat,usable,occAt,dist,KX,KY,osrm,osrmM,geoRemote,parseCoord,setView,setT,setBase,
  getView:()=>VIEW,getT:()=>T,getDay:()=>DAY,setDay:d=>{DAY=d;$('day').value=d;setT(T)},getBase:()=>BK,DAYN,hm,RUSH,openPanel,closePanel,head,fly,flyB,toast,esc,fmt,isMobile,
  grp,hitL,VENL,FUEL_PRICE,openTrip,exitTrip,closeTrip,setTripMode,TR,gmap,KCAT});
+
+/* ---------- Chia sẻ hành trình cho người thân ----------
+   Link xem: track.html#k=<id>.<khoá>  (có máy chủ – vị trí cập nhật liên tục)
+             track.html#j=<dữ liệu>    (không có máy chủ – ảnh chụp hành trình + vị trí lúc gửi)
+   Không gửi vị trí điểm xuất phát (thường là nhà) trừ khi người dùng bật; khi tắt, cắt bỏ 300 m đầu đường đi. */
+const SH_API="";
+const JS={K:'pdp_jshare',KC:'pdp_jshare_cur',cfg:null,info:null,cur:null,watch:null,last:null,lastPush:0,busy:false,near:false,wl:null,err:0};
+function jsCfg(){if(!JS.cfg){try{JS.cfg=JSON.parse(localStorage.getItem(JS.K)||'{}')}catch(_){JS.cfg={}}JS.cfg=Object.assign({name:'',start:false,pos:true,live:true,back:''},JS.cfg)}return JS.cfg}
+function jsSaveCfg(){try{localStorage.setItem(JS.K,JSON.stringify(Object.assign({},JS.cfg,{back:''})))}catch(_){}}
+function jsSaveCur(){try{JS.cur?localStorage.setItem(JS.KC,JSON.stringify(JS.cur)):localStorage.removeItem(JS.KC)}catch(_){}}
+try{JS.cur=JSON.parse(localStorage.getItem(JS.KC)||'null');if(JS.cur&&(JS.cur.exp<Date.now()||JS.cur.status!=='ACTIVE'))JS.cur=null}catch(_){JS.cur=null}
+const jsB64=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const jsHM=ms=>{const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const jsR5=c=>[+(+c[0]).toFixed(5),+(+c[1]).toFixed(5)];
+async function jsApi(b){const r=await fetch(SH_API,{method:'POST',body:JSON.stringify(b)});if(!r.ok)throw new Error('http '+r.status);return r.json()}
+/* rút gọn đường đi còn ≤ 90 điểm; nếu giấu điểm xuất phát thì bỏ đoạn trong 300 m đầu */
+function jsGeom(g,from,hide){if(!g||g.length<2)return[];let a=g.map(p=>Array.isArray(p)?p:[p.lat,p.lng]);
+ if(hide&&from){const i=a.findIndex(p=>dist(p,from)>300);a=i<0?[]:a.slice(i)}
+ if(a.length>90){const st=(a.length-1)/89,o=[];for(let i=0;i<90;i++)o.push(a[Math.round(i*st)]);a=o}return a.map(jsR5)}
+function jsInfoTrip(){const v=TR.cur;if(!v||!TR.legFrom)return null;const R=TR.route;const pts=jPts();const via=pts.length===3;
+ const km=R?R.km:pts.slice(1).reduce((a,p,i)=>a+tKm(pts[i],p),0)*1.35,min=R?R.min:Math.max(2,Math.round(km/22*60+2));
+ return{who:TR.who,from:{n:TR.legFrom===TR.pick?(TR.pickN||'Điểm xuất phát'):(TR.legFromN||'Điểm trước'),c:TR.legFrom},via:via?{n:'Đón người đi cùng'}:null,
+  to:{n:v.n,c:v.c,sub:v.k==='food'?CUN[v.cu]:KN[v.k]},g:R?R.g:[TR.legFrom,v.c],km,min}}
+function jsOpen(info){info=info||jsInfoTrip();if(!info&&!JS.cur){toast('Chọn điểm đến trước đã');return}if(info)JS.info=info;jsCfg();
+ let m=$('jsM');if(!m){m=document.createElement('div');m.id='jsM';m.className='jsm';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','Chia sẻ hành trình');document.body.appendChild(m);
+  m.addEventListener('click',jsClick);m.addEventListener('input',e=>{const t=e.target;if(t.id==='jsName')JS.cfg.name=t.value.slice(0,30);if(t.id==='jsBack')JS.cfg.back=t.value})
+  m.addEventListener('change',e=>{const t=e.target;if(t.dataset.k){JS.cfg[t.dataset.k]=t.checked;jsSaveCfg();jsDraw()}})}
+ jsDraw();m.classList.add('on');document.body.classList.add('json')}
+function jsClose(){$('jsM')?.classList.remove('on');document.body.classList.remove('json')}
+function jsAgo(t){const s=Math.max(0,Math.round((Date.now()-t)/1000));return s<60?s+' giây trước':Math.round(s/60)+' phút trước'}
+function jsDraw(){const m=$('jsM');if(!m)return;const c=jsCfg(),I=JS.info,cur=JS.cur;const K=x=>x.toFixed(1).replace('.',',');
+ const tog=(k,t,s,dis)=>`<label class="jstg${dis?' dis':''}"><input type="checkbox" data-k="${k}"${c[k]&&!dis?' checked':''}${dis?' disabled':''}><span><b>${t}</b><small>${s}</small></span><i></i></label>`;
+ let h=`<div class="jsc"><div class="jshd"><span class="jsic">📍</span><div><h3>Chia sẻ hành trình</h3><p>Gửi cho người thân để họ biết bạn đang đi đâu</p></div><button class="jsx" data-js="x" aria-label="Đóng">✕</button></div><div class="jsbd">`;
+ if(cur){const live=!!cur.owner;
+  h+=`<div class="jsok">${cur.status==='ACTIVE'?(live?'🟢 Đang chia sẻ vị trí trực tiếp':'✅ Đã tạo link hành trình'):cur.status==='ARRIVED'?'✅ Đã báo tới nơi an toàn':'Đã dừng chia sẻ'}</div>
+  <div class="jsrt"><b>${esc(cur.to)}</b><small>Xuất phát ${jsHM(cur.dep)} · dự kiến tới ${jsHM(cur.eta)}${cur.back?` · về ${esc(cur.back)}`:''}</small></div>`;
+  if(live&&cur.status==='ACTIVE')h+=`<div class="jsst">${JS.watch!=null?`${JS.last&&JS.last.home?'<b>Chưa gửi vị trí</b> – bạn còn gần điểm xuất phát (giấu để không lộ nhà), sẽ gửi khi đã đi xa hơn 300 m':`Vị trí gửi lần cuối: <b>${JS.last?jsAgo(JS.last.t):'đang lấy vị trí…'}</b>`}`:'<b>Đang tạm dừng gửi vị trí</b> – bấm “Tiếp tục gửi vị trí”'}${JS.near?'<br>📍 Có vẻ bạn đã tới nơi – bấm “Đã tới nơi an toàn”.':''}</div>`;
+  h+=`<div class="jsurl" id="jsUrl">${esc(cur.url)}</div><div class="jsrow"><button class="jsbtn" data-js="send">Gửi lại link</button><button class="jsbtn" data-js="copy">Sao chép link</button></div>`;
+  if(cur.status==='ACTIVE'){if(live&&JS.watch==null)h+=`<button class="jsbtn pri" data-js="resume">Tiếp tục gửi vị trí</button>`;
+   h+=`<button class="jsbtn pri" data-js="arrived">✓ Đã tới nơi an toàn</button><button class="jsbtn ghost" data-js="stop">Dừng chia sẻ</button>`}
+  else h+=`<button class="jsbtn ghost" data-js="new">Chia sẻ hành trình khác</button>`;
+  h+=`<p class="jsnote">${live?'Người thân mở link thấy đường đi, điểm đến và chấm vị trí của bạn (cập nhật khoảng 30 giây/lần). Hãy giữ trang này mở – khi tắt màn hình hoặc chuyển ứng dụng, trình duyệt có thể ngừng gửi vị trí. Tự dừng sau 12 giờ.':'Link chỉ chứa hành trình và vị trí lúc bấm gửi, không cập nhật liên tục. Khi tới nơi, bấm “Đã tới nơi an toàn” để nhắn lại cho người thân.'}</p>`}
+ else if(I){const dep=Date.now(),eta=dep+I.min*60e3;
+  h+=`<div class="jsrt"><b>${esc(I.from.n)} → ${esc(I.to.n)}</b><small>${K(I.km)} km · khoảng ${I.min} phút · tới nơi khoảng ${jsHM(eta)}</small></div>
+  <label class="jsf"><span>Tên của bạn <small>(người thân thấy)</small></span><input id="jsName" maxlength="30" placeholder="VD: Kniu" value="${esc(c.name)}"></label>
+  <label class="jsf"><span>Dự kiến về lúc <small>(không bắt buộc)</small></span><input id="jsBack" type="time" value="${esc(c.back)}"></label>
+  ${tog('live','Cập nhật vị trí liên tục',SH_API?'Người thân thấy bạn đang ở đâu trên đường, tới khi bạn bấm “Đã tới nơi”':'Cần bật máy chủ chia sẻ của trang – hiện chỉ gửi được vị trí lúc bấm gửi',!SH_API)}
+  ${tog('pos','Kèm vị trí hiện tại','Lấy vị trí GPS của bạn lúc gửi')}
+  ${tog('start','Hiện điểm xuất phát trên bản đồ','Tắt thì chỉ ghi tên “'+I.from.n+'”, và không gửi vị trí khi bạn còn trong 300 m quanh đó')}
+  <button class="jsbtn pri" data-js="create"${JS.busy?' disabled':''}>${JS.busy?'Đang tạo link…':'📤 Gửi cho người thân'}</button>
+  <p class="jsnote">Bạn chọn người nhận trong Zalo, Messenger, tin nhắn… Ứng dụng không tự gửi. Chỉ ai có link mới xem được.</p>`}
+ m.innerHTML=h+'</div></div>';jsBar()}
+function jsBar(){let b=$('jsBar');const on=JS.cur&&JS.cur.status==='ACTIVE'&&JS.cur.owner;
+ if(!on){b&&b.remove();return}if(!b){b=document.createElement('button');b.id='jsBar';b.type='button';b.className='jsbar';b.onclick=()=>jsOpen(null);document.body.appendChild(b)}
+ b.classList.toggle('off',JS.watch==null);b.innerHTML=`<i></i>${JS.watch!=null?'Đang chia sẻ vị trí':'Chia sẻ vị trí đang tạm dừng'}`}
+function jsGps(){return new Promise(res=>{if(!navigator.geolocation)return res(null);navigator.geolocation.getCurrentPosition(p=>res({c:jsR5([p.coords.latitude,p.coords.longitude]),acc:Math.round(p.coords.accuracy||0),t:Date.now()}),()=>res(null),{enableHighAccuracy:true,timeout:9000,maximumAge:30000})})}
+function jsText(cur){const who=cur.name||'Mình';return `📍 ${who} đang đi tới ${cur.to}, xuất phát lúc ${jsHM(cur.dep)}, dự kiến tới khoảng ${jsHM(cur.eta)}${cur.back?`, về khoảng ${cur.back}`:''}. Xem ${cur.owner?'đường đi và vị trí trực tiếp':'hành trình'}: ${cur.url}`}
+async function jsSend(text,url){try{if(navigator.share){await navigator.share({title:'Hành trình của tôi',text});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text);toast('Đã chép tin nhắn – dán gửi cho người thân nhé')}catch(_){toast('Sao chép link ở ô bên trên')}}
+async function jsCreate(){const I=JS.info,c=jsCfg();if(!I||JS.busy)return;JS.busy=true;jsDraw();jsSaveCfg();
+ let pos=c.pos?await jsGps():null;if(c.pos&&!pos)toast('Không lấy được vị trí – vẫn gửi hành trình');
+ const hide=!c.start&&I.from.c?jsR5(I.from.c):null;/* giấu điểm xuất phát → không gửi vị trí khi còn trong 300 m quanh đó */
+ if(pos&&hide&&dist(pos.c,hide)<300)pos=null;
+ const dep=Date.now(),eta=dep+I.min*60e3;
+ const pub={v:1,name:c.name.trim(),who:I.who,from:{n:I.from.n,c:c.start?jsR5(I.from.c):null},via:I.via,to:{n:I.to.n,c:jsR5(I.to.c),sub:I.to.sub||''},
+  g:jsGeom(I.g,I.from.c,!c.start),km:+I.km.toFixed(2),min:I.min,dep,eta,back:c.back||''};
+ const base=location.href.split('#')[0].replace(/[^/]*$/,'')+'track.html';let cur=null;
+ if(SH_API&&c.live){try{const r=await jsApi({action:'trk_create',pub,pos,hours:12});if(!r||!r.ok)throw 0;
+   cur={id:r.id,owner:r.owner_token,url:base+'#k='+r.token,exp:r.expires_at,status:'ACTIVE'}}catch(_){toast('Máy chủ chưa phản hồi – gửi link hành trình (không cập nhật liên tục)')}}
+ if(!cur)cur={id:'s'+dep,url:base+'#j='+jsB64(Object.assign({},pub,{pos})),exp:dep+12*36e5,status:'ACTIVE'};
+ Object.assign(cur,{name:pub.name,to:I.to.n,toC:pub.to.c,dep,eta,back:pub.back,hide});JS.cur=cur;JS.near=false;JS.busy=false;JS.last=pos;jsSaveCur();
+ if(cur.owner)jsWatch();jsDraw();jsSend(jsText(cur),cur.url)}
+async function jsPush(pos,status){const cur=JS.cur;if(!cur||!cur.owner)return;try{const r=await jsApi({action:'trk_push',owner_token:cur.owner,pos,status});
+  if(r&&r.status&&r.status!=='ACTIVE'){cur.status=r.status;jsSaveCur();jsUnwatch()}JS.err=0}catch(_){if(++JS.err===3)toast('Mạng yếu – vị trí chưa gửi được, sẽ thử lại')}}
+function jsWatch(){if(!navigator.geolocation||JS.watch!=null)return;
+ JS.watch=navigator.geolocation.watchPosition(p=>{const pos={c:jsR5([p.coords.latitude,p.coords.longitude]),acc:Math.round(p.coords.accuracy||0),t:Date.now()};
+  const moved=JS.last?dist(JS.last.c,pos.c):1e9,dt=Date.now()-JS.lastPush;
+  if(JS.cur&&JS.cur.toC&&dist(pos.c,JS.cur.toC)<80&&!JS.near){JS.near=true;toast('Có vẻ bạn đã tới nơi – nhớ bấm “Đã tới nơi an toàn”')}
+  if(JS.cur&&JS.cur.hide&&dist(pos.c,JS.cur.hide)<300){JS.last=Object.assign({},pos,{home:1});if($('jsM')?.classList.contains('on'))jsDraw();return}
+  if(dt>=28000||(moved>60&&dt>=8000)){JS.lastPush=Date.now();JS.last=pos;jsPush(pos)}
+  if($('jsM')?.classList.contains('on'))jsDraw()},
+  e=>{if(e&&e.code===1){toast('Chưa có quyền vị trí – bật quyền vị trí cho trình duyệt rồi bấm “Tiếp tục gửi vị trí”');jsUnwatch();jsDraw()}},{enableHighAccuracy:true,maximumAge:10000,timeout:30000});
+ try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>JS.wl=l).catch(()=>{})}catch(_){}
+ jsBar()}
+function jsUnwatch(){if(JS.watch!=null){navigator.geolocation.clearWatch(JS.watch);JS.watch=null}try{JS.wl&&JS.wl.release()}catch(_){}JS.wl=null;jsBar()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&JS.watch!=null&&JS.cur&&JS.cur.owner&&navigator.wakeLock&&!JS.wl)navigator.wakeLock.request('screen').then(l=>JS.wl=l).catch(()=>{})});
+async function jsEnd(status){const cur=JS.cur;if(!cur)return;
+ if(cur.owner){let pos=status==='ARRIVED'?(await jsGps())||JS.last:null;if(pos&&(pos.home||(cur.hide&&dist(pos.c,cur.hide)<300)))pos=null;await jsPush(pos,status)}
+ cur.status=status;jsUnwatch();jsSaveCur();jsDraw();
+ if(status==='ARRIVED'){if(!cur.owner)jsSend(`✅ ${cur.name||'Mình'} đã tới ${cur.to} an toàn rồi nhé (${jsHM(Date.now())}).`);else toast('Đã báo người thân: bạn tới nơi an toàn ✓')}
+ else toast('Đã dừng chia sẻ vị trí')}
+function jsClick(e){const t=e.target;if(t===$('jsM')){jsClose();return}const b=t.closest('[data-js]');if(!b)return;const a=b.dataset.js;
+ if(a==='x')jsClose();else if(a==='create')jsCreate();else if(a==='send')jsSend(jsText(JS.cur),JS.cur.url);
+ else if(a==='copy'){navigator.clipboard?.writeText(JS.cur.url).then(()=>toast('Đã chép link'),()=>toast('Giữ ngón tay lên link để chép'))}
+ else if(a==='arrived')jsEnd('ARRIVED');else if(a==='stop')jsEnd('STOPPED');else if(a==='resume')jsWatch(),jsDraw();
+ else if(a==='new'){JS.cur=null;jsSaveCur();if(!JS.info)JS.info=jsInfoTrip();if(!JS.info){jsClose();toast('Chọn điểm đến trước đã');return}jsDraw()}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('jsM')?.classList.contains('on'))jsClose()});
+if(JS.cur&&JS.cur.owner)setTimeout(jsBar,0);
+window.JSHARE={open:jsOpen,info:jsInfoTrip};
 
 }
 </script>
@@ -1866,6 +1967,37 @@ body.dating .timebar .tag{display:none}
 .iv-st.mid{background:rgba(245,158,11,.16);color:light-dark(#b45309,#fcd34d)}
 .iv-st.no{background:rgba(148,163,184,.15)}
 .iv-jr{margin-top:8px;font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+/* ---------- CHIA SẺ HÀNH TRÌNH ---------- */
+.jbtn.jsh{margin-top:8px}.jbtn.jsh.on{background:var(--accbg);color:var(--acc-ink)}
+.jsm{position:fixed;inset:0;z-index:2100;background:rgba(6,8,12,.45);display:none;align-items:center;justify-content:center;padding:16px}
+.jsm.on{display:flex;animation:fadeIn .2s ease both}
+.jsc{width:min(420px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:var(--r3);box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+.jshd{display:flex;align-items:center;gap:12px;padding:16px 16px 12px;border-bottom:1px solid var(--line)}
+.jshd h3{margin:0;font-size:16px}.jshd p{margin:2px 0 0;font-size:12.5px;color:var(--mute)}
+.jsic{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;background:var(--accbg);font-size:20px}
+.jsx{margin-left:auto;width:34px;height:34px;flex:none;border:0;border-radius:50%;background:var(--hover);color:var(--ink);font-size:14px;cursor:pointer}
+.jsbd{padding:14px 16px 16px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.jsrt{padding:10px 12px;border-radius:var(--r2);background:var(--hover)}.jsrt b{display:block;font-size:14px}.jsrt small{color:var(--mute);font-size:12.5px}
+.jsf{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600}.jsf small{font-weight:400;color:var(--mute)}
+.jsf input{height:40px;border:1px solid var(--line);border-radius:var(--r1);background:var(--hover);color:var(--ink);padding:0 12px;font:inherit;font-weight:400;font-size:14px}
+.jsf input:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.jstg{display:flex;align-items:center;gap:10px;cursor:pointer;padding:4px 0}.jstg input{position:absolute;opacity:0;pointer-events:none}
+.jstg span{flex:1;min-width:0}.jstg b{display:block;font-size:13.5px}.jstg small{display:block;color:var(--mute);font-size:12px;line-height:1.35}
+.jstg i{width:40px;height:24px;flex:none;border-radius:12px;background:var(--line);position:relative;transition:background .2s}
+.jstg i::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s var(--ease)}
+.jstg input:checked+span+i{background:var(--acc)}.jstg input:checked+span+i::after{transform:translateX(16px)}
+.jstg input:focus-visible+span+i{outline:2px solid var(--acc);outline-offset:2px}.jstg.dis{opacity:.55;cursor:default}
+.jsbtn{min-height:42px;border:1px solid var(--line);border-radius:12px;background:var(--hover);color:var(--ink);font:inherit;font-weight:600;font-size:14px;cursor:pointer;padding:0 12px;flex:1}
+.jsbtn.pri{background:var(--acc);border-color:transparent;color:#fff}.jsbtn.ghost{background:none;color:var(--mute)}.jsbtn:disabled{opacity:.6}
+.jsrow{display:flex;gap:8px}
+.jsok{padding:9px 12px;border-radius:var(--r1);background:rgba(34,197,94,.14);color:light-dark(#15803d,#86efac);font-weight:600;font-size:13.5px}
+.jsst{font-size:12.5px;color:var(--mute);line-height:1.5}.jsst b{color:var(--ink)}
+.jsurl{font-size:12px;color:var(--mute);word-break:break-all;padding:8px 10px;border:1px dashed var(--line);border-radius:var(--r1);user-select:all}
+.jsnote{margin:2px 0 0;font-size:12px;color:var(--mute);line-height:1.45}
+.jsbar{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:1500;display:flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 12px;border:1px solid var(--line);border-radius:18px;background:var(--glass);color:var(--ink);font:inherit;font-size:12.5px;font-weight:600;box-shadow:var(--sh);cursor:pointer}
+.jsbar i{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.25)}.jsbar.off i{background:var(--warn);box-shadow:0 0 0 3px rgba(245,158,11,.25)}
+body.json .jsbar{display:none}
+@media (max-width:600px){.jsm{align-items:flex-end;padding:0}.jsc{width:100%;border-radius:var(--r3) var(--r3) 0 0;max-height:92dvh;padding-bottom:env(safe-area-inset-bottom)}}
 /* tim chạy dọc B → C và tim đập ở điểm hẹn */
 .dm-hrun{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;display:grid;place-items:center;border-radius:50%;box-shadow:0 0 12px rgba(232,62,145,.75);pointer-events:none}
 .dm-hrun svg{width:20px;height:20px;fill:#fff;stroke:#E83E91;stroke-width:2}
@@ -2211,7 +2343,7 @@ function jrHTML(){const j=journey();const C=Cv();const f=x=>x?`${x.min} phút ·
  <li class="lg bc"><span><b>B → C · Cùng đi đến điểm hẹn</b><small>${C?f(j&&j.bc):'chưa chọn điểm hẹn'}</small></span></li>
  <li class="jp c"><i>C</i><span><b>${C?esc(C.n):'Chưa chọn điểm hẹn'}</b><small>${C?CAT[C.k][0]+' · '+esc(priceTxt(C)):'Quay chọn quán hoặc chọn từ danh sách bên dưới'}</small></span></li></ol>
  ${j&&j.tot?`<div class="dm-tot"><span>Tổng hành trình</span><b>${j.tot.min} phút · ${j.tot.km.toFixed(1).replace('.',',')} km</b></div>`:''}
- <div class="dm-acts">${C?`<button class="dm-btn pri full" data-dm="appt">${svg('cal')}Tạo lịch hẹn ♡</button>`:''}<button class="dm-btn${C?'':' pri full'}" data-dm="spin">🎰 ${C?'Đổi điểm hẹn':'Quay chọn điểm hẹn'}</button><button class="dm-btn" data-dm="suggest">Gợi ý C gần B</button>${C?`<button class="dm-btn" data-dm="picked">${DM.picked?'↺ Chưa đón':'✓ Đã đón người ấy'}</button><button class="dm-btn" data-dm="track">${RT.watch?'■ Dừng GPS':'📍 Theo dõi GPS'}</button>`:''}</div>`;
+ <div class="dm-acts">${C?`<button class="dm-btn pri full" data-dm="appt">${svg('cal')}Tạo lịch hẹn ♡</button>`:''}<button class="dm-btn${C?'':' pri full'}" data-dm="spin">🎰 ${C?'Đổi điểm hẹn':'Quay chọn điểm hẹn'}</button><button class="dm-btn" data-dm="suggest">Gợi ý C gần B</button>${C?`<button class="dm-btn" data-dm="picked">${DM.picked?'↺ Chưa đón':'✓ Đã đón người ấy'}</button><button class="dm-btn" data-dm="track">${RT.watch?'■ Dừng GPS':'📍 Theo dõi GPS'}</button><button class="dm-btn" data-dm="jshare">📤 Báo người thân</button>`:''}</div>`;
  if(RT.sugg.length)h+=`<div class="dm-alt">${RT.sugg.map(s=>`<button data-dm="setc" data-id="${s.id}" aria-pressed="${C&&C.id===s.id}" title="${esc(s.n)}"><span>${esc(s.n)}</span><small>B → C ${s.min}′ · ${s.km.toFixed(1).replace('.',',')} km${s.real?'':' (ước)'}</small></button>`).join('')}</div>`;
  {const x=ivList()[0];if(x&&C)h+=`<div class="iv-jr">💌 Lời mời gửi ${esc(x.rn||'người ấy')}: ${ivChip(x)}</div>`}
  h+=`<div class="dm-lgd"><span><i style="background:${CAB}"></i>A → B · Đi đón người ấy</span><span><i style="background:${CB}"></i>B → C · Cùng đi đến điểm hẹn</span></div>`;
@@ -2647,6 +2779,8 @@ document.addEventListener('click',e=>{
  case 'suggest':suggestDest();break;
  case 'setc':setDest(ds.id);PDP.toast('Điểm hẹn (C): '+BYID[ds.id].n);break;
  case 'picked':setPicked(!DM.picked);break;
+ case 'jshare':{const j=journey(),C=Cv(),G=RT.planR&&RT.planR.legsG;if(!C||!window.JSHARE)break;const tot=j&&j.tot;
+  JSHARE.open({who:'date',from:{n:DM.A.n,c:DM.A.c},via:{n:'Đón người ấy'},to:{n:C.n,c:C.c,sub:CAT[C.k][0]},g:G?[].concat(...G.slice(0,2)):[DM.A.c,C.c],km:tot?tot.km:PDP.dist(DM.A.c,C.c)/1000*1.35,min:tot?tot.min:15});break}
  case 'track':RT.watch!=null?(stopTrack(),refresh(),drawMap()):startTrack();break;
  case 'appt':openAppt();break;
  case 'rpclose':rpClose();break;
