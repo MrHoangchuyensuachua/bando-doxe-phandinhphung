@@ -9,6 +9,13 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-15 17:41 · Hoàng
+- [Bản nháp] Màu theo "Đi với ai": Gia đình đổi cả giao diện sang xanh lá, Bạn bè sang cam pha vàng; Hẹn hò và Một mình giữ màu cũ.
+- Hẹn hò: từ khi bấm Hẹn hò, mỗi lần bấm tiếp sẽ có chùm tim hồng bay lên rồi mờ dần (1,2 giây); tắt khi đã hiện hành trình.
+- Một mình: sau khi chọn điểm xuất phát có nút "Nếu buồn khi đi 1 mình, hãy để tôi giúp bạn !" → hiện ngẫu nhiên 1 trong 4 người đề xuất (dữ liệu mẫu, chưa phải người dùng thật) → "Gửi lời mời tới người ấy" → sau 2 giây báo ngẫu nhiên đồng ý/chê; nếu đồng ý thì đặt vị trí người ấy trong bán kính 1 km và chuyển sang Hẹn hò, tới bước chọn món.
+- Thông báo trong issue gọi Kniusocute là "Kniucute" (thẻ @kniuuu giữ nguyên).
+
+
 ## 2026-12-15 15:06 · Hoàng
 - [Bản nháp] Sắp lại bố cục cho màn hình nhỏ, không đổi chữ hay dữ liệu nào.
 - Laptop nhỏ (1024–1400 px): thanh chọn giờ nằm gọn giữa bảng trái và nút phóng to, không còn đè "Chú giải"; "Chú giải" chuyển lên góc trên phải; bảng trái dài theo chiều cao màn hình; thanh nút trên cùng gọn hơn, mép bị che có mũi tên mờ và cuộn chuột để kéo ngang.
