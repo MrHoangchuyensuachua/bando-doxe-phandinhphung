@@ -9,6 +9,12 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-15 15:06 · Hoàng
+- [Bản nháp] Sắp lại bố cục cho màn hình nhỏ, không đổi chữ hay dữ liệu nào.
+- Laptop nhỏ (1024–1400 px): thanh chọn giờ nằm gọn giữa bảng trái và nút phóng to, không còn đè "Chú giải"; "Chú giải" chuyển lên góc trên phải; bảng trái dài theo chiều cao màn hình; thanh nút trên cùng gọn hơn, mép bị che có mũi tên mờ và cuộn chuột để kéo ngang.
+- Điện thoại: thanh kéo giờ nằm riêng một hàng rộng hết màn, hiện lại nhãn "giờ cao điểm"; thanh nút trên cùng có mũi tên báo còn nút bên cạnh.
+- Điện thoại xoay ngang: ô tìm kiếm và thanh nút chung một hàng, thanh giờ một dòng, các nút bản đồ xếp ngang nên không còn đè lên nhau.
+
 ## 2026-12-15 14:37 · Hoàng
 - [Bản nháp] Sửa lỗi theo báo cáo kiểm thử: đổi tab khi bảng "Hôm nay Chơi zì" đang mở không còn làm mất ghim/kẹt giao diện; rời tab hoặc bấm "Hiện lại mọi địa điểm" là thoát hẳn Hành trình.
 - Thông báo nổi lên trên mọi bảng; bấm "Tìm địa điểm phù hợp" khi chưa chọn điểm xuất phát thì dòng đó báo đỏ. Phím Esc đóng vòng quay, popup đoạn đường, bảng bên phải.

@@ -890,6 +890,7 @@ const zoomRoad=n=>flyB(L.latLngBounds(P.filter(p=>p.road===n).flatMap(p=>p.pts))
 const CHIPS=[['tong','Tổng quan','area','#46505a'],['hh','Hẹn hò ♡','heart','#ec4899'],['duoc','Được đỗ','P','#17803d'],['cam','Cấm đỗ','ban','#c8231b'],['bai','Bãi đỗ','P','#0b5cad'],['nl','Xăng & sạc','fuel','#d26a00'],['dd','Địa điểm','star','#7b3fd0'],['ks','Khảo sát đoạn','road','#0b5cad']];
 const CGRP={duoc:1,bai:1,ks:1};$('chips').innerHTML=CHIPS.map(([k,v,i,c])=>(CGRP[k]?'<span class="csep" aria-hidden="true"></span>':'')+`<button class="chip" data-v="${k}" aria-pressed="${k===VIEW}" style="--c:${c}"><svg viewBox="0 0 24 24">${ICON[i].replace(/#fff/g,'currentColor')}</svg>${v}</button>`).join('');
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||!b.dataset.v)return;resetModes();setView(b.dataset.v)});
+(function(){const c=$('chips');const f=()=>{const m=c.scrollWidth-c.clientWidth;c.classList.toggle('fl',c.scrollLeft>4);c.classList.toggle('fr',m-c.scrollLeft>4)};c.addEventListener('scroll',f,{passive:true});addEventListener('resize',f);c.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&c.scrollWidth>c.clientWidth){c.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});if(window.ResizeObserver)new ResizeObserver(f).observe(c);setTimeout(f,0)})();
 /* Đổi tab = dọn mọi chế độ đang mở (bảng Hôm nay Chơi zì, vòng quay, hành trình, popup) */
 function resetModes(){try{map.closePopup()}catch(_){}const tr=$('trip');if(tr&&tr.classList.contains('on')){const x=$('tClose');try{x&&x.click()}catch(_){}tr.classList.remove('on');document.body.classList.remove('tripon')}closeSlot();
  if(window.TRIPMODE||(typeof TR!=='undefined'&&TR.cur))exitTrip();}
@@ -1851,6 +1852,53 @@ body.dating .timebar .tag{display:none}
 .tacts{display:flex;flex-wrap:wrap;gap:8px!important}
 .tacts button{height:38px!important;min-height:38px!important;margin:0!important;display:inline-flex;align-items:center;justify-content:center}
 @media(prefers-reduced-motion:reduce){.slotc .shic,.dm-hrun svg,.dm-beat svg,.ap-hearts{animation:none!important}}
+/* ======================= MÀN NHỎ (báo cáo kiểm thử L08, L15, L17) =======================
+   Chỉ sắp lại vị trí, kích thước; không đổi chữ hay dữ liệu */
+/* thanh nút trên cùng: mờ dần và có mũi tên ở mép còn nút bị che, để biết kéo ngang được */
+.chips::before,.chips::after{position:sticky;flex:0 0 30px;align-self:stretch;z-index:2;pointer-events:none;opacity:0;transition:opacity .2s;display:flex;align-items:center;font-size:22px;line-height:1;color:var(--mute)}
+.chips::before{content:"‹";left:0;margin-right:-30px;justify-content:flex-start;padding-left:3px;background:linear-gradient(to right,var(--bg) 40%,transparent)}
+.chips::after{content:"›";right:0;margin-left:-30px;justify-content:flex-end;padding-right:3px;background:linear-gradient(to left,var(--bg) 40%,transparent)}
+.chips.fl::before,.chips.fr::after{opacity:1}
+/* laptop màn nhỏ */
+@media(min-width:861px) and (max-width:1400px){
+ .chip{padding:0 8px 0 6px!important;font-size:12.5px!important}
+ .csep{margin:0 2px!important}
+ .timebar{left:452px;right:72px;width:auto;min-width:0;max-width:600px;margin:0 auto;transform:none;gap:8px}
+ body.sheetoff .timebar{left:100px}
+ .legend{top:72px;bottom:auto!important;right:12px}
+ body.rp-on .legend{display:none}
+}
+@media(min-width:861px) and (max-height:860px){
+ .panel{max-height:calc(100vh - 170px)}
+}
+/* điện thoại: thanh chọn giờ nằm riêng một hàng, rộng hết bề ngang */
+@media(max-width:860px){
+ .timebar{flex-wrap:wrap;height:auto;row-gap:0;padding:6px 10px 2px 12px}
+ .timebar #tslider{order:9;flex:1 0 100%;height:30px;margin:0}
+ .timebar .tag{display:block;flex:1 1 0;width:auto;min-width:0;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .timebar .nowbtn{margin-left:auto}
+ body.tools:not(.sheetoff) .mapctl,body.tools .layers,body.tools .layers.shift{bottom:calc(46vh + 106px)}
+ body.tools.sheetoff .mapctl,body.tools.sheetoff .layers{bottom:152px}
+ body.tools:not(.sheetoff) .tripfab{bottom:calc(46vh + 108px)}
+ body.tools.sheetoff .tripfab{bottom:152px}
+}
+/* điện thoại xoay ngang */
+@media(max-width:860px) and (max-height:500px) and (orientation:landscape){
+ .search{top:8px;right:auto;width:calc(46% - 16px);height:44px}
+ .chips{top:8px;left:46%;right:10px;height:44px}
+ .toolsbtn,body.tools .toolsbtn{top:60px}
+ .panel,body.dating .panel{height:46vh}
+ .timebar,body.dating .timebar{flex-wrap:nowrap;height:46px;padding:4px 8px 4px 12px;bottom:calc(46vh + 8px)}
+ .timebar #tslider{order:0;flex:1 1 auto;height:30px}
+ body.sheetoff .timebar,body.dating.sheetoff .timebar{bottom:54px}
+ .mapctl{flex-direction:row;align-items:flex-end}
+ .lyr{width:48px;height:48px}
+ body.tools:not(.sheetoff) .mapctl,body.tools .layers,body.tools .layers.shift,body.dating .mapctl,body.dating .layers,body.dating .layers.shift{bottom:calc(46vh + 60px)}
+ body.tools.sheetoff .mapctl,body.tools.sheetoff .layers,body.dating.sheetoff .mapctl,body.dating.sheetoff .layers{bottom:106px}
+ .tripfab{height:44px}
+ body.tools:not(.sheetoff) .tripfab{bottom:calc(46vh + 60px)}
+ body.tools.sheetoff .tripfab{bottom:106px}
+}
 </style>
 
 <script>
