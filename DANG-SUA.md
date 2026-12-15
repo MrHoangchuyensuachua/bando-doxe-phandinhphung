@@ -1,6 +1,9 @@
 # Trạng thái sửa bản đồ
 
-Trạng thái: TRỐNG
+Trạng thái: ĐANG SỬA
+Người sửa: Kniusocute
+Bắt đầu: 2026-12-15 23:10
+Đang sửa phần: thiết kế lại nút Hôm nay chơi gì (theo màu chế độ Đi với ai)
 
 <!--
 Khi bắt đầu sửa, thay khối trên bằng:
