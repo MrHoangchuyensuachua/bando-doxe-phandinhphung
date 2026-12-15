@@ -1,9 +1,6 @@
 # Trạng thái sửa bản đồ
 
-Trạng thái: ĐANG SỬA
-Người sửa: Kniusocute
-Bắt đầu: 2026-12-15 22:58
-Đang sửa phần: tái cấu trúc giao diện điện thoại (bỏ thanh tab trên, nút Lớp, chip giờ, chuyển nút Hôm nay chơi gì vào màn quay)
+Trạng thái: TRỐNG
 
 <!--
 Khi bắt đầu sửa, thay khối trên bằng:
