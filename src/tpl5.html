@@ -2358,7 +2358,7 @@ function onChoose(v){if(!active())return false;const T=PDP.TR;
  b.addEventListener('click',e=>{e.stopPropagation();if(rpOpen()&&!RPN.dataset.kind){const x=$('tClose');x?x.click():rpClose();return}if(active())openSpin();else{delete RPN.dataset.kind;PDP.openTrip()}})})();
 
 /* ---------- API cho ứng dụng gốc ---------- */
-window.DATING={hasRoute:()=>!!(entered&&Cv()&&hasB()),syncWho,render(){if(active()&&entered){refresh();drawMap()}},onView(v){if(v==='hh'){const sp=!entered&&!RT.noSpin&&!rpOpen();RT.noSpin=false;enter();if(sp)setTimeout(openSpin,60)}else leave()},onChoose};
+window.DATING={hasRoute:()=>!!(entered&&Cv()&&hasB()),syncWho,clearPts(){DM.A=null;DM.B=null;DM.plan.stops=[];save();cancelPick();[DL,RL,PL,IL].forEach(g=>g.clearLayers())},render(){if(active()&&entered){refresh();drawMap()}},onView(v){if(v==='hh'){const sp=!entered&&!RT.noSpin&&!rpOpen();RT.noSpin=false;enter();if(sp)setTimeout(openSpin,60)}else leave()},onChoose};
 function readHash(){const m=location.hash.match(/^#hen=([A-Za-z0-9_-]+)/);if(!m)return;try{const p=b64d(m[1]);if(!p||!Array.isArray(p.s))throw 0;RT.inbox=p;RT.votes=[];RT.alts=[];RT.shareURL='';DM.tab='share';if(p.d!=null)PDP.setDay(p.d);if(p.t!=null)PDP.setT(p.t);if(active())refresh();else{RT.noSpin=true;PDP.setView('hh')}}catch(_){PDP.toast('Link mời không hợp lệ')}}
 window.addEventListener('hashchange',readHash);
 if(active())enter();readHash();

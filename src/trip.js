@@ -102,6 +102,8 @@ function setTripMode(on){window.TRIPMODE=!!on;document.body.classList.toggle('tr
  for(const k in show)(show[k]&&!on)?grp[k].addTo(map):grp[k].remove();if(typeof venSync==='function')venSync();
  const b=$('tripExit');if(b)b.hidden=!on;whoTheme()}
 function exitTrip(){closeTrip();closeSlot();TR.cur=null;TR.journey=false;TR.route=null;TRIPL.clearLayers();setTripMode(false);if(DESTI!=null&&VIEW==='dd')destBox();else render()}
+/* 16/12: đổi “Đi với ai?” = chọn mới hoàn toàn: xoá mọi điểm đã chọn trên bản đồ của lựa chọn trước */
+function resetPts(){const had=!!TR.cur;closeSlot();TR.pick=null;TR.pickN='';TR.pickSaved=false;TR.partner=null;TR.partnerN='';TR.corridor=null;TR.scope='pick';TR.sets=[];TR.si=0;TR.respin=1;TR.cur=null;TR.legFrom=null;TR.legFromN=null;TR.route=null;TR.journey=false;TR.next=null;TR.pool=null;TRIPL.clearLayers();if(window.DATING&&window.DATING.clearPts)window.DATING.clearPts();if(had)render()}
 function openTrip(){setTripMode(true);const o=$('trip');o.innerHTML=tripHTML();o.classList.add('on');document.body.classList.add('tripon');whoTheme()}
 function closeTrip(){$('trip').classList.remove('on');document.body.classList.remove('tripon')}
 function score(v,from){let s=(xHit(v,'dish')||xHit(v,'cu')?.8:0)+(xHit(v,'sp')||xHit(v,'st')?.4:0)+(v.r||3.5)*1.2+Math.log10((v.rc||0)+1)*.9-tKm(from,v.c)*.18;
@@ -282,9 +284,9 @@ document.addEventListener('click',async e=>{const t=e.target;
  if(t.closest('#sLever')){const lv=t.closest('#sLever');if(lv.disabled||!TR.respin){toast('Đã hết lượt quay');return}doRespin();return}
  if(t.closest('#sClose')){closeSlot();if(!TR.cur)setTripMode(false);return}
  const ot=t.closest('[data-other]');if(ot){const nm=ot.dataset.other,inp=document.querySelector(`.tother[data-xname="${nm}"]`);const on=inp.hidden;inp.hidden=!on;ot.setAttribute('aria-pressed',on);TR.xo[nm]=on;if(on)inp.focus();else{TR.x[nm]='';inp.value=''}return}
- const ch=t.closest('.tchips button');if(ch&&ch.parentElement.dataset.name!=='nextk'){const row=ch.parentElement,nm=row.dataset.name,multi=row.dataset.multi==='1';let v=ch.dataset.v;if(nm==='pmax')v=+v;
+ const ch=t.closest('.tchips button');if(ch&&ch.parentElement.dataset.name!=='nextk'){const row=ch.parentElement,nm=row.dataset.name,multi=row.dataset.multi==='1';let v=ch.dataset.v;if(nm==='pmax')v=+v;const prevWho=TR.who;
   if(multi){const a=TR[nm];const j=a.indexOf(v);j<0?a.push(v):a.splice(j,1)}else{TR[nm]=v;if(nm==='first'){TR.st=[];TR.sp=[];TR.pmax=0;TR.x={};TR.xo={}}}
-  if(nm==='who'&&v!=='solo'){TR.mate=null;TR.mateTok=(TR.mateTok||0)+1}if(nm==='first'||nm==='who'){$('trip').innerHTML=tripHTML();whoTheme()}else row.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',multi?TR[nm].includes(nm==='pmax'?+b.dataset.v:b.dataset.v):String(TR[nm])===b.dataset.v));return}
+  if(nm==='who'&&v!=='solo'){TR.mate=null;TR.mateTok=(TR.mateTok||0)+1}if(nm==='who'&&v!==prevWho)resetPts();if(nm==='first'||nm==='who'){$('trip').innerHTML=tripHTML();whoTheme()}else row.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',multi?TR[nm].includes(nm==='pmax'?+b.dataset.v:b.dataset.v):String(TR[nm])===b.dataset.v));return}
  const nb=t.closest('[data-n]');if(nb&&t.closest('.tnum')){TR.n=Math.max(1,Math.min(30,TR.n+ +nb.dataset.n));$('trip').innerHTML=tripHTML();return}
  if(t.closest('#tRen')){const n=$('tRenN').value.trim();if(!n){toast('Nhập tên');return}svRename(TR.pick,n);TR.pickN=n;$('trip').innerHTML=tripHTML();drawTripPins();toast('Đã lưu tên: '+n);return}
  const svp=t.closest('[data-svp]');if(svp){const p=svLoad()[+svp.dataset.svp];if(p){TR.pick=p.c;TR.pickN=p.n;TR.pickSaved=false;if(TR.partner){const R=await osrm(p.c,TR.partner);TR.corridor=R.g}$('trip').innerHTML=tripHTML();drawTripPins();map.panTo(p.c);toast('Đã chọn: '+p.n)}return}
