@@ -1,6 +1,9 @@
 # Trạng thái sửa bản đồ
 
-Trạng thái: TRỐNG
+Trạng thái: ĐANG SỬA
+Người sửa: Hoàng
+Bắt đầu: 2026-12-16 09:50
+Đang sửa phần: dời nút Chơi zì xuống, địa điểm hiện từ zoom 1000%
 
 <!--
 Khi bắt đầu sửa, thay khối trên bằng:
