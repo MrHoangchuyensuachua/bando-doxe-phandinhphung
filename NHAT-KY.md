@@ -9,6 +9,13 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-16 09:00 · Hoàng
+- [Bản nháp] Bảng Chơi zì có mục "Thời gian đi chơi" trên cùng (ngày, giờ, phút theo nấc 5 phút); chọn xong thì thanh giờ của bản đồ và số chỗ đỗ ước tính đổi theo giờ đó.
+- Nút nổi "Hôm nay Chơi zì" làm theo kiểu nút của Kniusocute tối 15/12 (màu theo "Đi với ai", ánh sáng lướt, lấp lánh, mũi tên), thêm vầng sáng nhấp nháy, giữ lửa; dời lên phía trên gần giữa bản đồ (màn dưới 1180px thì nằm giữa). Chỉ máy tính.
+- Cần quay luôn màu đỏ dù chọn đi với ai; vòng quay kéo dài 3 giây.
+- Địa điểm theo mức zoom: dưới 400% ẩn hết; 400% đến dưới 500% chỉ hiện chấm vị trí trong 2 km quanh chỗ phóng to; từ 500% hiện rõ biểu tượng và tên trong 1,5 km. Thay mốc 150% hôm trước.
+- Tổng quan ẩn hẳn bảng trái (cả mũi tên và chú thích); bấm vào đường hay địa điểm thì bảng mới hiện.
+
 ## 2026-12-16 08:25 · Hoàng
 - [Bản nháp] Máy tính: mở web ở mức zoom 100% (bản đồ toàn phường), không hiện địa điểm nào. Thêm ô hiện % zoom cạnh nút +/−; mỗi nấc +/− gấp đôi/giảm nửa, lăn chuột thì nấc nhỏ hơn.
 - Từ 150% trở lên mới hiện địa điểm: trong bán kính 2 km quanh chỗ phóng to (chỗ con trỏ chuột khi lăn, chỗ bấm đúp, hoặc giữa màn) hiện rõ biểu tượng + tên (tên chồng nhau thì ẩn bớt); ngoài 2 km chỉ còn chấm nhỏ bằng 30%. Thu nhỏ dưới 150% thì ẩn lại.
