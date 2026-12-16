@@ -1,6 +1,9 @@
 # Trạng thái sửa bản đồ
 
-Trạng thái: TRỐNG
+Trạng thái: ĐANG SỬA
+Người sửa: Hoàng
+Bắt đầu: 2026-12-16 14:20
+Đang sửa phần: Thư mời Hẹn hò bên người nhận
 
 <!--
 Khi bắt đầu sửa, thay khối trên bằng:
