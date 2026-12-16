@@ -9,6 +9,10 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-16 09:50 · Hoàng
+- [Bản nháp] Dời nút "Hôm nay Chơi zì" xuống thấp hơn và sang phải (khoảng 1/3 chiều cao màn hình).
+- [Bản nháp] Địa điểm chỉ hiện từ mức zoom 1000%, trong bán kính 2 km quanh chỗ phóng to; dưới 1000% ẩn hết (bỏ mốc 400%/500%).
+
 ## 2026-12-16 09:45 · Hoàng
 - [Bản nháp] Vầng sáng quanh nút "Hôm nay Chơi zì" sáng và rộng hơn, nhấp nháy liên tục (cả khi máy tắt hiệu ứng động). Vị trí nút giữ như bản 09:00 (phía trên, gần giữa bản đồ).
 
