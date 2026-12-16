@@ -1,6 +1,9 @@
 # Trạng thái sửa bản đồ
 
-Trạng thái: TRỐNG
+Trạng thái: ĐANG SỬA
+Người sửa: Hoàng
+Bắt đầu: 2026-12-16 10:40
+Đang sửa phần: Nút nổi Hôm nay Chơi zì (2 dấu hỏi lắc lư)
 
 <!--
 Khi bắt đầu sửa, thay khối trên bằng:
