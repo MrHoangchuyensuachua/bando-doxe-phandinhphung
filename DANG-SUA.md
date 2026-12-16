@@ -1,6 +1,9 @@
 # Trạng thái sửa bản đồ
 
-Trạng thái: TRỐNG
+Trạng thái: ĐANG SỬA
+Người sửa: Hoàng
+Bắt đầu: 2026-12-16 15:16
+Đang sửa phần: Khung Hôm nay Chơi zì: điểm xuất phát lên đầu, Chi phí/người
 
 <!--
 Khi bắt đầu sửa, thay khối trên bằng:
