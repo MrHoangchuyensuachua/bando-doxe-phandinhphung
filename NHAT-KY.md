@@ -9,6 +9,9 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-16 14:55 · Hoàng
+- [Bản nháp] Rà soát toàn bộ thao tác: chuyển tab/chế độ/ô tìm kiếm/nút Chơi zì/nút Thoát Hẹn hò giờ dọn sạch chế độ cũ (popup, khung chọn điểm, chế độ chạm bản đồ, ghim chuyến đi). Sửa ghim xuất phát/đón nằm chồng dưới ghim A/B, ghim số 1/2/3 còn lại sau khi người nhận chọn quán, hiệu ứng tim chạy ở mọi tab, nút Chơi zì phát sáng vẽ lại liên tục gây lag.
+
 ## 2026-12-16 14:37 · Hoàng
 - [Bản nháp] Thư mời Hẹn hò bên người nhận: quán chỉ hiện khi zoom từ 1000%, trong 1 km quanh chỗ phóng to; A · Người đón bạn / B · Bạn; bảng thư mời gọn, 2 kiểu (thiệp, thư tình) chọn ngẫu nhiên theo link, có lí do rủ đi chơi; sửa được điểm đón hoặc bỏ đón (gặp nhau ở quán); nút "Hãy gợi ý cho tôi" ✦; sau khi chọn quán hỏi "Bạn muốn cùng người ấy làm gì sau đó?" rồi quay tiếp; "Gửi phản hồi tới người ấy" mở bảng tại chỗ (địa điểm, thời gian, tên buổi hẹn, Phản hồi người ấy, Gửi thư phản hồi, Thêm vào Lịch trên điện thoại của bạn).
 
