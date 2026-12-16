@@ -1206,7 +1206,7 @@ async function hqShare(u){try{if(navigator.share&&isMobile()){await navigator.sh
  try{await navigator.clipboard.writeText(HQ_T+': '+u);toast('Đã sao chép thư mời – dán gửi người ấy nhé')}catch(_){const i=$('tHqU');if(i){const d=i.closest('details');if(d)d.open=true;i.select();toast('Chọn sẵn link rồi, bấm sao chép nhé')}}}
 async function hqRead(){const m=location.hash.match(/^#hq=([A-Za-z0-9_-]+)/),n=location.hash.match(/^#h=(1~[^#]+)/);if(!m&&!n)return;let p;try{p=n?hqP(n[1]):hqD(m[1])}catch(_){p=null}if(!p){toast('Link thư mời bị lỗi');return}
  if(!p||!Array.isArray(p.A)||!Array.isArray(p.B))return;resetPts();
- Object.assign(TR,{who:'date',role:'recv',pick:p.A,pickN:p.An||'Điểm xuất phát',partner:p.B,partnerN:p.Bn||'Điểm đón',first:p.f||'food',cu:p.cu||[],pmax:p.pm||0,st:p.st||[],avoidS:p.av||[],avoidSX:p.ax||'',avoid:[],dish:[],scope:p.sc||'pick',x:{},xo:{},sendURL:''});
+ Object.assign(TR,{who:'date',role:'recv',pick:p.A,pickN:p.An||'Điểm xuất phát',partner:p.B,partnerN:p.Bn==='Nhà người ấy'?'Nhà bạn':(p.Bn||'Điểm đón'),nk:null,first:p.f||'food',cu:p.cu||[],pmax:p.pm||0,st:p.st||[],avoidS:p.av||[],avoidSX:p.ax||'',avoid:[],dish:[],scope:p.sc||'pick',x:{},xo:{},sendURL:''});
  if(p.w&&p.w.d){TR.when=p.w;whenApply()}if(window.DATING&&window.DATING.setAB)window.DATING.setAB(TR.pick,TR.pickN,TR.partner,TR.partnerN);
  openTrip();drawTripPins();fitTrip([TR.pick,TR.partner]);const R=await osrm(TR.pick,TR.partner);TR.corridor=R.g}
 function hqHTML(){const f=TR.first,w=TR.when;const row=(t,v)=>`<div><dt>${t}</dt><dd>${v}</dd></div>`;
@@ -1232,7 +1232,7 @@ function rvHTML(){const f=TR.first,w=TR.when,th=rvTh(),done=rvDone(),P=TR.partne
  const what=[{food:'Đi ăn',cafe:'Đi cà phê',fun:'Đi chơi'}[f],f==='food'&&TR.cu.length?TR.cu.map(c=>CUN[c]).join(', '):f!=='food'&&TR.st.length?TR.st.map(x=>({cinema:'Xem phim',park:'Đi dạo'})[x]||x).join(', '):'',pr?pr+'/người':''].filter(Boolean).join(' · ');
  const row=(ic,t,v)=>`<div class="rvr"><dt><i aria-hidden="true">${ic}</i>${t}</dt><dd>${v}</dd></div>`;
  const pick=`<b>${P?esc(TR.partnerN||'Điểm đón'):'Gặp nhau ở quán'}</b><span class="rved"><button type="button" id="tPartner">${P?'Đổi chỗ đón':'Nhờ người ấy đón'}</button>${P?'<button type="button" id="tPartnerX">Không cần đón</button>':''}</span><div class="tsearch rvq"><input id="tPartnerQ" data-for="partner" autocomplete="off" placeholder="Hoặc nhập địa chỉ đón bạn"><div class="tsug" hidden></div></div>`;
- const NX=f==='food'?[['cafe','☕ Cà phê'],['fun','🎡 Vui chơi']]:f==='cafe'?[['food','🍽️ Ăn uống'],['fun','🎡 Vui chơi']]:[['food','🍽️ Ăn uống'],['cafe','☕ Cà phê']];
+ const k=TR.nk||f;const NX=k==='food'?[['cafe','☕ Cà phê'],['fun','🎡 Vui chơi']]:k==='cafe'?[['food','🍽️ Ăn uống'],['fun','🎡 Vui chơi']]:[['food','🍽️ Ăn uống'],['cafe','☕ Cà phê']];
  const trip=`<span>${esc(what)}</span>${done?`<div class="rvit" id="rvIt">${window.DATING.rvItin()}</div><div class="rvnx"><p>Bạn muốn cùng người ấy làm gì sau đó?</p><div class="rvnb">${NX.map(([k,t])=>`<button type="button" data-rvn="${k}">${t}</button>`).join('')}</div></div>`:''}`;
  const more=f==='food'?chipRow('dish',['Lẩu','Nướng','Hải sản','Gà','Bò','Dê','Cá','Phở','Bún/miến','Cơm/món Việt','Buffet','Pizza/mì Ý','Sushi','Ăn vặt'].map(x=>[x,x]),TR.dish,1):f==='cafe'?chipRow('pmax',[[1,'Dưới 50k'],[2,'Dưới 100k'],[0,'Không giới hạn']],TR.pmax,0):'';
  const opts=`${more?`<div class="rvs"><h5>Lựa chọn ${f==='food'?'món ăn ':''}nâng cao <small>(nếu có)</small></h5>${more}</div>`:''}${f==='food'?`<div class="rvs"><h5>Bạn không ăn được</h5>${chipRow('avoid',AVL,TR.avoid,1)}</div>`:''}`;
@@ -1455,7 +1455,7 @@ document.addEventListener('click',async e=>{const t=e.target;
  if(t.closest('#sGo')||(t.closest('#sLever')&&!TR.sets[TR.si]?._shown)){if(TR.sets[TR.si])TR.sets[TR.si]._shown=1;spinView('spin');return}
  if(t.closest('#sLever')){const lv=t.closest('#sLever');if(lv.disabled||!TR.respin){toast('Đã hết lượt quay');return}doRespin();return}
  if(t.closest('#sClose')){closeSlot();if(TR.who==='date'&&TR.role==='recv'){TR.next=null;openTrip();return}if(!TR.cur)setTripMode(false);return}
- const rvn=t.closest('[data-rvn]');if(rvn){if(!TR.cur)return;closeTrip();startNext(rvn.dataset.rvn);return}
+ const rvn=t.closest('[data-rvn]');if(rvn){if(!TR.cur)return;TR.nk=rvn.dataset.rvn;closeTrip();startNext(rvn.dataset.rvn);return}
  const ot=t.closest('[data-other]');if(ot){const nm=ot.dataset.other,inp=document.querySelector(`.tother[data-xname="${nm}"]`);const on=inp.hidden;inp.hidden=!on;ot.setAttribute('aria-pressed',on);TR.xo[nm]=on;if(on)inp.focus();else{TR.x[nm]='';inp.value=''}return}
  const ch=t.closest('.tchips button');if(ch&&ch.parentElement.dataset.name!=='nextk'){const row=ch.parentElement,nm=row.dataset.name,multi=row.dataset.multi==='1';let v=ch.dataset.v;if(nm==='pmax')v=+v;const prevWho=TR.who;
   if(multi){const a=TR[nm];const j=a.indexOf(v);j<0?a.push(v):a.splice(j,1)}else{TR[nm]=v;if(nm==='first'){TR.st=[];TR.sp=[];TR.pmax=0;TR.x={};TR.xo={}}}
@@ -2484,7 +2484,7 @@ function jrHTML(){const j=journey();const C=Cv();const f=x=>x?`${x.min} phút ·
  <li class="lg bc"><span><b>B → C · Cùng đi đến điểm hẹn</b><small>${C?f(j&&j.bc):'chưa chọn điểm hẹn'}</small></span></li>
  <li class="jp c"><i>C</i><span><b>${C?esc(C.n):'Chưa chọn điểm hẹn'}</b><small>${C?CAT[C.k][0]+' · '+esc(priceTxt(C)):'Quay chọn quán hoặc chọn từ danh sách bên dưới'}</small></span></li></ol>
  ${j&&j.tot?`<div class="dm-tot"><span>Tổng hành trình</span><b>${j.tot.min} phút · ${j.tot.km.toFixed(1).replace('.',',')} km</b></div>`:''}
- <div class="dm-acts">${C?`<button class="dm-btn pri full" data-dm="appt">${svg('cal')}Tạo lịch hẹn ♡</button>`:''}<button class="dm-btn${C?'':' pri full'}" data-dm="spin">🎰 ${C?'Đổi điểm hẹn':'Quay chọn điểm hẹn'}</button><button class="dm-btn" data-dm="suggest">Gợi ý C gần B</button>${C?`<button class="dm-btn" data-dm="picked">${DM.picked?'↺ Chưa đón':'✓ Đã đón người ấy'}</button><button class="dm-btn" data-dm="track">${RT.watch?'■ Dừng GPS':'📍 Theo dõi GPS'}</button><button class="dm-btn" data-dm="jshare">📤 Báo người thân</button>`:''}</div>`;
+ <div class="dm-acts">${C?`<button class="dm-btn pri full" data-dm="appt">${svg('cal')}${RCV()?'Gửi phản hồi tới người ấy':'Tạo lịch hẹn ♡'}</button>`:''}<button class="dm-btn${C?'':' pri full'}" data-dm="spin">🎰 ${C?'Đổi điểm hẹn':'Quay chọn điểm hẹn'}</button><button class="dm-btn" data-dm="suggest">Gợi ý C gần B</button>${C?`<button class="dm-btn" data-dm="picked">${DM.picked?'↺ Chưa đón':'✓ Đã đón người ấy'}</button><button class="dm-btn" data-dm="track">${RT.watch?'■ Dừng GPS':'📍 Theo dõi GPS'}</button><button class="dm-btn" data-dm="jshare">📤 Báo người thân</button>`:''}</div>`;
  if(RT.sugg.length)h+=`<div class="dm-alt">${RT.sugg.map(s=>`<button data-dm="setc" data-id="${s.id}" aria-pressed="${C&&C.id===s.id}" title="${esc(s.n)}"><span>${esc(s.n)}</span><small>B → C ${s.min}′ · ${s.km.toFixed(1).replace('.',',')} km${s.real?'':' (ước)'}</small></button>`).join('')}</div>`;
  {const x=ivList()[0];if(x&&C)h+=`<div class="iv-jr">💌 Lời mời gửi ${esc(x.rn||'người ấy')}: ${ivChip(x)}</div>`}
  h+=`<div class="dm-lgd"><span><i style="background:${CAB}"></i>A → B · Đi đón người ấy</span><span><i style="background:${CB}"></i>B → C · Cùng đi đến điểm hẹn</span></div>`;
@@ -2673,7 +2673,7 @@ function cuteMsg(s){const T=timeline();const{wd,dm}=dayTxt(s.date);const L=['H�
 function gcalURL(s){const st=dtAt(s.date,s.start),en=dtAt(s.date,s.start+s.dur);const loc=s.C?s.C.n+', Thái Nguyên':'Thái Nguyên';
  const u=new URLSearchParams({action:'TEMPLATE',text:s.title,dates:gcalFmt(st)+'/'+gcalFmt(en),ctz:'Asia/Ho_Chi_Minh',details:s.desc+(RT.apptLink?'\n\n💌 Lịch trình chi tiết: '+RT.apptLink:''),location:loc});return 'https://calendar.google.com/calendar/render?'+u.toString()}
 function cardHTMLAppt(s){const{wd,dm}=dayTxt(s.date);return `<div class="ap-card" id="apCard"><span class="ap-hearts" aria-hidden="true">💕</span><small>💌 ${RCV()?'Phản hồi lời mời':'Lời mời hẹn hò'}</small><b>${esc(s.title)}</b>
- <div>📅 ${wd}, ${dm} · ⏰ ${hm(s.start)} – ${hm((s.start+s.dur)%1440)}</div><div>📍 ${s.C?esc(s.C.n):'Chưa chọn chỗ'}</div><div>${s.meet==='B'?(RCV()?'🚗 Người ấy qua đón bạn':'🚗 Mình qua đón tận nhà'):'💗 Gặp nhau ở quán'}</div></div>`}
+ <div>📅 ${wd}, ${dm} · ⏰ ${hm(s.start)}${RCV()?'':' – '+hm((s.start+s.dur)%1440)}</div><div>📍 ${s.C?esc(s.C.n):'Chưa chọn chỗ'}</div><div>${s.meet==='B'?(RCV()?'🚗 Người ấy qua đón bạn':'🚗 Mình qua đón tận nhà'):'💗 Gặp nhau ở quán'}</div></div>`}
 /* người nhận: bảng phản hồi gọn – chỉ địa điểm, tên buổi hẹn, thời gian; thêm vào Lịch trên điện thoại (.ics) */
 function apptHTMLR(){const s=apptState();const S=DM.plan.stops;
  return `<div class="thead"><span class="thic">💌</span><div class="thtx"><h3>Phản hồi người ấy</h3><p>Gửi lại lựa chọn của bạn</p></div><button class="tclose" data-dm="rpclose" aria-label="Quay lại">${svg('x')}</button></div>
@@ -2817,9 +2817,9 @@ function ivHTML(){const v=RT.iv,st=RT.ivStep||'form';const[S,R]=ivPron(v);
   <div class="dm-cm" style="margin-top:6px">Xưng hô: <b>${esc(S)} – ${esc(R)}</b> · Giọng: <b>${(IV_TONE.find(t=>t[0]===v.tone)||IV_TONE[0])[2]}</b> · <button class="tlink iv-l" data-dm="ivedit">Đổi giọng, xưng hô</button></div>
   ${!ai&&(v.tone==='custom'||v.ins.trim())?`<div class="dm-note warn">Chưa bật AI nên chưa viết được theo mô tả riêng – đây là mẫu gần nhất, bạn sửa thêm cho đúng ý nhé.</div>`:''}</section>
   <section class="tsec"><h4>Người ấy sẽ thấy gì?</h4><div class="dm-cm" style="line-height:1.6">1. Trái tim 3D và lời chào → 2. Lời mời này + câu hỏi “${esc(ivCap(R))} đồng ý đi hẹn hò với ${esc(S)} nha?” → 3. Chỉ khi bấm <b>Đồng ý</b> mới thấy ngày giờ, địa điểm, đường đi và nút Google Calendar.</div></section>
-  </div><div class="tfoot"><button class="tspin" data-dm="ivconfirm" ${RT.ivBusy?'disabled':''}>${RT.ivBusy?'Đang tạo lời mời…':'Xác nhận lời mời 💗'}</button></div>`}
+  </div><div class="tfoot"><button class="tspin" data-dm="ivconfirm" ${RT.ivBusy?'disabled':''}>${RT.ivBusy?'Đang tạo…':RCV()?'Gửi thư phản hồi 💗':'Xác nhận lời mời 💗'}</button></div>`}
  const sugg=v.pron==='ai'?`<div class="dm-cm">Gợi ý: <b>${ivPron(v).join(' – ')}</b> · bạn có thể chọn cách khác</div>`:'';
- return head('Cá nhân hoá lời mời','Personalize Your Invitation')+`<div class="tbody">
+ return head(RCV()?'Viết thư phản hồi':'Cá nhân hoá lời mời',RCV()?'Gửi lại cho người ấy':'Personalize Your Invitation')+`<div class="tbody">
  <section class="tsec"><h4>1. Bạn là</h4>${chips('sg',IV_GEN)}</section>
  <section class="tsec"><h4>2. Người ấy là</h4>${chips('rg',IV_GEN)}<div class="dm-note">Giới tính chỉ dùng để gợi ý cách viết, không gửi đi và không lưu trên máy chủ. Có thể bỏ qua.</div></section>
  <section class="tsec"><h4>3. Giọng văn</h4><div class="iv-tones">${IV_TONE.map(([k,e,n,d])=>`<button type="button" class="iv-tone" data-dm="ivset" data-k="tone" data-v="${k}" aria-pressed="${v.tone===k}"><i>${e}</i><b>${n}</b><small>${d}</small></button>`).join('')}</div>
@@ -2835,7 +2835,7 @@ function ivHTML(){const v=RT.iv,st=RT.ivStep||'form';const[S,R]=ivPron(v);
  <label class="iv-f">Ghi chú buổi hẹn <small>(chỉ hiện sau khi người ấy đồng ý)</small><input class="dm-ip" id="ivMNote" value="${esc(v.mnote)}" maxlength="160" placeholder="VD: quán có chỗ ngồi ngoài trời"></label>
  ${IV_API?`<label class="iv-f">Email báo cho bạn khi người ấy trả lời<input class="dm-ip" id="ivEmail" type="email" value="${esc(v.email)}" maxlength="120" placeholder="ban@gmail.com"></label>`:''}</details></section>
  ${IV_API?'':`<div class="dm-note warn">Chưa kết nối máy chủ lời mời: sẽ tạo <b>thiệp đơn giản</b> (chỉ có lời nhắn, không có giờ & địa điểm, không theo dõi trạng thái). Xem cách bật trong tools/loi-moi.gs.</div>`}
- </div><div class="tfoot"><button class="tspin" data-dm="ivgen" ${RT.ivBusy?'disabled':''}>${RT.ivBusy?'Đang viết lời mời…':'✨ Viết lời mời'}</button></div>`}
+ </div><div class="tfoot"><button class="tspin" data-dm="ivgen" ${RT.ivBusy?'disabled':''}>${RT.ivBusy?'Đang viết…':RCV()?'✨ Viết thư phản hồi':'✨ Viết lời mời'}</button></div>`}
 function openInvite(){if(!active()){PDP.toast('Thiệp mời chỉ có trong chế độ Hẹn hò');return}if(!Cv()){PDP.toast('Chọn điểm hẹn (C) trước');return}RT.iv=ivNew();RT.ivStep='form';rpShow('invite',ivHTML())}
 document.addEventListener('input',e=>{if(!RT.iv)return;const m={ivCustom:'custom',ivCS:'cS',ivCR:'cR',ivSN:'sn',ivRN:'rn',ivRel:'rel',ivIns:'ins',ivNote:'note',ivMNote:'mnote',ivEmail:'email',ivMsg:'msg'}[e.target.id];if(m)RT.iv[m]=e.target.value});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dm]');if(!b)return;const a=b.dataset.dm,ds=b.dataset;if(!/^iv|^appinv$/.test(a))return;
@@ -2864,7 +2864,7 @@ function mount(){header();$('pbody').innerHTML=`<div id="dm-root"><div id="dm-wh
 
 /* ---------- thanh thời gian: thêm ngân sách + “Tạo lịch hẹn” khi ở chế độ Hẹn hò (không tạo thanh thứ hai) ---------- */
 const TBX=document.createElement('div');TBX.className='dm-tbx';$('timebar').appendChild(TBX);
-function tbSync(){if(!active())return;TBX.innerHTML=`<span class="dm-tbs" aria-hidden="true"></span><span class="dm-tbp">${svg('person')}2 người</span><select class="dm-sel" data-dm-bar="bud" aria-label="Ngân sách mỗi người">${BUD.map(([k,n])=>`<option value="${k}" ${DM.budget===k?'selected':''}>${n}</option>`).join('')}</select><button class="dm-btn pri" data-dm="appt">${svg('cal')}<span>Tạo lịch hẹn ♡</span></button>`}
+function tbSync(){if(!active())return;TBX.innerHTML=`<span class="dm-tbs" aria-hidden="true"></span><span class="dm-tbp">${svg('person')}2 người</span><select class="dm-sel" data-dm-bar="bud" aria-label="Ngân sách mỗi người">${BUD.map(([k,n])=>`<option value="${k}" ${DM.budget===k?'selected':''}>${n}</option>`).join('')}</select><button class="dm-btn pri" data-dm="appt">${svg('cal')}<span>${RCV()?'Gửi phản hồi ♡':'Tạo lịch hẹn ♡'}</span></button>`}
 
 /* ---------- vào / ra chế độ ---------- */
 let legendSaved=null,entered=false;
@@ -3012,7 +3012,7 @@ function onChoose(v,from){if(!active())return false;const T=PDP.TR;
  /* người nhận thư mời: giữ nguyên bảng bên phải, hiện hành trình ngay trong bảng, hỏi làm gì tiếp theo */
  if(RCV()){if(T.pick)DM.A={c:T.pick.slice(),n:T.pickN||nearRoad(T.pick)};DM.B=T.partner?{c:T.partner.slice(),n:T.partnerN||'Điểm đón'}:null;
   const id=poolId(v);RT.sugg=[];DM.tab='disc';PDP.closeSlot();
-  if(from&&DM.plan.stops.length)addStop(id);else{DM.plan.stops=[];DM.appt={};DM.plan.date=T.when&&T.when.d||'';setDest(id)}
+  if(from&&DM.plan.stops.length)addStop(id);else{T.nk=null;DM.plan.stops=[];DM.appt={};DM.plan.date=T.when&&T.when.d||'';setDest(id)}
   T.cur=v;T.next=null;delete RPN.dataset.kind;PDP.openTrip();PDP.toast('♡ Đã chọn '+v.n);
   setTimeout(()=>{const it=$('rvIt');if(it)it.scrollIntoView({block:'nearest',behavior:'smooth'})},120);return true}
  if(T.pick)DM.A={c:T.pick.slice(),n:T.pickN||nearRoad(T.pick)};
@@ -3218,6 +3218,7 @@ html body .trip .tfoot .tappt2:hover{filter:brightness(1.08)}html body .trip .tf
 .trip .rved button{border:1px solid #f3c2d8;background:#fff;color:#be185d;border-radius:999px;padding:1px 9px;font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:11.5px;font-weight:600;line-height:1.7;cursor:pointer}
 .trip .rved button:hover{border-color:#e83e91}
 .trip .rvq{margin-top:6px}.trip .rvq input{width:100%;box-sizing:border-box;font-size:12.5px;padding:6px 10px;border:1px dashed #f3c2d8;border-radius:10px;background:rgba(255,255,255,.75);font-family:'Be Vietnam Pro',system-ui,sans-serif}
+html body .trip .rv .rvq input{background:rgba(255,255,255,.8)!important;color:#1f2937!important;border:1px dashed #f3c2d8!important}html body .trip .rv .rvq input::placeholder{color:#9ca3af}
 .trip .rvsign{margin:12px 0 0;text-align:right;font-style:italic;color:#9d174d;font-size:14px}
 .trip .rvj{list-style:none;margin:8px 0 0;padding:0 0 0 10px;border-left:2px dotted #f9a8d4;display:grid;gap:3px;font-family:'Be Vietnam Pro',system-ui,sans-serif}
 .trip .rvj li{display:flex;gap:8px;font-size:13px;font-weight:500}.trip .rvj li b{color:#be185d;min-width:40px}
@@ -3228,7 +3229,7 @@ html body .trip .tfoot .tappt2:hover{filter:brightness(1.08)}html body .trip .tf
 .trip .rvnb{display:flex;gap:8px;flex-wrap:wrap}
 .trip .rvnb button{flex:1;min-width:110px;border:1px solid #f3c2d8;background:#fff;border-radius:12px;padding:8px;font-weight:600;font-size:13px;color:#831843;cursor:pointer;transition:transform .15s,border-color .15s}
 .trip .rvnb button:hover{transform:translateY(-1px);border-color:#e83e91}
-.trip .rvs{margin:0 0 12px}.trip .rvs h5{margin:0 0 6px;font-size:13px;font-weight:700;color:#374151}.trip .rvs h5 small{font-weight:500;color:#9ca3af}
+.trip .rvs{margin:0 0 12px}.trip .rvs h5{margin:0 0 6px;font-size:13px;font-weight:700;color:inherit;opacity:.85}.trip .rvs h5 small{font-weight:500;color:inherit;opacity:.6}
 .trip .rvmore{margin:0 0 10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px}.trip .rvmore summary{cursor:pointer;font-weight:600;font-size:13px;color:#6b7280}.trip .rvmore[open] summary{margin-bottom:8px}
 .trip .rvst{font-style:normal;display:inline-block;margin-left:5px;color:#fff6b0;text-shadow:0 0 6px #fff,0 0 12px #ffd1ec;animation:rvTw 1.4s ease-in-out infinite}
 .trip .rvst.s2{font-size:10px;margin-left:1px;vertical-align:super;animation-delay:.7s}
