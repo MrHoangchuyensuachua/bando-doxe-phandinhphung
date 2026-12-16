@@ -1,6 +1,9 @@
 # Trạng thái sửa bản đồ
 
-Trạng thái: TRỐNG
+Trạng thái: ĐANG SỬA
+Người sửa: Hoàng
+Bắt đầu: 2026-12-16 09:52
+Đang sửa phần: dời mục phạm vi hẹn hò xuống dưới điểm xuất phát
 
 <!--
 Khi bắt đầu sửa, thay khối trên bằng:
