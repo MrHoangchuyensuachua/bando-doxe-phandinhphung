@@ -1814,6 +1814,8 @@ function drawVen(){VL.clearLayers();if(!active()||!placesOn())return;const inPla
   L.marker(v.c,{icon:dIcon(`<div class="dm-vpin${sel?' sel':''}" style="--c:${ct[1]}">${svg(ct[2])}${sel?`<b>${esc(v.n)}</b>`:''}</div>`),zIndexOffset:sel?1500:400,title:v.n}).on('click',()=>select(v.id,true)).addTo(VL)});
  VL.addTo(map)}
 function drawMap(fit){stopHeart();DL.clearLayers();VL.clearLayers();RL.clearLayers();PL.clearLayers();IL.clearLayers();if(!active())return;
+ /* Hẹn hò tự vẽ A/B và đường đón: bỏ ghim xuất phát/đón và đường nét đứt của bảng Chơi zì để không chồng lên nhau */
+ PDP.TRIPL&&PDP.TRIPL.eachLayer(l=>{if(l.options&&l.options.tk)PDP.TRIPL.removeLayer(l)});
  const R=RT.planR,S=DM.plan.stops,C=Cv();
  // tuyến: chặng 0 = A→B (xanh), chặng 1 = B→C (hồng), các chặng sau = điểm tiếp theo (hồng nhạt, nét đứt)
  if(R&&hasB())R.legsG.forEach((g,i)=>{const L0=R.legs[i];if(!L0)return;const dim=i===0&&DM.picked;const c=i===0?CAB:CB;const later=i>=2;
