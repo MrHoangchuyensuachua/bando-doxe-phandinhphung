@@ -9,6 +9,9 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-16 10:05 · Hoàng
+- [Bản nháp] Hôm nay Chơi zì: bấm sang lựa chọn khác ở "Đi với ai?" thì xoá hết điểm đã chọn của lựa chọn trước (điểm xuất phát A, nhà người ấy B, đường A→B, kết quả quay, điểm hẹn trong bảng Hẹn hò) – coi như chọn mới hoàn toàn. Mục 1 và sở thích giữ nguyên.
+
 ## 2026-12-16 09:52 · Hoàng
 - [Bản nháp] Hẹn hò: dời mục chọn phạm vi (Quanh điểm xuất phát / Quanh nhà người ấy / Dọc đường A → B / Cả 3 vùng) xuống dưới "3. Điểm xuất phát (A)", đổi tên thành "Phạm vi hẹn hò". Chức năng giữ nguyên.
 

@@ -21,6 +21,7 @@ Xem bản nháp: https://raw.githack.com/MrHoangchuyensuachua/bando-doxe-phandin
 - 2026-12-16 09:45 · Hoàng: vầng sáng nút Chơi zì sáng hơn, nhấp nháy liên tục
 - 2026-12-16 09:50 · Hoàng: dời nút Chơi zì xuống thấp và sang phải; địa điểm chỉ hiện từ zoom 1000% trong 2 km
 - 2026-12-16 09:52 · Hoàng: Hẹn hò – mục phạm vi dời xuống dưới Điểm xuất phát (A), đổi tên "Phạm vi hẹn hò"
+- 2026-12-16 10:05 · Hoàng: đổi "Đi với ai?" thì xoá mọi điểm đã chọn trên bản đồ, chọn mới hoàn toàn
 
 ## Duyệt
 
