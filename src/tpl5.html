@@ -2513,6 +2513,17 @@ html body .trip .tspin.go::after{animation:tsGo .5s var(--ease) both}
 @keyframes tsGo{0%{opacity:0;transform:scale(1.6)}45%{opacity:.9;transform:scale(.55)}100%{opacity:0;transform:scale(.2)}}
 @media (prefers-reduced-motion:reduce){html body .trip .tspin::before,html body .trip .tspin .tsl svg,html body .trip .tspin.go::after{animation:none!important}html body .trip .tspin::before{opacity:0}}
 /* 16/12 Hẹn hò 2 bước */
+html body .trip .tsendw{position:relative;z-index:3}
+html body .trip .tsend{animation:tsendGlow 1.6s ease-in-out infinite}
+@keyframes tsendGlow{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 4px 14px -4px rgba(232,62,145,.55)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 3px rgba(255,120,190,.45),0 0 24px 6px rgba(255,70,160,.7)}}
+html body .trip .tsendw .thrt{position:absolute;top:2px;font-style:normal;font-size:15px;line-height:1;color:#ff5fa8;text-shadow:0 0 8px rgba(255,95,168,.9);opacity:0;pointer-events:none;z-index:4;animation:thrtUp 2.6s ease-out infinite}
+html body .trip .tsendw .h1{left:12px}html body .trip .tsendw .h2{left:32px;font-size:11px;animation-delay:1.3s}
+html body .trip .tsendw .h3{right:12px;animation-delay:.65s}html body .trip .tsendw .h4{right:32px;font-size:11px;animation-delay:1.95s}
+@keyframes thrtUp{0%{opacity:0;transform:translateY(4px) scale(.5)}20%{opacity:1;transform:translateY(-8px) scale(1)}100%{opacity:0;transform:translateY(-30px) scale(1.2)}}
+html body .trip .tfoot .tappt2{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;padding:7px 16px!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:var(--r2)!important;color:#fff!important;font-size:15px;font-weight:700;letter-spacing:-.01em;background:linear-gradient(315deg,#7c3aed,#a855f7)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 4px 14px -4px rgba(124,58,237,.6)!important;transition:transform .18s var(--ease),filter .2s}
+html body .trip .tfoot .tappt2 svg{width:20px;height:20px;fill:#fff}
+html body .trip .tfoot .tappt2:hover{filter:brightness(1.08)}html body .trip .tfoot .tappt2:active,html body .trip .tsend:active{transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){html body .trip .tsend,html body .trip .tsendw .thrt{animation:none}}
 .trip .trow{display:flex;gap:8px;align-items:stretch}.trip .trow>*{flex:1 1 0;min-width:0}.trip .trow .tself{margin-top:0!important}.trip .trow .tappt{font-size:13px;padding:0 8px}
 .trip .tself{display:block;width:100%;margin-top:8px;padding:8px;border:0;background:none;color:var(--acc-ink,#9d174d);font-weight:600;font-size:13.5px;text-decoration:underline;cursor:pointer}
 .trip .thqd{margin:0;display:grid;gap:6px}.trip .thqd div{display:grid;grid-template-columns:128px 1fr;gap:8px;font-size:13.5px}.trip .thqd dt{color:#6b7280}.trip .thqd dd{margin:0;font-weight:600}
