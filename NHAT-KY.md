@@ -9,6 +9,9 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-16 10:23 · Hoàng
+- [Bản nháp] Hẹn hò chia 2 bước: người gửi chọn điểm đón, giờ, phong cách món, món mình không ăn được rồi bấm "Tạo link gửi người ấy"; người nhận mở link thấy tóm tắt, chọn món cụ thể (lẩu, nướng…) và món mình không ăn được rồi quay. Kết quả loại món cả 2 không ăn được. Vẫn có nút tự quay luôn. Không đổi dữ liệu địa điểm.
+
 ## 2026-12-16 10:05 · Hoàng
 - [Bản nháp] Hôm nay Chơi zì: bấm sang lựa chọn khác ở "Đi với ai?" thì xoá hết điểm đã chọn của lựa chọn trước (điểm xuất phát A, nhà người ấy B, đường A→B, kết quả quay, điểm hẹn trong bảng Hẹn hò) – coi như chọn mới hoàn toàn. Mục 1 và sở thích giữ nguyên.
 
