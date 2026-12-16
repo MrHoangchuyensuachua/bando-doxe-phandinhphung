@@ -18,6 +18,7 @@ Xem bản nháp: https://raw.githack.com/MrHoangchuyensuachua/bando-doxe-phandin
 - 2026-12-15 23:25 · Kniusocute: làm lại nút Hôm nay chơi gì trong bảng Chơi zì – theo màu chế độ Đi với ai, hiệu ứng nhẹ, đáy bảng mỏng hơn
 - 2026-12-16 08:25 · Hoàng: địa điểm chỉ hiện khi phóng to từ 150% (rõ trong 2 km quanh chỗ phóng to, ngoài 2 km chấm nhỏ 30%), thêm ô % zoom; nút nổi "Hôm nay Chơi zì" có lửa ở mép phải (máy tính), bỏ khỏi thanh trên; bảng số chỗ đỗ ẩn khi mở web, bỏ bảng tổng
 - 2026-12-16 09:00 · Hoàng: thêm chọn ngày/giờ/phút trong Chơi zì; nút nổi Chơi zì theo kiểu nút của Kniusocute + vầng sáng nhấp nháy, dời lên trên gần giữa; cần quay luôn đỏ, quay 3 giây; địa điểm: dưới 400% ẩn, 400–499% chấm trong 2 km, từ 500% rõ trong 1,5 km; Tổng quan ẩn hẳn bảng trái
+- 2026-12-16 09:45 · Hoàng: vầng sáng nút Chơi zì sáng hơn, nhấp nháy liên tục
 
 ## Duyệt
 

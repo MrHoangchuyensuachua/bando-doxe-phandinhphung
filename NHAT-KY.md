@@ -9,6 +9,9 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-16 09:45 · Hoàng
+- [Bản nháp] Vầng sáng quanh nút "Hôm nay Chơi zì" sáng và rộng hơn, nhấp nháy liên tục (cả khi máy tắt hiệu ứng động). Vị trí nút giữ như bản 09:00 (phía trên, gần giữa bản đồ).
+
 ## 2026-12-16 09:00 · Hoàng
 - [Bản nháp] Bảng Chơi zì có mục "Thời gian đi chơi" trên cùng (ngày, giờ, phút theo nấc 5 phút); chọn xong thì thanh giờ của bản đồ và số chỗ đỗ ước tính đổi theo giờ đó.
 - Nút nổi "Hôm nay Chơi zì" làm theo kiểu nút của Kniusocute tối 15/12 (màu theo "Đi với ai", ánh sáng lướt, lấp lánh, mũi tên), thêm vầng sáng nhấp nháy, giữ lửa; dời lên phía trên gần giữa bản đồ (màn dưới 1180px thì nằm giữa). Chỉ máy tính.
