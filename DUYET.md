@@ -16,6 +16,7 @@ Xem bản nháp: https://raw.githack.com/MrHoangchuyensuachua/bando-doxe-phandin
 - 2026-12-15 22:58 · Kniusocute: thu gọn giao diện điện thoại, nút Hôm nay chơi gì màu cực quang có hiệu ứng, bỏ chữ Mới
 - 2026-12-15 23:20 · Kniusocute: tái cấu trúc điện thoại – bỏ thanh tab trên, bỏ nút nổi Hôm nay chơi gì (chuyển vào bảng Chơi zì), chip giờ thu gọn, nút Lớp bản đồ
 - 2026-12-15 23:25 · Kniusocute: làm lại nút Hôm nay chơi gì trong bảng Chơi zì – theo màu chế độ Đi với ai, hiệu ứng nhẹ, đáy bảng mỏng hơn
+- 2026-12-16 08:25 · Hoàng: địa điểm chỉ hiện khi phóng to từ 150% (rõ trong 2 km quanh chỗ phóng to, ngoài 2 km chấm nhỏ 30%), thêm ô % zoom; nút nổi "Hôm nay Chơi zì" có lửa ở mép phải (máy tính), bỏ khỏi thanh trên; bảng số chỗ đỗ ẩn khi mở web, bỏ bảng tổng
 
 ## Duyệt
 

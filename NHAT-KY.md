@@ -9,6 +9,12 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-16 08:25 · Hoàng
+- [Bản nháp] Máy tính: mở web ở mức zoom 100% (bản đồ toàn phường), không hiện địa điểm nào. Thêm ô hiện % zoom cạnh nút +/−; mỗi nấc +/− gấp đôi/giảm nửa, lăn chuột thì nấc nhỏ hơn.
+- Từ 150% trở lên mới hiện địa điểm: trong bán kính 2 km quanh chỗ phóng to (chỗ con trỏ chuột khi lăn, chỗ bấm đúp, hoặc giữa màn) hiện rõ biểu tượng + tên (tên chồng nhau thì ẩn bớt); ngoài 2 km chỉ còn chấm nhỏ bằng 30%. Thu nhỏ dưới 150% thì ẩn lại.
+- Nút nổi "Hôm nay Chơi zì" có lửa, nằm giữa mép phải hơi lệch lên; bỏ "Hôm nay Chơi zì" khỏi thanh trên. Chỉ máy tính; điện thoại giữ thanh dưới của Kniusocute.
+- Bảng số chỗ đỗ bên trái ẩn khi mở web (còn mũi tên), Tổng quan không hiện bảng tổng nữa; chọn đường, địa điểm hay tab khác thì bảng mở như cũ.
+
 ## 2026-12-15 23:25 · Kniusocute
 - [Bản nháp] Nút "Hôm nay chơi gì?" trong bảng Chơi zì làm lại cho tinh tế: một viền mảnh, bóng nhỏ, biểu tượng lấp lánh bên trái, mũi tên bên phải; chữ giữ nguyên "Hôm nay chơi gì?" / "Tìm địa điểm phù hợp & quay chọn".
 - Màu nút tự theo "Đi với ai?" đúng màu sẵn có của app (Gia đình xanh lá, Bạn bè cam, Hẹn hò hồng, Một mình xanh dương), đổi màu mượt khi chọn lại.
