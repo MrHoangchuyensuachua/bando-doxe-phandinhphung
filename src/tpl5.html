@@ -2376,7 +2376,7 @@ function onChoose(v,from){if(!active())return false;const T=PDP.TR;
  /* người nhận thư mời: giữ nguyên bảng bên phải, hiện hành trình ngay trong bảng, hỏi làm gì tiếp theo */
  if(RCV()){if(T.pick)DM.A={c:T.pick.slice(),n:T.pickN||nearRoad(T.pick)};DM.B=T.partner?{c:T.partner.slice(),n:T.partnerN||'Điểm đón'}:null;
   const id=poolId(v);RT.sugg=[];DM.tab='disc';PDP.closeSlot();
-  if(from&&DM.plan.stops.length)addStop(id);else{T.nk=null;DM.plan.stops=[];DM.appt={};DM.plan.date=T.when&&T.when.d||'';setDest(id)}
+  if(from&&DM.plan.stops.length)addStop(id);else{T.nk=null;T.rk=null;DM.plan.stops=[];DM.appt={};DM.plan.date=T.when&&T.when.d||'';setDest(id)}
   T.cur=v;T.next=null;delete RPN.dataset.kind;PDP.openTrip();PDP.toast('♡ Đã chọn '+v.n);
   setTimeout(()=>{const it=$('rvIt');if(it)it.scrollIntoView({block:'nearest',behavior:'smooth'})},120);return true}
  if(T.pick)DM.A={c:T.pick.slice(),n:T.pickN||nearRoad(T.pick)};

@@ -97,7 +97,7 @@ async function hqShare(u){try{if(navigator.share&&isMobile()){await navigator.sh
  try{await navigator.clipboard.writeText(HQ_T+': '+u);toast('Đã sao chép thư mời – dán gửi người ấy nhé')}catch(_){const i=$('tHqU');if(i){const d=i.closest('details');if(d)d.open=true;i.select();toast('Chọn sẵn link rồi, bấm sao chép nhé')}}}
 async function hqRead(){const m=location.hash.match(/^#hq=([A-Za-z0-9_-]+)/),n=location.hash.match(/^#h=(1~[^#]+)/);if(!m&&!n)return;let p;try{p=n?hqP(n[1]):hqD(m[1])}catch(_){p=null}if(!p){toast('Link thư mời bị lỗi');return}
  if(!p||!Array.isArray(p.A)||!Array.isArray(p.B))return;resetPts();
- Object.assign(TR,{who:'date',role:'recv',pick:p.A,pickN:p.An||'Điểm xuất phát',partner:p.B,partnerN:p.Bn==='Nhà người ấy'?'Nhà bạn':(p.Bn||'Điểm đón'),nk:null,first:p.f||'food',cu:p.cu||[],pmax:p.pm||0,st:p.st||[],avoidS:p.av||[],avoidSX:p.ax||'',avoid:[],dish:[],scope:p.sc||'pick',x:{},xo:{},sendURL:''});
+ Object.assign(TR,{who:'date',role:'recv',pick:p.A,pickN:p.An||'Điểm xuất phát',partner:p.B,partnerN:p.Bn==='Nhà người ấy'?'Nhà bạn':(p.Bn||'Điểm đón'),nk:null,rk:null,first:p.f||'food',cu:p.cu||[],pmax:p.pm||0,st:p.st||[],avoidS:p.av||[],avoidSX:p.ax||'',avoid:[],dish:[],scope:p.sc||'pick',x:{},xo:{},sendURL:''});
  if(p.w&&p.w.d){TR.when=p.w;whenApply()}if(window.DATING&&window.DATING.setAB)window.DATING.setAB(TR.pick,TR.pickN,TR.partner,TR.partnerN);
  openTrip();drawTripPins();fitTrip([TR.pick,TR.partner]);const R=await osrm(TR.pick,TR.partner);TR.corridor=R.g}
 function hqHTML(){const f=TR.first,w=TR.when;const row=(t,v)=>`<div><dt>${t}</dt><dd>${v}</dd></div>`;
@@ -123,7 +123,7 @@ function rvHTML(){const f=TR.first,w=TR.when,th=rvTh(),done=rvDone(),P=TR.partne
  const what=[{food:'Đi ăn',cafe:'Đi cà phê',fun:'Đi chơi'}[f],f==='food'&&TR.cu.length?TR.cu.map(c=>CUN[c]).join(', '):f!=='food'&&TR.st.length?TR.st.map(x=>({cinema:'Xem phim',park:'Đi dạo'})[x]||x).join(', '):'',pr?pr+'/người':''].filter(Boolean).join(' · ');
  const row=(ic,t,v)=>`<div class="rvr"><dt><i aria-hidden="true">${ic}</i>${t}</dt><dd>${v}</dd></div>`;
  const pick=`<b>${P?esc(TR.partnerN||'Điểm đón'):'Gặp nhau ở quán'}</b><span class="rved"><button type="button" id="tPartner">${P?'Đổi chỗ đón':'Nhờ người ấy đón'}</button>${P?'<button type="button" id="tPartnerX">Không cần đón</button>':''}</span><div class="tsearch rvq"><input id="tPartnerQ" data-for="partner" autocomplete="off" placeholder="Hoặc nhập địa chỉ đón bạn"><div class="tsug" hidden></div></div>`;
- const k=TR.nk||f;const NX=k==='food'?[['cafe','☕ Cà phê'],['fun','🎡 Vui chơi']]:k==='cafe'?[['food','🍽️ Ăn uống'],['fun','🎡 Vui chơi']]:[['food','🍽️ Ăn uống'],['cafe','☕ Cà phê']];
+ const k=TR.rk||f;const NX=k==='food'?[['cafe','☕ Cà phê'],['fun','🎡 Vui chơi']]:k==='cafe'?[['food','🍽️ Ăn uống'],['fun','🎡 Vui chơi']]:[['food','🍽️ Ăn uống'],['cafe','☕ Cà phê']];
  const trip=`<span>${esc(what)}</span>${done?`<div class="rvit" id="rvIt">${window.DATING.rvItin()}</div><div class="rvnx"><p>Bạn muốn cùng người ấy làm gì sau đó?</p><div class="rvnb">${NX.map(([k,t])=>`<button type="button" data-rvn="${k}">${t}</button>`).join('')}</div></div>`:''}`;
  const more=f==='food'?chipRow('dish',['Lẩu','Nướng','Hải sản','Gà','Bò','Dê','Cá','Phở','Bún/miến','Cơm/món Việt','Buffet','Pizza/mì Ý','Sushi','Ăn vặt'].map(x=>[x,x]),TR.dish,1):f==='cafe'?chipRow('pmax',[[1,'Dưới 50k'],[2,'Dưới 100k'],[0,'Không giới hạn']],TR.pmax,0):'';
  const opts=`${more?`<div class="rvs"><h5>Lựa chọn ${f==='food'?'món ăn ':''}nâng cao <small>(nếu có)</small></h5>${more}</div>`:''}${f==='food'?`<div class="rvs"><h5>Bạn không ăn được</h5>${chipRow('avoid',AVL,TR.avoid,1)}</div>`:''}`;
@@ -346,7 +346,7 @@ document.addEventListener('click',async e=>{const t=e.target;
  if(t.closest('#sGo')||(t.closest('#sLever')&&!TR.sets[TR.si]?._shown)){if(TR.sets[TR.si])TR.sets[TR.si]._shown=1;spinView('spin');return}
  if(t.closest('#sLever')){const lv=t.closest('#sLever');if(lv.disabled||!TR.respin){toast('Đã hết lượt quay');return}doRespin();return}
  if(t.closest('#sClose')){closeSlot();if(TR.who==='date'&&TR.role==='recv'){TR.next=null;openTrip();return}if(!TR.cur)setTripMode(false);return}
- const rvn=t.closest('[data-rvn]');if(rvn){if(!TR.cur)return;TR.nk=rvn.dataset.rvn;closeTrip();startNext(rvn.dataset.rvn);return}
+ const rvn=t.closest('[data-rvn]');if(rvn){if(!TR.cur)return;TR.rk=rvn.dataset.rvn;closeTrip();startNext(rvn.dataset.rvn);return}
  const ot=t.closest('[data-other]');if(ot){const nm=ot.dataset.other,inp=document.querySelector(`.tother[data-xname="${nm}"]`);const on=inp.hidden;inp.hidden=!on;ot.setAttribute('aria-pressed',on);TR.xo[nm]=on;if(on)inp.focus();else{TR.x[nm]='';inp.value=''}return}
  const ch=t.closest('.tchips button');if(ch&&ch.parentElement.dataset.name!=='nextk'){const row=ch.parentElement,nm=row.dataset.name,multi=row.dataset.multi==='1';let v=ch.dataset.v;if(nm==='pmax')v=+v;const prevWho=TR.who;
   if(multi){const a=TR[nm];const j=a.indexOf(v);j<0?a.push(v):a.splice(j,1)}else{TR[nm]=v;if(nm==='first'){TR.st=[];TR.sp=[];TR.pmax=0;TR.x={};TR.xo={}}}
