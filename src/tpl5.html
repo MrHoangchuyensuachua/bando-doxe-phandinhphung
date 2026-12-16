@@ -998,9 +998,9 @@ setT(now());
 
 /* ---------- 16/12: địa điểm hiện theo mức phóng to ----------
    100% = toàn cảnh phường lúc mở web. % = tỉ lệ phóng so với lúc đó (mỗi nấc +/− gấp đôi: 100% → 200% → 400%).
-   16/12 (lần 2): dưới 400% không hiện gì. 400% đến dưới 500%: chỉ chấm nhỏ (30% chấm cũ) cho địa điểm trong 2 km
-   quanh chỗ phóng to (con trỏ chuột, chỗ bấm đúp, hoặc giữa màn hình). Từ 500%: hiện rõ biểu tượng + tên trong 1,5 km, ngoài đó ẩn. */
-const ZG={z0:map.getZoom(),R:2000,RF:1500,MIN:400,FULL:500,focus:map.getCenter(),lastZ:map.getZoom(),wheel:null};
+   16/12 (lần 3): dưới 1000% không hiện địa điểm nào. Từ 1000%: hiện rõ biểu tượng + tên cho địa điểm trong 2 km
+   quanh chỗ phóng to (con trỏ chuột, chỗ bấm đúp, hoặc giữa màn hình), ngoài đó ẩn. */
+const ZG={z0:map.getZoom(),R:2000,RF:2000,MIN:1000,FULL:1000,focus:map.getCenter(),lastZ:map.getZoom(),wheel:null};
 const zPct=()=>Math.round(100*Math.pow(2,map.getZoom()-ZG.z0));
 const zgSets=()=>[MK.lot,MK.fuel,MK.ev,MK.dest];
 const zgIs=m=>m instanceof L.Marker&&zgSets().some(a=>a.includes(m));
@@ -1022,7 +1022,7 @@ function zgVen(){const V=window.PDP&&PDP.VENL;if(!V||!map.hasLayer(V))return;con
  V.eachLayer(c=>{const ll=c.getLatLng(),d=dist([ll.lat,ll.lng],f);const st=z<ZG.MIN?'hide':z<ZG.FULL?(d<=ZG.R?'dot':'hide'):(d<=ZG.RF?'full':'hide');if(c._zgFo==null)c._zgFo=c.options.fillOpacity==null?.9:c.options.fillOpacity;if(c._zgSt===st)return;c._zgSt=st;
   const full=st==='full';c.setRadius(full?4.5:1.4);c.setStyle({weight:full?1.5:.6,opacity:st==='hide'?0:1,fillOpacity:st==='hide'?0:c._zgFo});
   c.options.interactive=full;if(c._path)c._path.style.pointerEvents=full?'':'none';if(!full&&c.closeTooltip)c.closeTooltip()})}
-function zgPctShow(){const el=$('zpct');if(!el)return;const v=zPct();el.textContent=v+'%';el.title=v<ZG.MIN?'Phóng to từ 400% để thấy chấm vị trí, từ 500% để thấy tên địa điểm':v<ZG.FULL?'Đang hiện chấm vị trí trong 2 km quanh chỗ phóng to (từ 500% hiện tên)':'Đang hiện địa điểm trong 1,5 km quanh chỗ phóng to';el.classList.toggle('lo',v<ZG.MIN);
+function zgPctShow(){const el=$('zpct');if(!el)return;const v=zPct();el.textContent=v+'%';el.title=v<ZG.MIN?'Phóng to từ 1000% để thấy địa điểm':'Đang hiện địa điểm trong 2 km quanh chỗ phóng to';el.classList.toggle('lo',v<ZG.MIN);
  el.classList.add('show');clearTimeout(zgPctShow.t);zgPctShow.t=setTimeout(()=>el.classList.remove('show'),1600)}
 map.getContainer().addEventListener('wheel',e=>{ZG.wheel={ll:map.mouseEventToLatLng(e),t:Date.now()}},{passive:true,capture:true});
 map.on('dblclick',e=>{ZG.wheel={ll:e.latlng,t:Date.now()}});
@@ -2598,7 +2598,7 @@ html body .trip .tspin.go::after{animation:tsGo .5s var(--ease) both}
 #chips #twChip{display:none!important}
 /* 16/12 (lần 2): nút "Hôm nay Chơi zì" nổi phía trên bản đồ, cùng kiểu nút "Hôm nay chơi gì?" Kniusocute làm trong bảng Chơi zì
    (màu theo chế độ Đi với ai, viền mảnh, vệt sáng lướt, ngôi sao lấp lánh, ánh sáng hội tụ khi bấm) + vầng sáng nhấp nháy cho nổi bật */
-#twFab{position:fixed;right:300px;top:112px;z-index:1100;isolation:isolate;overflow:visible;display:grid;grid-template-columns:auto 1fr auto;align-items:center;justify-items:start;column-gap:12px;row-gap:0;
+#twFab{position:fixed;right:180px;top:33vh;z-index:1100;isolation:isolate;overflow:visible;display:grid;grid-template-columns:auto 1fr auto;align-items:center;justify-items:start;column-gap:12px;row-gap:0;
  min-height:52px;padding:7px 14px 7px 16px;border-radius:var(--r2,14px);color:#fff;text-align:left;cursor:pointer;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
  background-color:var(--acc);background-image:linear-gradient(135deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 46%,rgba(0,0,0,.16) 100%);
  border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 4px 14px -4px rgba(var(--acc-rgb),.55);
