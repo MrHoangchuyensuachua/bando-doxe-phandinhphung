@@ -9,6 +9,9 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-16 15:15 · Hoàng
+- [Bản nháp] Hôm nay Chơi zì: Điểm xuất phát đưa lên mục 1 (trên Bạn muốn đi đâu); ẩn ô Địa điểm đã lưu (vẫn tự lưu, gõ tìm vẫn hiện); Phạm vi hẹn hò chuyển xuống cuối mục Đi với ai. "Giá mỗi người" đổi thành "Chi phí/người", "Tuỳ" đổi thành "Không giới hạn", thêm ">500k".
+
 ## 2026-12-16 14:55 · Hoàng
 - [Bản nháp] Rà soát toàn bộ thao tác: chuyển tab/chế độ/ô tìm kiếm/nút Chơi zì/nút Thoát Hẹn hò giờ dọn sạch chế độ cũ (popup, khung chọn điểm, chế độ chạm bản đồ, ghim chuyến đi). Sửa ghim xuất phát/đón nằm chồng dưới ghim A/B, ghim số 1/2/3 còn lại sau khi người nhận chọn quán, hiệu ứng tim chạy ở mọi tab, nút Chơi zì phát sáng vẽ lại liên tục gây lag.
 
