@@ -1,6 +1,9 @@
 # Trạng thái sửa bản đồ
 
-Trạng thái: TRỐNG
+Trạng thái: ĐANG SỬA
+Người sửa: Hoàng
+Bắt đầu: 2026-12-16 08:22
+Đang sửa phần: chấm địa điểm theo mức zoom, nút Hôm nay Chơi zì bên phải, ẩn bảng số chỗ đỗ
 
 <!--
 Khi bắt đầu sửa, thay khối trên bằng:
