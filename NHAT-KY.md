@@ -9,6 +9,9 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-16 09:52 · Hoàng
+- [Bản nháp] Hẹn hò: dời mục chọn phạm vi (Quanh điểm xuất phát / Quanh nhà người ấy / Dọc đường A → B / Cả 3 vùng) xuống dưới "3. Điểm xuất phát (A)", đổi tên thành "Phạm vi hẹn hò". Chức năng giữ nguyên.
+
 ## 2026-12-16 09:50 · Hoàng
 - [Bản nháp] Dời nút "Hôm nay Chơi zì" xuống thấp hơn và sang phải (khoảng 1/3 chiều cao màn hình).
 - [Bản nháp] Địa điểm chỉ hiện từ mức zoom 1000%, trong bán kính 2 km quanh chỗ phóng to; dưới 1000% ẩn hết (bỏ mốc 400%/500%).

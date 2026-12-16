@@ -20,6 +20,7 @@ Xem bản nháp: https://raw.githack.com/MrHoangchuyensuachua/bando-doxe-phandin
 - 2026-12-16 09:00 · Hoàng: thêm chọn ngày/giờ/phút trong Chơi zì; nút nổi Chơi zì theo kiểu nút của Kniusocute + vầng sáng nhấp nháy, dời lên trên gần giữa; cần quay luôn đỏ, quay 3 giây; địa điểm: dưới 400% ẩn, 400–499% chấm trong 2 km, từ 500% rõ trong 1,5 km; Tổng quan ẩn hẳn bảng trái
 - 2026-12-16 09:45 · Hoàng: vầng sáng nút Chơi zì sáng hơn, nhấp nháy liên tục
 - 2026-12-16 09:50 · Hoàng: dời nút Chơi zì xuống thấp và sang phải; địa điểm chỉ hiện từ zoom 1000% trong 2 km
+- 2026-12-16 09:52 · Hoàng: Hẹn hò – mục phạm vi dời xuống dưới Điểm xuất phát (A), đổi tên "Phạm vi hẹn hò"
 
 ## Duyệt
 
