@@ -9,6 +9,9 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-16 10:45 · Hoàng
+- [Bản nháp] Nút nổi "Hôm nay Chơi zì": bỏ dòng chữ nhỏ, mũi tên, ngôi sao, lửa; thêm 2 dấu hỏi vàng viền cam đối xứng 2 bên, lắc lư ngược chiều; giữ vầng sáng nhấp nháy và vị trí (fc29c29)
+
 ## 2026-12-16 10:38 · Hoàng
 - [Bản nháp] Nút cuối Hẹn hò: bỏ "Hoặc bạn tự quay luôn"; nút trên "Tạo link jackpot gửi người ấy (để người ấy chọn địa điểm)" nhấp nháy hồng, tim hiện rồi mờ ở 2 góc; nút dưới "Tạo lịch hẹn cho bạn và người ấy" màu tím nổi bật (2d379fa)
 
