@@ -1,9 +1,6 @@
 # Trạng thái sửa bản đồ
 
-Trạng thái: ĐANG SỬA
-Người sửa: Hoàng
-Bắt đầu: 2026-12-16 08:54
-Đang sửa phần: chọn thời gian trong Chơi zì, nút Chơi zì kiểu Kniusocute, cần quay đỏ 3 giây, địa điểm theo zoom 400%/500%, ẩn bảng trái
+Trạng thái: TRỐNG
 
 <!--
 Khi bắt đầu sửa, thay khối trên bằng:
