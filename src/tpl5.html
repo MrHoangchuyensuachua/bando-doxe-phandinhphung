@@ -1016,7 +1016,11 @@ function zgRun(){const full=[];zgSets().forEach(a=>a.forEach(m=>{if(!m._icon)ret
  const f=[ZG.focus.lat,ZG.focus.lng],boxes=[];full.sort((a,b)=>{const x=a.getLatLng(),y=b.getLatLng();return dist([x.lat,x.lng],f)-dist([y.lat,y.lng],f)});
  full.forEach(m=>{const p=map.latLngToContainerPoint(m.getLatLng()),w=Math.min(150,m._zgN.length*6.4+10),r=[p.x-w/2,p.y+2,p.x+w/2,p.y+18];
   const ok=!boxes.some(b=>r[0]<b[2]&&r[2]>b[0]&&r[1]<b[3]&&r[3]>b[1]);if(ok)boxes.push(r);m._icon.classList.toggle('zg-lbl',ok)});
- zgPctShow()}
+ zgVen();zgPctShow()}
+/* chấm quán ăn/cà phê (hiện từ mức phóng to lớn): ngoài 2 km thu còn 30%, không bấm được */
+function zgVen(){const V=window.PDP&&PDP.VENL;if(!V||!map.hasLayer(V))return;const f=[ZG.focus.lat,ZG.focus.lng];
+ V.eachLayer(c=>{const ll=c.getLatLng(),near=dist([ll.lat,ll.lng],f)<=ZG.R;if(c._zgNear===near)return;c._zgNear=near;c.setRadius(near?4.5:1.4);c.setStyle({weight:near?1.5:.6});
+  c.options.interactive=near;if(!near&&c.closeTooltip)c.closeTooltip()})}
 function zgPctShow(){const el=$('zpct');if(!el)return;const v=zPct();el.textContent=v+'%';el.title=v<ZG.MIN?'Phóng to từ 150% để thấy địa điểm':'Đang hiện địa điểm trong 2 km quanh chỗ phóng to';el.classList.toggle('lo',v<ZG.MIN);
  el.classList.add('show');clearTimeout(zgPctShow.t);zgPctShow.t=setTimeout(()=>el.classList.remove('show'),1600)}
 map.getContainer().addEventListener('wheel',e=>{ZG.wheel={ll:map.mouseEventToLatLng(e),t:Date.now()}},{passive:true,capture:true});
