@@ -29,6 +29,7 @@ Xem bản nháp: https://raw.githack.com/MrHoangchuyensuachua/bando-doxe-phandin
 - 2026-12-16 14:37 · Hoàng: thư mời Hẹn hò bên người nhận làm lại theo yêu cầu (8ae1311)
 - 2026-12-16 14:55 · Hoàng: Rà soát thao tác, dọn chế độ cũ khi chuyển, sửa ghim chồng và giảm lag (5e69a9c)
 - 2026-12-16 15:15 · Hoàng: Chơi zì: Điểm xuất phát lên đầu, ẩn Địa điểm đã lưu, Chi phí/người có >500k (88e06ab)
+- 2026-12-16 15:20 · Hoàng: điểm đến không có chỗ đỗ trong 200 m thì mặc định đỗ tại điểm đến (3642ff3)
 
 ## Duyệt
 

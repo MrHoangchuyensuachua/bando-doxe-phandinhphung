@@ -9,6 +9,9 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-16 15:20 · Hoàng
+- [Bản nháp] Điểm đến không có ô đỗ lòng đường hay bãi xe nào trong 200 m thì mặc định đỗ xe tại chính điểm đến: nhãn "P đỗ tại quán" trong danh sách, Trợ lý đỗ xe, lịch trình, chi tiết sau khi quay, khung điểm đến và thẻ hành trình ("Tại quán"). Không còn cảnh báo thiếu chỗ đỗ cho các điểm này. Chỗ đỗ ở điểm đón người ấy giữ nguyên.
+
 ## 2026-12-16 15:15 · Hoàng
 - [Bản nháp] Hôm nay Chơi zì: Điểm xuất phát đưa lên mục 1 (trên Bạn muốn đi đâu); ẩn ô Địa điểm đã lưu (vẫn tự lưu, gõ tìm vẫn hiện); Phạm vi hẹn hò chuyển xuống cuối mục Đi với ai. "Giá mỗi người" đổi thành "Chi phí/người", "Tuỳ" đổi thành "Không giới hạn", thêm ">500k".
 
