@@ -1,9 +1,6 @@
 # Trạng thái sửa bản đồ
 
-Trạng thái: ĐANG SỬA
-Người sửa: Hoàng
-Bắt đầu: 2026-12-16 15:18
-Đang sửa phần: Điểm đến không có chỗ đỗ trong 200 m thì đỗ tại điểm đến
+Trạng thái: TRỐNG
 
 <!--
 Khi bắt đầu sửa, thay khối trên bằng:
