@@ -1082,7 +1082,7 @@ const zgIs=m=>m instanceof L.Marker&&zgSets().some(a=>a.includes(m));
 function zgPrep(m){const el=m._icon;if(!el||el._zg)return;el._zg=1;const o=m.options.icon.options,a=o.iconAnchor||[0,0];
  el.style.setProperty('--zx',a[0]+'px');el.style.setProperty('--zy',a[1]+'px');
  const c=(String(o.html||'').match(/(?:fill="|background:)(#[0-9a-fA-F]{3,6})/)||[])[1]||'#7b3fd0';el.style.setProperty('--zc',c);
- const tt=m.getTooltip&&m.getTooltip();const nm=tt?String(tt.getContent()).replace(/<span[\s\S]*$/,'').replace(/<[^>]+>/g,'').replace(/&#0?39;|&apos;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,'&').trim():'';
+ const tt=m.getTooltip&&m.getTooltip();const nm=tt?String(tt.getContent()).replace(/<span[\s\S]*$/,'').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&#0?39;|&apos;/g,"'").replace(/&quot;/g,'"').trim():'';
  if(nm){const s=document.createElement('span');s.className='zg-nm';s.textContent=nm;el.appendChild(s);m._zgN=nm}}
 function zgSet(m,st){const el=m._icon;if(!el)return;zgPrep(m);el.classList.toggle('zg-hide',st==='hide');el.classList.toggle('zg-dot',st==='dot');el.classList.toggle('zg-full',st==='full');if(st!=='full')el.classList.remove('zg-lbl')}
 function zgState(m){const z=zPct();if(z<ZG.MIN)return'hide';const ll=m.getLatLng(),d=dist([ll.lat,ll.lng],[ZG.focus.lat,ZG.focus.lng]);if(z<ZG.FULL)return d<=ZG.R?'dot':'hide';return d<=ZG.RF?'full':'hide'}
