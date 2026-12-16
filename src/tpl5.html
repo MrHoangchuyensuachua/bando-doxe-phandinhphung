@@ -2358,7 +2358,7 @@ function onChoose(v){if(!active())return false;const T=PDP.TR;
  b.addEventListener('click',e=>{e.stopPropagation();if(rpOpen()&&!RPN.dataset.kind){const x=$('tClose');x?x.click():rpClose();return}if(active())openSpin();else{delete RPN.dataset.kind;PDP.openTrip()}})})();
 
 /* ---------- API cho ứng dụng gốc ---------- */
-window.DATING={hasRoute:()=>!!(entered&&Cv()&&hasB()),syncWho,clearPts(){DM.A=null;DM.B=null;DM.plan.stops=[];save();cancelPick();[DL,RL,PL,IL].forEach(g=>g.clearLayers())},render(){if(active()&&entered){refresh();drawMap()}},onView(v){if(v==='hh'){const sp=!entered&&!RT.noSpin&&!rpOpen();RT.noSpin=false;enter();if(sp)setTimeout(openSpin,60)}else leave()},onChoose};
+window.DATING={hasRoute:()=>!!(entered&&Cv()&&hasB()),syncWho,clearPts(){DM.A=null;DM.B=null;DM.plan.stops=[];save();cancelPick();[DL,RL,PL,IL].forEach(g=>g.clearLayers())},setAB(a,an,b,bn){DM.A={c:a.slice(),n:an};DM.B={c:b.slice(),n:bn};DM.picked=false;RT.planKey='';save();if(entered){refresh();calcPlan();drawMap(true)}},render(){if(active()&&entered){refresh();drawMap()}},onView(v){if(v==='hh'){const sp=!entered&&!RT.noSpin&&!rpOpen();RT.noSpin=false;enter();if(sp)setTimeout(openSpin,60)}else leave()},onChoose};
 function readHash(){const m=location.hash.match(/^#hen=([A-Za-z0-9_-]+)/);if(!m)return;try{const p=b64d(m[1]);if(!p||!Array.isArray(p.s))throw 0;RT.inbox=p;RT.votes=[];RT.alts=[];RT.shareURL='';DM.tab='share';if(p.d!=null)PDP.setDay(p.d);if(p.t!=null)PDP.setT(p.t);if(active())refresh();else{RT.noSpin=true;PDP.setView('hh')}}catch(_){PDP.toast('Link mời không hợp lệ')}}
 window.addEventListener('hashchange',readHash);
 if(active())enter();readHash();
@@ -2512,6 +2512,10 @@ html body .trip .tspin:focus-visible{outline:2px solid var(--acc);outline-offset
 html body .trip .tspin.go::after{animation:tsGo .5s var(--ease) both}
 @keyframes tsGo{0%{opacity:0;transform:scale(1.6)}45%{opacity:.9;transform:scale(.55)}100%{opacity:0;transform:scale(.2)}}
 @media (prefers-reduced-motion:reduce){html body .trip .tspin::before,html body .trip .tspin .tsl svg,html body .trip .tspin.go::after{animation:none!important}html body .trip .tspin::before{opacity:0}}
+/* 16/12 Hẹn hò 2 bước */
+.trip .tself{display:block;width:100%;margin-top:8px;padding:8px;border:0;background:none;color:var(--acc-ink,#9d174d);font-weight:600;font-size:13.5px;text-decoration:underline;cursor:pointer}
+.trip .thqd{margin:0;display:grid;gap:6px}.trip .thqd div{display:grid;grid-template-columns:128px 1fr;gap:8px;font-size:13.5px}.trip .thqd dt{color:#6b7280}.trip .thqd dd{margin:0;font-weight:600}
+.trip .thq .dm-ip{width:100%;box-sizing:border-box;font-size:12.5px;margin-bottom:8px}
 </style>
 <script>
 /* Giao diện điện thoại: thanh điều hướng dưới, chip giờ, nút Lớp bản đồ, bảng chọn chế độ, hiệu ứng nút quay.
