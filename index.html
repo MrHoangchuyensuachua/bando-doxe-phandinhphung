@@ -913,8 +913,8 @@ function setView(v){VIEW=v;$('panel')?.classList.toggle('tall',v==='dd');SELB=nu
  for(const k in show)show[k]&&!window.TRIPMODE?grp[k].addTo(map):grp[k].remove();if(typeof drawDest==='function')drawDest();if(v!=='dd'){grp.ring.clearLayers();NEAR=null}syncLines();drawSlots();if(window.DATING)window.DATING.onView(v)}
 /* 16/12: mở web luôn ở Tổng quan (bản đồ tổng quát), không mở lại tab lần trước */
 const panel=$('panel'),pt=$('ptoggle');
-function openPanel(){panel.classList.remove('off');pt.classList.remove('off');$('layers').classList.add('shift');document.body.classList.remove('sheetoff')}
-function closePanel(){if(SELB){SELB=null;clearBlk();render()}panel.classList.add('off');pt.classList.add('off');$('layers').classList.remove('shift');panel.classList.remove('full');document.body.classList.add('sheetoff');document.body.classList.remove('sheetfull')}
+function openPanel(){document.body.classList.remove('pidle');panel.classList.remove('off');pt.classList.remove('off');$('layers').classList.add('shift');document.body.classList.remove('sheetoff')}
+function closePanel(){if(SELB){SELB=null;clearBlk();render()}panel.classList.add('off');pt.classList.add('off');$('layers').classList.remove('shift');panel.classList.remove('full');document.body.classList.add('sheetoff');document.body.classList.remove('sheetfull');document.body.classList.toggle('pidle',VIEW==='tong')}
 pt.addEventListener('click',()=>panel.classList.contains('off')?openPanel():closePanel());
 $('handle').addEventListener('click',()=>{if(panel.classList.contains('off'))openPanel();else if(panel.classList.contains('full')){panel.classList.remove('full');document.body.classList.remove('sheetfull')}else{panel.classList.add('full');document.body.classList.add('sheetfull')}});
 let ty=null;$('handle').addEventListener('touchstart',e=>ty=e.touches[0].clientY,{passive:true});$('handle').addEventListener('touchend',e=>{if(ty===null)return;const d=e.changedTouches[0].clientY-ty;ty=null;if(d>40){if(panel.classList.contains('full')){panel.classList.remove('full');document.body.classList.remove('sheetfull')}else closePanel()}else if(d<-40){if(panel.classList.contains('off'))openPanel();else{panel.classList.add('full');document.body.classList.add('sheetfull')}}});
@@ -928,7 +928,7 @@ function render(){
  if(VIEW==='hh'){if(window.DATING)window.DATING.render();else head('Hẹn hò ♡','Đang tải…');return}
  const c=cnt(),R=byRoad();let h='';
  /* 16/12: bỏ bảng tổng số chỗ đỗ; bảng trái chỉ dùng khi chọn đường hoặc địa điểm */
- if(VIEW==='tong'){head('Bảng thông tin','Chọn một tuyến đường hoặc địa điểm trên bản đồ để xem số chỗ đỗ');h=`<div class="zg-hint">Phóng to bản đồ (từ 150%) để thấy các địa điểm trong bán kính 2 km quanh chỗ bạn phóng to, rồi bấm vào một đoạn đường hoặc địa điểm.</div>`}
+ if(VIEW==='tong'){head('Bảng thông tin','Chọn một tuyến đường hoặc địa điểm trên bản đồ để xem số chỗ đỗ');h=''}
  if(VIEW==='ks'){const LS=SEG.filter(sg=>KSF==='small'?sg.base==='small':sg.base!=='small');const N=LS.length,cs={none:0,ok:0,ban:0,bantime:0};LS.forEach(sg=>cs[svState(sg.id)]++);const done=N-cs.none,nloc=Object.keys(SURVL).length+POIL.length;
   head(`Khảo sát: ${done}/${N} đoạn đã kiểm tra`,'Đi kiểm tra biển báo từng đoạn. Bấm số đoạn trên bản đồ (hoặc trong danh sách) để ghi kết quả.');
   h=`<div class="prog">${['ok','bantime','ban'].map(k=>cs[k]?`<i style="width:${cs[k]/N*100}%;background:${SVC[k]}"></i>`:'').join('')}</div>
@@ -1073,9 +1073,9 @@ setT(now());
 
 /* ---------- 16/12: địa điểm hiện theo mức phóng to ----------
    100% = toàn cảnh phường lúc mở web. % = tỉ lệ phóng so với lúc đó (mỗi nấc +/− gấp đôi: 100% → 200% → 400%).
-   Dưới 150%: không hiện địa điểm. Từ 150%: trong bán kính 2 km quanh chỗ phóng to (con trỏ chuột, hoặc giữa màn hình)
-   hiện rõ biểu tượng + tên; ngoài 2 km chỉ là chấm nhỏ (30% chấm cũ). */
-const ZG={z0:map.getZoom(),R:2000,MIN:150,focus:map.getCenter(),lastZ:map.getZoom(),wheel:null};
+   16/12 (lần 2): dưới 400% không hiện gì. 400% đến dưới 500%: chỉ chấm nhỏ (30% chấm cũ) cho địa điểm trong 2 km
+   quanh chỗ phóng to (con trỏ chuột, chỗ bấm đúp, hoặc giữa màn hình). Từ 500%: hiện rõ biểu tượng + tên trong 1,5 km, ngoài đó ẩn. */
+const ZG={z0:map.getZoom(),R:2000,RF:1500,MIN:400,FULL:500,focus:map.getCenter(),lastZ:map.getZoom(),wheel:null};
 const zPct=()=>Math.round(100*Math.pow(2,map.getZoom()-ZG.z0));
 const zgSets=()=>[MK.lot,MK.fuel,MK.ev,MK.dest];
 const zgIs=m=>m instanceof L.Marker&&zgSets().some(a=>a.includes(m));
@@ -1085,18 +1085,19 @@ function zgPrep(m){const el=m._icon;if(!el||el._zg)return;el._zg=1;const o=m.opt
  const tt=m.getTooltip&&m.getTooltip();const nm=tt?String(tt.getContent()).replace(/<span[\s\S]*$/,'').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').trim():'';
  if(nm){const s=document.createElement('span');s.className='zg-nm';s.textContent=nm;el.appendChild(s);m._zgN=nm}}
 function zgSet(m,st){const el=m._icon;if(!el)return;zgPrep(m);el.classList.toggle('zg-hide',st==='hide');el.classList.toggle('zg-dot',st==='dot');el.classList.toggle('zg-full',st==='full');if(st!=='full')el.classList.remove('zg-lbl')}
-function zgState(m){if(zPct()<ZG.MIN)return'hide';const ll=m.getLatLng();return dist([ll.lat,ll.lng],[ZG.focus.lat,ZG.focus.lng])<=ZG.R?'full':'dot'}
+function zgState(m){const z=zPct();if(z<ZG.MIN)return'hide';const ll=m.getLatLng(),d=dist([ll.lat,ll.lng],[ZG.focus.lat,ZG.focus.lng]);if(z<ZG.FULL)return d<=ZG.R?'dot':'hide';return d<=ZG.RF?'full':'hide'}
 function zgRun(){const full=[];zgSets().forEach(a=>a.forEach(m=>{if(!m._icon)return;const st=zgState(m);zgSet(m,st);if(st==='full'&&m._zgN)full.push(m)}));
  /* tên: ưu tiên chỗ gần điểm phóng to, bỏ tên bị chồng lên tên khác */
  const f=[ZG.focus.lat,ZG.focus.lng],boxes=[];full.sort((a,b)=>{const x=a.getLatLng(),y=b.getLatLng();return dist([x.lat,x.lng],f)-dist([y.lat,y.lng],f)});
  full.forEach(m=>{const p=map.latLngToContainerPoint(m.getLatLng()),w=Math.min(150,m._zgN.length*6.4+10),r=[p.x-w/2,p.y+2,p.x+w/2,p.y+18];
   const ok=!boxes.some(b=>r[0]<b[2]&&r[2]>b[0]&&r[1]<b[3]&&r[3]>b[1]);if(ok)boxes.push(r);m._icon.classList.toggle('zg-lbl',ok)});
  zgVen();zgPctShow()}
-/* chấm quán ăn/cà phê (hiện từ mức phóng to lớn): ngoài 2 km thu còn 30%, không bấm được */
-function zgVen(){const V=window.PDP&&PDP.VENL;if(!V||!map.hasLayer(V))return;const f=[ZG.focus.lat,ZG.focus.lng];
- V.eachLayer(c=>{const ll=c.getLatLng(),near=dist([ll.lat,ll.lng],f)<=ZG.R;if(c._zgNear===near)return;c._zgNear=near;c.setRadius(near?4.5:1.4);c.setStyle({weight:near?1.5:.6});
-  c.options.interactive=near;if(!near&&c.closeTooltip)c.closeTooltip()})}
-function zgPctShow(){const el=$('zpct');if(!el)return;const v=zPct();el.textContent=v+'%';el.title=v<ZG.MIN?'Phóng to từ 150% để thấy địa điểm':'Đang hiện địa điểm trong 2 km quanh chỗ phóng to';el.classList.toggle('lo',v<ZG.MIN);
+/* chấm quán ăn/cà phê: cùng mức như ghim – dưới 400% ẩn; 400–500% chấm nhỏ trong 2 km; từ 500% chấm thường trong 1,5 km */
+function zgVen(){const V=window.PDP&&PDP.VENL;if(!V||!map.hasLayer(V))return;const f=[ZG.focus.lat,ZG.focus.lng],z=zPct();
+ V.eachLayer(c=>{const ll=c.getLatLng(),d=dist([ll.lat,ll.lng],f);const st=z<ZG.MIN?'hide':z<ZG.FULL?(d<=ZG.R?'dot':'hide'):(d<=ZG.RF?'full':'hide');if(c._zgSt===st)return;c._zgSt=st;
+  const full=st==='full';c.setRadius(full?4.5:1.4);c.setStyle({weight:full?1.5:.6,opacity:st==='hide'?0:1,fillOpacity:st==='hide'?0:(c._zgFo==null?(c._zgFo=c.options.fillOpacity==null?.9:c.options.fillOpacity):c._zgFo)});
+  c.options.interactive=full;if(c._path)c._path.style.pointerEvents=full?'':'none';if(!full&&c.closeTooltip)c.closeTooltip()})}
+function zgPctShow(){const el=$('zpct');if(!el)return;const v=zPct();el.textContent=v+'%';el.title=v<ZG.MIN?'Phóng to từ 400% để thấy chấm vị trí, từ 500% để thấy tên địa điểm':v<ZG.FULL?'Đang hiện chấm vị trí trong 2 km quanh chỗ phóng to (từ 500% hiện tên)':'Đang hiện địa điểm trong 1,5 km quanh chỗ phóng to';el.classList.toggle('lo',v<ZG.MIN);
  el.classList.add('show');clearTimeout(zgPctShow.t);zgPctShow.t=setTimeout(()=>el.classList.remove('show'),1600)}
 map.getContainer().addEventListener('wheel',e=>{ZG.wheel={ll:map.mouseEventToLatLng(e),t:Date.now()}},{passive:true,capture:true});
 map.on('dblclick',e=>{ZG.wheel={ll:e.latlng,t:Date.now()}});
@@ -1169,6 +1170,17 @@ function hearts(x,y){const w=document.createElement('div');w.className='hburst';
   h+=`<svg viewBox="0 0 24 24" style="--dx:${dx}px;--dy:${dy}px;--s:${s};--r:${r}deg;--d:${d}s;fill:${c}"><path d="M12 21s-7.5-4.6-10-9.2C.4 8.6 2.2 4.5 6 4.5c2.3 0 3.6 1.3 4.5 2.6.3.4.6.4.9 0 .9-1.3 2.2-2.6 4.5-2.6 3.8 0 5.6 4.1 4 7.3C19.5 16.4 12 21 12 21z"/></svg>`}
  w.innerHTML=h;document.body.appendChild(w);setTimeout(()=>w.remove(),1250)}
 document.addEventListener('pointerdown',e=>{if(e.button>0||!heartsOn())return;hearts(e.clientX,e.clientY)},{capture:true,passive:true});
+/* 16/12: chọn thời gian đi chơi (ngày, giờ, phút) – đổi xong thì thanh giờ của bản đồ chuyển theo, để số chỗ đỗ và gợi ý tính đúng lúc đó */
+const WDN=['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
+const p2=n=>String(n).padStart(2,'0');
+function whenDef(){const d=new Date(Date.now()+4*60000);let m=Math.ceil(d.getMinutes()/5)*5;if(m===60){d.setMinutes(0);d.setHours(d.getHours()+1);m=0}return{d:`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`,h:d.getHours(),m}}
+function whenTxt(w){const d=new Date(w.d+'T00:00');return isNaN(d)?'':`${WDN[d.getDay()]}, ${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()} lúc ${p2(w.h)}:${p2(w.m)}`}
+function whenHTML(){const w=TR.when||(TR.when=whenDef());const t=new Date();const min=`${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}`;
+ return `<section class="tsec twhen"><h4>Thời gian đi chơi</h4><div class="dm-when tw3"><label>Ngày<input type="date" class="dm-ip" id="tWD" min="${min}" value="${w.d}"></label><label>Giờ<select class="dm-ip" id="tWH">${Array.from({length:24},(_,i)=>`<option value="${i}"${i===w.h?' selected':''}>${p2(i)} giờ</option>`).join('')}</select></label><label>Phút<select class="dm-ip" id="tWM">${Array.from({length:12},(_,i)=>i*5).map(m=>`<option value="${m}"${m===w.m?' selected':''}>${p2(m)} phút</option>`).join('')}</select></label></div><div class="tsel" id="tWT">${esc(whenTxt(w))}</div></section>`}
+function whenApply(){const w=TR.when;if(!w)return;const d=new Date(w.d+'T00:00');if(isNaN(d))return;DAY=(d.getDay()+6)%7;const ds=$('day');if(ds)ds.value=DAY;setT(w.h*60+w.m)}
+document.addEventListener('change',e=>{const t=e.target;if(!t||!['tWD','tWH','tWM'].includes(t.id))return;const w=TR.when||(TR.when=whenDef());
+ if(t.id==='tWD'){if(!t.value)return;w.d=t.value}else if(t.id==='tWH')w.h=+t.value;else w.m=+t.value;
+ const x=$('tWT');if(x)x.textContent=whenTxt(w);whenApply()});
 const tripHTML=()=>{const f=TR.first;const adv=!!(TR.adv||TR.dish.length||TR.avoid.length||(f==='cafe'&&TR.pmax));
  let main='',more='';
  if(f==='food'){main=`<div class="tlab">Phong cách món <small>bỏ trống = tất cả</small></div>${chipRow('cu',Object.entries(CUN),TR.cu,1)}
@@ -1182,6 +1194,7 @@ const tripHTML=()=>{const f=TR.first;const adv=!!(TR.adv||TR.dish.length||TR.avo
  return `<div class="thead"><span class="thic"><svg viewBox="0 0 24 24"><path d="M7 2h1.5v7a2.5 2.5 0 0 1-1.75 2.4V22h-1.5V11.4A2.5 2.5 0 0 1 3.5 9V2H5v6h.75V2h1.5v6H8zM17 2c2 0 3.5 2.2 3.5 5.5 0 2.4-1 4-2.5 4.4V22h-1.5V2z"/></svg></span><div class="thtx"><h3>Hôm nay Chơi zì</h3><p>${D?'Chọn điểm hẹn – bạn đón người ấy rồi cùng đi':'Khám phá địa điểm phù hợp với sở thích của bạn'}</p></div><button class="tclose" id="tClose" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button></div>
  <div class="tbody">
  ${(()=>{const p=lpLoad();if(!p||!p.t)return'';const m=lpSummary(p);return `<div class="tplan"><div class="tpi"><b>Kế hoạch gần nhất</b><span title="${esc(m.full)}">${esc(m.line)}${p.dest?' · '+esc(p.dest.n):''}</span></div><button type="button" class="tpb" id="tPlan">${TR.planUsed?'Điền lại':'Dùng lại'}</button>${p.dest&&p.pick?`<button type="button" class="tpb sec" id="tPlanGo" title="Đi lại ${esc(p.dest.n)}">Đi lại</button>`:''}<button type="button" class="tpx" id="tPlanX" aria-label="Xoá kế hoạch gần nhất">×</button></div>`})()}
+ ${whenHTML()}
  <section class="tsec"><h4>1. Bạn muốn đi đâu?</h4>${chipRow('first',[['food','Ăn uống'],['cafe','Cà phê'],['fun','Vui chơi']],TR.first,0)}</section>
  <section class="tsec"><h4>2. Đi với ai?</h4>${chipRow('who',[['fam','Gia đình'],['fri','Bạn bè'],['date','Hẹn hò'],['solo','Một mình']],TR.who,0)}
  ${TR.who==='fam'||TR.who==='fri'?`<div class="tnum"><span>Số người</span><button type="button" data-n="-1">−</button><b>${TR.n}</b><button type="button" data-n="1">+</button><small>${TR.n>=5?'Sẽ ưu tiên quán rộng, có phòng riêng hoặc bàn lớn':''}</small></div>`:''}
@@ -1306,9 +1319,9 @@ function spinView(mode='spin'){const S=TR.sets[TR.si];if(mode!=='idle')S._shown=
  const all=VEN.filter(v=>v.k===S.out[0]?.k||v.k===TR.first);const reduce=mode==='show'||matchMedia('(prefers-reduced-motion: reduce)').matches;
  S.out.forEach((v,i)=>{const st=$('strip'+i);const names=[];if(!reduce)for(let k=0;k<18;k++)names.push(all[Math.floor(Math.random()*all.length)]?.n||'…');names.push(v.n);st.innerHTML=names.map(n=>`<div>${esc(n)}</div>`).join('');
   st.style.transition='none';st.style.transform='translateY(0)';void st.offsetHeight;
-  st.style.transition=reduce?'none':`transform ${1.4+i*.5}s cubic-bezier(.15,.85,.25,1)`;st.style.transform=`translateY(-${(names.length-1)*72}px)`});
+  st.style.transition=reduce?'none':`transform ${2+i*.5}s cubic-bezier(.15,.85,.25,1)`;st.style.transform=`translateY(-${(names.length-1)*72}px)`});
  if(!reduce){const lv=$('sLever');lv&&lv.classList.add('pull')}
- setTimeout(()=>{$('tCards').innerHTML=S.out.map(vCard).join('');$('tActs').hidden=false;drawTripPins(S.out);if(!reduce)m.querySelector('.slot').classList.add('win')},reduce?30:2500)}
+ setTimeout(()=>{$('tCards').innerHTML=S.out.map(vCard).join('');$('tActs').hidden=false;drawTripPins(S.out);if(!reduce)m.querySelector('.slot').classList.add('win')},reduce?30:3050)}
 const pinI=(cls,lab,inner)=>L.divIcon({className:'',iconSize:[0,0],html:`<div class="tpin ${cls}"><span class="tp-ring"></span><span class="tp-pin"><svg viewBox="0 0 38 50"><path d="M19 1C9.1 1 1 9 1 18.9 1 32 19 49 19 49s18-17 18-30.1C37 9 28.9 1 19 1z" fill="var(--pc)" stroke="#fff" stroke-width="2"/><circle cx="19" cy="18.5" r="11" fill="#fff"/>${inner}</svg></span>${lab?`<span class="tp-lab">${lab}</span>`:''}</div>`});
 const IC_START='<path d="M19 10.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm-5.5 15c0-3 2.5-5 5.5-5s5.5 2 5.5 5z" fill="var(--pc)"/>',IC_LOVE='<path d="M19 27s-7.5-4.6-7.5-9.4A4 4 0 0 1 19 15a4 4 0 0 1 7.5 2.6C26.5 22.4 19 27 19 27z" fill="var(--pc)"/>',IC_NUM=n=>`<text x="19" y="23.5" text-anchor="middle" font-size="14" font-weight="800" fill="var(--pc)" font-family="Be Vietnam Pro,system-ui,sans-serif">${n}</text>`;
 const startLab=()=>'Xuất phát'+(TR.pickN&&!/^Vị trí của tôi|Điểm chọn/.test(TR.pickN)?': '+esc(TR.pickN):'');
@@ -2876,7 +2889,7 @@ document.addEventListener('click',e=>{
    ===================================================================== */
 window.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const hit=t.closest('#sGo,#sLever,#tAgain');if(!hit)return;const m=$('slotM');if(!m)return;
  if(m.classList.contains('spinning')||hit.disabled){e.stopImmediatePropagation();e.preventDefault();return}
- m.classList.add('spinning');const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;setTimeout(()=>m.classList.remove('spinning'),reduce?150:2700)},true);
+ m.classList.add('spinning');const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;setTimeout(()=>m.classList.remove('spinning'),reduce?150:3200)},true);
 const WHO={fam:['Đi cùng gia đình','M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm8.5 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 13c-3.3 0-6 1.7-6 4v2h12v-2c0-2.3-2.7-4-6-4zm8.5 0c-.6 0-1.2.1-1.8.2 1.4.9 2.3 2.2 2.3 3.8v2H23v-2c0-2.2-2.9-4-6.5-4z'],fri:['Đi cùng bạn bè','M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm14 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM12 13c-3.3 0-6 1.7-6 4v2h12v-2c0-2.3-2.7-4-6-4zm-7 0c-2.2 0-4 1.2-4 2.8V18h3v-1c0-1.6.7-3 2-4zm14 0c1.3 1 2 2.4 2 4v1h3v-2.2c0-1.6-1.8-2.8-5-2.8z'],date:['Hẹn hò',I.heart],solo:['Đi một mình',I.person]};
 function slotIcon(c){const w=WHO[PDP.TR.who]||WHO.solo;const ic=c.querySelector('.shic');if(ic&&ic.dataset.w!==PDP.TR.who){ic.dataset.w=PDP.TR.who;ic.innerHTML=`<svg viewBox="0 0 24 24"><path d="${w[1]}"/></svg>`;ic.title=w[0];let em=c.querySelector('.shw');if(!em){em=document.createElement('em');em.className='shw';ic.after(em)}em.textContent=w[0]}}
 function slotState(){const m=$('slotM');if(!m)return;const c=m.querySelector('.slotc');if(!c)return;slotIcon(c);const acts=$('tActs');const st=acts&&!acts.hidden?'result':c.dataset.state;if(c.dataset.state!==st){c.dataset.state=st;
@@ -3147,24 +3160,49 @@ html body .trip .tspin.go::after{animation:tsGo .5s var(--ease) both}
 #zpct.lo{color:var(--mute)}
 @media(max-width:860px){#zpct{position:fixed;left:50%;top:118px;transform:translateX(-50%);z-index:1200;opacity:0;pointer-events:none;transition:opacity .25s}#zpct.show{opacity:1}}
 #chips #twChip{display:none!important}
-#twFab{position:fixed;right:16px;top:38%;transform:translateY(-50%);z-index:1100;display:flex;align-items:center;gap:8px;height:48px;padding:0 16px 0 14px;border:0;border-radius:24px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font:700 14.5px/1 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 10px 26px rgba(var(--acc-rgb,0,122,255),.38);cursor:pointer;transition:filter .2s,transform .2s}
-#twFab svg{width:20px;height:20px;fill:#fff;flex:none}
-#twFab:hover{filter:brightness(1.07)}#twFab:active{transform:translateY(-50%) scale(.97)}
-#twFab:focus-visible{outline:3px solid #fff;outline-offset:3px}
+/* 16/12 (lần 2): nút "Hôm nay Chơi zì" nổi phía trên bản đồ, cùng kiểu nút "Hôm nay chơi gì?" Kniusocute làm trong bảng Chơi zì
+   (màu theo chế độ Đi với ai, viền mảnh, vệt sáng lướt, ngôi sao lấp lánh, ánh sáng hội tụ khi bấm) + vầng sáng nhấp nháy cho nổi bật */
+#twFab{position:fixed;right:300px;top:112px;z-index:1100;isolation:isolate;overflow:visible;display:grid;grid-template-columns:auto 1fr auto;align-items:center;justify-items:start;column-gap:12px;row-gap:0;
+ min-height:52px;padding:7px 14px 7px 16px;border-radius:var(--r2,14px);color:#fff;text-align:left;cursor:pointer;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+ background-color:var(--acc);background-image:linear-gradient(135deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 46%,rgba(0,0,0,.16) 100%);
+ border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 4px 14px -4px rgba(var(--acc-rgb),.55);
+ transition:background-color .45s var(--ease,ease),border-color .3s,transform .18s var(--ease,ease);animation:twGlow 2.4s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+@supports (border-color:color-mix(in srgb,red,blue)){#twFab{border-color:color-mix(in srgb,var(--acc) 55%,#fff)}}
+#twFab .fsk{position:absolute;inset:0;border-radius:inherit;overflow:hidden;z-index:-1;pointer-events:none}
+#twFab .fsk::before{content:"";position:absolute;top:0;bottom:0;left:0;width:55%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22) 50%,transparent);transform:translateX(-120%) skewX(-12deg);animation:tsAurora 6.5s var(--ease,ease) 1s infinite}
+#twFab .fsk::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120% 140% at 50% 50%,rgba(255,255,255,.55),transparent 60%);opacity:0;transform:scale(1.6)}
+#twFab.go .fsk::after{animation:tsGo .5s var(--ease,ease) both}
+#twFab .fst{grid-row:1 / span 2;width:22px;height:22px;fill:#fff;opacity:.95;animation:tsTwinkle 3.6s ease-in-out infinite}
+#twFab b{grid-column:2;display:flex;align-items:center;gap:6px;font-size:16px;font-weight:700;letter-spacing:-.015em;line-height:1.2}
+#twFab small{grid-column:2;font-size:12px;font-weight:500;line-height:1.3;opacity:.82}
+#twFab .fsa{grid-column:3;grid-row:1 / span 2;width:18px;height:18px;fill:#fff;opacity:.75;transition:transform .25s var(--ease,ease)}
+#twFab:hover .fsa{transform:translateX(2px)}
+#twFab:active{transform:scale(.975);border-color:rgba(255,255,255,.45)}
+#twFab:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 #twFab[aria-pressed=true]{filter:brightness(.92)}
-#twFab .fire{position:relative;display:inline-block;width:12px;height:16px;margin-left:1px;flex:none;pointer-events:none}
+@keyframes twGlow{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 4px 14px -4px rgba(var(--acc-rgb),.55),0 0 0 0 rgba(var(--acc-rgb),0)}
+ 50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 6px 22px -2px rgba(var(--acc-rgb),.75),0 0 0 7px rgba(var(--acc-rgb),.22)}}
+#twFab .fire{position:relative;display:inline-block;width:12px;height:16px;flex:none;pointer-events:none}
 #twFab .fire::before{content:"";position:absolute;left:50%;bottom:-2px;width:18px;height:10px;margin-left:-9px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,215,64,.55),transparent);animation:fireGlow 1.6s ease-in-out infinite alternate}
 #twFab .fire i{position:absolute;left:50%;bottom:1px;width:11px;height:11px;margin-left:-5.5px;border-radius:50% 0 50% 50%;background:linear-gradient(-45deg,#ffd54a,#ff3b30 75%);transform:rotate(-45deg);transform-origin:50% 50%;animation:fireA 1.1s ease-in-out infinite alternate}
 #twFab .fire i+i{bottom:1px;width:6px;height:6px;margin-left:-3px;background:linear-gradient(-45deg,#fff3a0,#ffc300);animation:fireB .9s ease-in-out infinite alternate}
 body.rp-on #twFab,body.sloton #twFab{opacity:0;pointer-events:none}
+@media(max-width:1180px){#twFab{right:auto;left:50%;transform:translateX(-50%)}#twFab:active{transform:translateX(-50%) scale(.975)}}
 @media(max-width:860px){#twFab{display:none!important}}
-@media(prefers-reduced-motion:reduce){#twFab .fire i,#twFab .fire::before{animation:none}}
+@media(prefers-reduced-motion:reduce){#twFab,#twFab .fst,#twFab .fsk::before,#twFab .fire i,#twFab .fire::before{animation:none}}
+/* cần gạt vòng quay luôn đỏ như jackpot gốc, dù chọn đi với ai */
+.lever span,body .slotm .lever span{background:radial-gradient(circle at 35% 35%,#ff8a80,#c8231b 70%)!important;box-shadow:0 2px 4px rgba(0,0,0,.35),0 0 10px rgba(255,59,48,.45)!important}
+/* Tổng quan chưa chọn gì: ẩn hẳn bảng trái và mũi tên (máy tính); bấm đường/địa điểm mới mở */
+@media(min-width:861px){body.pidle #ptoggle,body.pidle #panel{display:none!important}}
+/* chọn thời gian đi chơi: ngày rộng hơn, giờ + phút */
+.dm-when.tw3{grid-template-columns:1.5fr 1fr 1fr}
+.twhen .tsel{margin-top:6px}
 </style>
 <script>
-/* 16/12: nút "Hôm nay Chơi zì" nổi ở giữa mép phải (máy tính), thay cho mục trên thanh ngang; bấm = bấm mục cũ */
+/* 16/12: nút "Hôm nay Chơi zì" nổi phía trên bản đồ (máy tính), thay cho mục trên thanh ngang; bấm = bấm mục cũ */
 (function(){const tw=document.getElementById('twChip');const b=document.createElement('button');b.type='button';b.id='twFab';b.setAttribute('aria-pressed','false');
- b.innerHTML=(tw&&tw.querySelector('svg')?tw.querySelector('svg').outerHTML:'')+'<span>Hôm nay Chơi zì</span><span class="fire" aria-hidden="true"><i></i><i></i></span>';
- document.body.appendChild(b);b.addEventListener('click',e=>{e.stopPropagation();const t=document.getElementById('twChip');if(t)t.click();else if(window.PDP&&PDP.openTrip)PDP.openTrip()});
+ b.innerHTML='<span class="fsk" aria-hidden="true"></span><svg class="fst" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 2l1.7 4.6a3 3 0 0 0 1.8 1.8L17.5 10l-4.5 1.6a3 3 0 0 0-1.8 1.8L9.5 18l-1.7-4.6a3 3 0 0 0-1.8-1.8L1.5 10l4.5-1.6a3 3 0 0 0 1.8-1.8zM18.5 1l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9zM18 14l1 2.6 2.6 1-2.6 1L18 21.2l-1-2.6-2.6-1 2.6-1z"/></svg><b>Hôm nay Chơi zì<span class="fire" aria-hidden="true"><i></i><i></i></span></b><small>Tìm địa điểm phù hợp &amp; quay chọn</small><svg class="fsa" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 5.3 11.8 6.7l4.3 4.3H4v2h12.1l-4.3 4.3 1.4 1.4L20 12z"/></svg>';b.setAttribute('aria-label','Hôm nay Chơi zì');
+ document.body.appendChild(b);b.addEventListener('click',e=>{e.stopPropagation();b.classList.remove('go');void b.offsetWidth;b.classList.add('go');setTimeout(()=>b.classList.remove('go'),550);const t=document.getElementById('twChip');if(t)t.click();else if(window.PDP&&PDP.openTrip)PDP.openTrip()});
  if(tw)new MutationObserver(()=>b.setAttribute('aria-pressed',tw.classList.contains('on'))).observe(tw,{attributes:true,attributeFilter:['class']})})();
 </script>
 

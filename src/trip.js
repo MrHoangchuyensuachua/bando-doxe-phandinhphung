@@ -62,6 +62,17 @@ function hearts(x,y){const w=document.createElement('div');w.className='hburst';
   h+=`<svg viewBox="0 0 24 24" style="--dx:${dx}px;--dy:${dy}px;--s:${s};--r:${r}deg;--d:${d}s;fill:${c}"><path d="M12 21s-7.5-4.6-10-9.2C.4 8.6 2.2 4.5 6 4.5c2.3 0 3.6 1.3 4.5 2.6.3.4.6.4.9 0 .9-1.3 2.2-2.6 4.5-2.6 3.8 0 5.6 4.1 4 7.3C19.5 16.4 12 21 12 21z"/></svg>`}
  w.innerHTML=h;document.body.appendChild(w);setTimeout(()=>w.remove(),1250)}
 document.addEventListener('pointerdown',e=>{if(e.button>0||!heartsOn())return;hearts(e.clientX,e.clientY)},{capture:true,passive:true});
+/* 16/12: chọn thời gian đi chơi (ngày, giờ, phút) – đổi xong thì thanh giờ của bản đồ chuyển theo, để số chỗ đỗ và gợi ý tính đúng lúc đó */
+const WDN=['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
+const p2=n=>String(n).padStart(2,'0');
+function whenDef(){const d=new Date(Date.now()+4*60000);let m=Math.ceil(d.getMinutes()/5)*5;if(m===60){d.setMinutes(0);d.setHours(d.getHours()+1);m=0}return{d:`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`,h:d.getHours(),m}}
+function whenTxt(w){const d=new Date(w.d+'T00:00');return isNaN(d)?'':`${WDN[d.getDay()]}, ${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()} lúc ${p2(w.h)}:${p2(w.m)}`}
+function whenHTML(){const w=TR.when||(TR.when=whenDef());const t=new Date();const min=`${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}`;
+ return `<section class="tsec twhen"><h4>Thời gian đi chơi</h4><div class="dm-when tw3"><label>Ngày<input type="date" class="dm-ip" id="tWD" min="${min}" value="${w.d}"></label><label>Giờ<select class="dm-ip" id="tWH">${Array.from({length:24},(_,i)=>`<option value="${i}"${i===w.h?' selected':''}>${p2(i)} giờ</option>`).join('')}</select></label><label>Phút<select class="dm-ip" id="tWM">${Array.from({length:12},(_,i)=>i*5).map(m=>`<option value="${m}"${m===w.m?' selected':''}>${p2(m)} phút</option>`).join('')}</select></label></div><div class="tsel" id="tWT">${esc(whenTxt(w))}</div></section>`}
+function whenApply(){const w=TR.when;if(!w)return;const d=new Date(w.d+'T00:00');if(isNaN(d))return;DAY=(d.getDay()+6)%7;const ds=$('day');if(ds)ds.value=DAY;setT(w.h*60+w.m)}
+document.addEventListener('change',e=>{const t=e.target;if(!t||!['tWD','tWH','tWM'].includes(t.id))return;const w=TR.when||(TR.when=whenDef());
+ if(t.id==='tWD'){if(!t.value)return;w.d=t.value}else if(t.id==='tWH')w.h=+t.value;else w.m=+t.value;
+ const x=$('tWT');if(x)x.textContent=whenTxt(w);whenApply()});
 const tripHTML=()=>{const f=TR.first;const adv=!!(TR.adv||TR.dish.length||TR.avoid.length||(f==='cafe'&&TR.pmax));
  let main='',more='';
  if(f==='food'){main=`<div class="tlab">Phong cách món <small>bỏ trống = tất cả</small></div>${chipRow('cu',Object.entries(CUN),TR.cu,1)}
@@ -75,6 +86,7 @@ const tripHTML=()=>{const f=TR.first;const adv=!!(TR.adv||TR.dish.length||TR.avo
  return `<div class="thead"><span class="thic"><svg viewBox="0 0 24 24"><path d="M7 2h1.5v7a2.5 2.5 0 0 1-1.75 2.4V22h-1.5V11.4A2.5 2.5 0 0 1 3.5 9V2H5v6h.75V2h1.5v6H8zM17 2c2 0 3.5 2.2 3.5 5.5 0 2.4-1 4-2.5 4.4V22h-1.5V2z"/></svg></span><div class="thtx"><h3>Hôm nay Chơi zì</h3><p>${D?'Chọn điểm hẹn – bạn đón người ấy rồi cùng đi':'Khám phá địa điểm phù hợp với sở thích của bạn'}</p></div><button class="tclose" id="tClose" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button></div>
  <div class="tbody">
  ${(()=>{const p=lpLoad();if(!p||!p.t)return'';const m=lpSummary(p);return `<div class="tplan"><div class="tpi"><b>Kế hoạch gần nhất</b><span title="${esc(m.full)}">${esc(m.line)}${p.dest?' · '+esc(p.dest.n):''}</span></div><button type="button" class="tpb" id="tPlan">${TR.planUsed?'Điền lại':'Dùng lại'}</button>${p.dest&&p.pick?`<button type="button" class="tpb sec" id="tPlanGo" title="Đi lại ${esc(p.dest.n)}">Đi lại</button>`:''}<button type="button" class="tpx" id="tPlanX" aria-label="Xoá kế hoạch gần nhất">×</button></div>`})()}
+ ${whenHTML()}
  <section class="tsec"><h4>1. Bạn muốn đi đâu?</h4>${chipRow('first',[['food','Ăn uống'],['cafe','Cà phê'],['fun','Vui chơi']],TR.first,0)}</section>
  <section class="tsec"><h4>2. Đi với ai?</h4>${chipRow('who',[['fam','Gia đình'],['fri','Bạn bè'],['date','Hẹn hò'],['solo','Một mình']],TR.who,0)}
  ${TR.who==='fam'||TR.who==='fri'?`<div class="tnum"><span>Số người</span><button type="button" data-n="-1">−</button><b>${TR.n}</b><button type="button" data-n="1">+</button><small>${TR.n>=5?'Sẽ ưu tiên quán rộng, có phòng riêng hoặc bàn lớn':''}</small></div>`:''}
@@ -199,9 +211,9 @@ function spinView(mode='spin'){const S=TR.sets[TR.si];if(mode!=='idle')S._shown=
  const all=VEN.filter(v=>v.k===S.out[0]?.k||v.k===TR.first);const reduce=mode==='show'||matchMedia('(prefers-reduced-motion: reduce)').matches;
  S.out.forEach((v,i)=>{const st=$('strip'+i);const names=[];if(!reduce)for(let k=0;k<18;k++)names.push(all[Math.floor(Math.random()*all.length)]?.n||'…');names.push(v.n);st.innerHTML=names.map(n=>`<div>${esc(n)}</div>`).join('');
   st.style.transition='none';st.style.transform='translateY(0)';void st.offsetHeight;
-  st.style.transition=reduce?'none':`transform ${1.4+i*.5}s cubic-bezier(.15,.85,.25,1)`;st.style.transform=`translateY(-${(names.length-1)*72}px)`});
+  st.style.transition=reduce?'none':`transform ${2+i*.5}s cubic-bezier(.15,.85,.25,1)`;st.style.transform=`translateY(-${(names.length-1)*72}px)`});
  if(!reduce){const lv=$('sLever');lv&&lv.classList.add('pull')}
- setTimeout(()=>{$('tCards').innerHTML=S.out.map(vCard).join('');$('tActs').hidden=false;drawTripPins(S.out);if(!reduce)m.querySelector('.slot').classList.add('win')},reduce?30:2500)}
+ setTimeout(()=>{$('tCards').innerHTML=S.out.map(vCard).join('');$('tActs').hidden=false;drawTripPins(S.out);if(!reduce)m.querySelector('.slot').classList.add('win')},reduce?30:3050)}
 const pinI=(cls,lab,inner)=>L.divIcon({className:'',iconSize:[0,0],html:`<div class="tpin ${cls}"><span class="tp-ring"></span><span class="tp-pin"><svg viewBox="0 0 38 50"><path d="M19 1C9.1 1 1 9 1 18.9 1 32 19 49 19 49s18-17 18-30.1C37 9 28.9 1 19 1z" fill="var(--pc)" stroke="#fff" stroke-width="2"/><circle cx="19" cy="18.5" r="11" fill="#fff"/>${inner}</svg></span>${lab?`<span class="tp-lab">${lab}</span>`:''}</div>`});
 const IC_START='<path d="M19 10.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm-5.5 15c0-3 2.5-5 5.5-5s5.5 2 5.5 5z" fill="var(--pc)"/>',IC_LOVE='<path d="M19 27s-7.5-4.6-7.5-9.4A4 4 0 0 1 19 15a4 4 0 0 1 7.5 2.6C26.5 22.4 19 27 19 27z" fill="var(--pc)"/>',IC_NUM=n=>`<text x="19" y="23.5" text-anchor="middle" font-size="14" font-weight="800" fill="var(--pc)" font-family="Be Vietnam Pro,system-ui,sans-serif">${n}</text>`;
 const startLab=()=>'Xuất phát'+(TR.pickN&&!/^Vị trí của tôi|Điểm chọn/.test(TR.pickN)?': '+esc(TR.pickN):'');
