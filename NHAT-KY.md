@@ -9,6 +9,9 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-16 11:32 · Hoàng
+- [Bản nháp] Link thư mời Hẹn hò rút gọn: phần sau # từ ~320 xuống ~45–60 ký tự (dạng #h=), khung hiện gọn "💌 Thư mời gửi người ấy", link đầy đủ trong "Xem link"; điện thoại chia sẻ với tiêu đề "Thư mời gửi người ấy", máy tính sao chép kèm tiêu đề; link cũ #hq= vẫn mở được (ed2ae49).
+
 ## 2026-12-16 10:45 · Hoàng
 - [Bản nháp] Nút nổi "Hôm nay Chơi zì": bỏ dòng chữ nhỏ, mũi tên, ngôi sao, lửa; thêm 2 dấu hỏi vàng viền cam đối xứng 2 bên, lắc lư ngược chiều; giữ vầng sáng nhấp nháy và vị trí (fc29c29)
 
