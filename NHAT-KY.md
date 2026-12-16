@@ -9,6 +9,9 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-16 14:37 · Hoàng
+- [Bản nháp] Thư mời Hẹn hò bên người nhận: quán chỉ hiện khi zoom từ 1000%, trong 1 km quanh chỗ phóng to; A · Người đón bạn / B · Bạn; bảng thư mời gọn, 2 kiểu (thiệp, thư tình) chọn ngẫu nhiên theo link, có lí do rủ đi chơi; sửa được điểm đón hoặc bỏ đón (gặp nhau ở quán); nút "Hãy gợi ý cho tôi" ✦; sau khi chọn quán hỏi "Bạn muốn cùng người ấy làm gì sau đó?" rồi quay tiếp; "Gửi phản hồi tới người ấy" mở bảng tại chỗ (địa điểm, thời gian, tên buổi hẹn, Phản hồi người ấy, Gửi thư phản hồi, Thêm vào Lịch trên điện thoại của bạn).
+
 ## 2026-12-16 11:32 · Hoàng
 - [Bản nháp] Link thư mời Hẹn hò rút gọn: phần sau # từ ~320 xuống ~45–60 ký tự (dạng #h=), khung hiện gọn "💌 Thư mời gửi người ấy", link đầy đủ trong "Xem link"; điện thoại chia sẻ với tiêu đề "Thư mời gửi người ấy", máy tính sao chép kèm tiêu đề; link cũ #hq= vẫn mở được (ed2ae49).
 

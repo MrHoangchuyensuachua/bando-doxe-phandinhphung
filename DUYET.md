@@ -26,6 +26,7 @@ Xem bản nháp: https://raw.githack.com/MrHoangchuyensuachua/bando-doxe-phandin
 - 2026-12-16 10:38 · Hoàng: Nút cuối Hẹn hò – bỏ tự quay, link jackpot nhấp nháy hồng + tim, lịch hẹn cho bạn và người ấy màu tím (2d379fa)
 - 2026-12-16 10:45 · Hoàng: Nút nổi Hôm nay Chơi zì – bỏ chữ nhỏ, mũi tên, sao, lửa; 2 dấu hỏi vàng lắc lư đối xứng (fc29c29)
 - 2026-12-16 11:32 · Hoàng: Link thư mời Hẹn hò rút gọn (#h=, ~45–60 ký tự sau #), hiện gọn "Thư mời gửi người ấy"; link cũ vẫn mở được (ed2ae49)
+- 2026-12-16 14:37 · Hoàng: thư mời Hẹn hò bên người nhận làm lại theo yêu cầu (8ae1311)
 
 ## Duyệt
 
