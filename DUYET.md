@@ -23,6 +23,7 @@ Xem bản nháp: https://raw.githack.com/MrHoangchuyensuachua/bando-doxe-phandin
 - 2026-12-16 09:52 · Hoàng: Hẹn hò – mục phạm vi dời xuống dưới Điểm xuất phát (A), đổi tên "Phạm vi hẹn hò"
 - 2026-12-16 10:05 · Hoàng: đổi "Đi với ai?" thì xoá mọi điểm đã chọn trên bản đồ, chọn mới hoàn toàn
 - 2026-12-16 10:23 · Hoàng: Hẹn hò chia 2 bước người gửi tạo link / người nhận chọn món và quay, loại món cả 2 không ăn được (9a07e26)
+- 2026-12-16 10:38 · Hoàng: Nút cuối Hẹn hò – bỏ tự quay, link jackpot nhấp nháy hồng + tim, lịch hẹn cho bạn và người ấy màu tím (2d379fa)
 
 ## Duyệt
 

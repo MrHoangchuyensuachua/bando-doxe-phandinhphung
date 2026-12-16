@@ -9,6 +9,9 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-16 10:38 · Hoàng
+- [Bản nháp] Nút cuối Hẹn hò: bỏ "Hoặc bạn tự quay luôn"; nút trên "Tạo link jackpot gửi người ấy (để người ấy chọn địa điểm)" nhấp nháy hồng, tim hiện rồi mờ ở 2 góc; nút dưới "Tạo lịch hẹn cho bạn và người ấy" màu tím nổi bật (2d379fa)
+
 ## 2026-12-16 10:23 · Hoàng
 - [Bản nháp] Hẹn hò chia 2 bước: người gửi chọn điểm đón, giờ, phong cách món, món mình không ăn được rồi bấm "Tạo link gửi người ấy"; người nhận mở link thấy tóm tắt, chọn món cụ thể (lẩu, nướng…) và món mình không ăn được rồi quay. Kết quả loại món cả 2 không ăn được. Vẫn có nút tự quay luôn. Không đổi dữ liệu địa điểm.
 
