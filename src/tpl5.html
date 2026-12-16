@@ -1007,7 +1007,7 @@ const zgIs=m=>m instanceof L.Marker&&zgSets().some(a=>a.includes(m));
 function zgPrep(m){const el=m._icon;if(!el||el._zg)return;el._zg=1;const o=m.options.icon.options,a=o.iconAnchor||[0,0];
  el.style.setProperty('--zx',a[0]+'px');el.style.setProperty('--zy',a[1]+'px');
  const c=(String(o.html||'').match(/(?:fill="|background:)(#[0-9a-fA-F]{3,6})/)||[])[1]||'#7b3fd0';el.style.setProperty('--zc',c);
- const tt=m.getTooltip&&m.getTooltip();const nm=tt?String(tt.getContent()).replace(/<span[\s\S]*$/,'').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').trim():'';
+ const tt=m.getTooltip&&m.getTooltip();const nm=tt?String(tt.getContent()).replace(/<span[\s\S]*$/,'').replace(/<[^>]+>/g,'').replace(/&#0?39;|&apos;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,'&').trim():'';
  if(nm){const s=document.createElement('span');s.className='zg-nm';s.textContent=nm;el.appendChild(s);m._zgN=nm}}
 function zgSet(m,st){const el=m._icon;if(!el)return;zgPrep(m);el.classList.toggle('zg-hide',st==='hide');el.classList.toggle('zg-dot',st==='dot');el.classList.toggle('zg-full',st==='full');if(st!=='full')el.classList.remove('zg-lbl')}
 function zgState(m){const z=zPct();if(z<ZG.MIN)return'hide';const ll=m.getLatLng(),d=dist([ll.lat,ll.lng],[ZG.focus.lat,ZG.focus.lng]);if(z<ZG.FULL)return d<=ZG.R?'dot':'hide';return d<=ZG.RF?'full':'hide'}
@@ -1019,8 +1019,8 @@ function zgRun(){const full=[];zgSets().forEach(a=>a.forEach(m=>{if(!m._icon)ret
  zgVen();zgPctShow()}
 /* chấm quán ăn/cà phê: cùng mức như ghim – dưới 400% ẩn; 400–500% chấm nhỏ trong 2 km; từ 500% chấm thường trong 1,5 km */
 function zgVen(){const V=window.PDP&&PDP.VENL;if(!V||!map.hasLayer(V))return;const f=[ZG.focus.lat,ZG.focus.lng],z=zPct();
- V.eachLayer(c=>{const ll=c.getLatLng(),d=dist([ll.lat,ll.lng],f);const st=z<ZG.MIN?'hide':z<ZG.FULL?(d<=ZG.R?'dot':'hide'):(d<=ZG.RF?'full':'hide');if(c._zgSt===st)return;c._zgSt=st;
-  const full=st==='full';c.setRadius(full?4.5:1.4);c.setStyle({weight:full?1.5:.6,opacity:st==='hide'?0:1,fillOpacity:st==='hide'?0:(c._zgFo==null?(c._zgFo=c.options.fillOpacity==null?.9:c.options.fillOpacity):c._zgFo)});
+ V.eachLayer(c=>{const ll=c.getLatLng(),d=dist([ll.lat,ll.lng],f);const st=z<ZG.MIN?'hide':z<ZG.FULL?(d<=ZG.R?'dot':'hide'):(d<=ZG.RF?'full':'hide');if(c._zgFo==null)c._zgFo=c.options.fillOpacity==null?.9:c.options.fillOpacity;if(c._zgSt===st)return;c._zgSt=st;
+  const full=st==='full';c.setRadius(full?4.5:1.4);c.setStyle({weight:full?1.5:.6,opacity:st==='hide'?0:1,fillOpacity:st==='hide'?0:c._zgFo});
   c.options.interactive=full;if(c._path)c._path.style.pointerEvents=full?'':'none';if(!full&&c.closeTooltip)c.closeTooltip()})}
 function zgPctShow(){const el=$('zpct');if(!el)return;const v=zPct();el.textContent=v+'%';el.title=v<ZG.MIN?'Phóng to từ 400% để thấy chấm vị trí, từ 500% để thấy tên địa điểm':v<ZG.FULL?'Đang hiện chấm vị trí trong 2 km quanh chỗ phóng to (từ 500% hiện tên)':'Đang hiện địa điểm trong 1,5 km quanh chỗ phóng to';el.classList.toggle('lo',v<ZG.MIN);
  el.classList.add('show');clearTimeout(zgPctShow.t);zgPctShow.t=setTimeout(()=>el.classList.remove('show'),1600)}
