@@ -9,6 +9,13 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-17 14:58 · Hoàng
+- [Bản nháp] Rà lỗi và độ lag 3 vòng.
+  - Vòng 1 (tổng thể): bỏ 3.369 đường ẩn dùng để bắt chuột, thay bằng tra lưới; vẽ lại màu đường chỉ khi đổi; gom tính điểm gần theo lưới 400 m. Script khi phóng/kéo giảm khoảng 45%, mở trang nhanh hơn khoảng 150 ms (đo trên trình duyệt không giao diện).
+  - Vòng 2 (từng chức năng): sửa Đường cấm khi mất mạng bị lỗi, bấm Đường cấm 2 lần khi đang tải, gợi ý tìm kiếm (xếp khớp đầu từ lên trước, xoá ô thì xoá gợi ý), ghim A/B Hẹn hò lấy vị trí từ Chơi zì, link thư mời hỏng giờ báo "Không tìm thấy lời mời"; tắt làm mờ nền khi đang kéo bản đồ.
+  - Vòng 3 (bấm loạn xạ, 7 lượt × 250 thao tác trên máy tính và điện thoại): không lỗi JS, không rò bộ nhớ; sửa thông báo "Đang tìm vị trí" treo sau khi đã tìm thấy.
+  - Chưa sửa: link thư mời bị cắt cụt mà còn đủ trường vẫn hiện thẻ; chưa đo lag trên điện thoại thật.
+
 ## 2026-12-17 14:35 · Kniusocute
 - [Bản nháp] Máy tính: hàng nút dưới cùng luôn thẳng một hàng ở mọi cỡ màn – nút Vệ tinh bên trái, thanh giờ ở giữa (tự co giãn), Chú giải và cột nút bên phải. "Chú giải" không còn nhảy lên góc trên khi màn hẹp hơn 1400px; màn hẹp thì thu thành nút tròn ⓘ.
 - Bấm Chú giải thì bảng chú giải nổi lên phía trên, không đè thanh giờ. Màn hẹp dưới 1280px ẩn chữ "giờ cao điểm" trên thanh giờ cho đủ chỗ. Điện thoại không đổi.
