@@ -167,7 +167,7 @@ function r1(){const{S,R}=P(),rn=INV.pub.rn;H.target=.6;H.mode=0;
  <button class="btn pri" style="margin-top:18px" id="bOpen">Mở thư trả lời ♥</button>`)}
 function r2(){const{S,R}=P();H.mode=2;H.target=1;burst();
  setCard(`<p class="eyebrow">Yay! It's a date!</p><div class="msg">${esc(INV.pub.msg)}${INV.pub.sn?`<span class="from">— ${esc(INV.pub.sn)}</span>`:''}</div>
- <p class="q">${esc(cap(S))} đã đồng ý đi hẹn hò với ${esc(R)} 💗</p>
+ <p class="q">${INV.pub.sn?esc(INV.pub.sn)+' đã đồng ý đi hẹn hò 💗':esc(cap(S))+' đã đồng ý đi hẹn hò với '+esc(R)+' 💗'}</p>
  <p class="small">Đây là thư trả lời, không cần bấm gì thêm.</p>`)}
 /* MÀN 4 – chưa sẵn sàng */
 function sThink(){const{S,R,me}=P();H.target=.4;
@@ -184,8 +184,7 @@ function sGone(st){const m={EXPIRED:['Lời mời đã hết hạn','Có lẽ ng
 /* MÀN 3 – đồng ý */
 async function accept(btn){btn.disabled=true;btn.textContent='Đang gửi…';const{S,R,who}=P();
  if(INV.simple){H.mode=2;H.target=1;burst();
-  setCard(`<p class="eyebrow">Yay! It's a date!</p><h1>♥</h1><p class="lead">${esc(cap(S))} đợi ngày được gặp ${esc(R)}.</p>
-  <p class="q" style="margin-top:14px">Gửi thư đồng ý cho ${esc(who)} nhé</p>
+  setCard(`<p class="eyebrow">Yay! It's a date!</p><h1>♥</h1><p class="lead">Đồng ý rồi! Giờ báo cho ${esc(who)} biết nhé 💌</p>
   <input class="ip" id="iNote" maxlength="120" placeholder="Thêm lời nhắn (không bắt buộc)" aria-label="Lời nhắn thêm trong thư đồng ý">
   <button class="btn pri" style="margin-top:10px" id="bTell">Gửi thư đồng ý cho ${esc(who)} 💌</button>
   <p class="small">${esc(cap(who))} mở link sẽ thấy thư đồng ý. Giờ hẹn và địa điểm hai bạn thống nhất riêng sau.</p>`);
@@ -196,7 +195,7 @@ async function accept(btn){btn.disabled=true;btn.textContent='Đang gửi…';co
  catch(_){btn.disabled=false;btn.textContent='Đồng ý 💗';alertMsg('Chưa gửi được – thử lại sau giây lát nhé.')}}
 function alertMsg(t){const c=$('card');let n=c.querySelector('.small.err');if(!n){n=document.createElement('p');n.className='small err';c.appendChild(n)}n.textContent=t}
 function celebrate(fresh){const{S,R}=P();H.mode=2;H.target=1;if(fresh)burst();
- setCard(`<p class="eyebrow">Yay! It's a date!</p><h1 style="font-size:40px">♥</h1><p class="lead">${esc(cap(S))} đợi ngày được gặp ${esc(R)}.</p>`);
+ setCard(`<p class="eyebrow">Yay! It's a date!</p><h1 style="font-size:40px">♥</h1><p class="lead">Hai bạn có hẹn rồi 💗</p>`);
  setTimeout(reveal,reduce?0:fresh?1400:300)}
 /* MÀN 5 – thẻ buổi hẹn (chỉ có dữ liệu sau khi máy chủ xác nhận Đồng ý) */
 function gcal(d){const z=(ds,min)=>{const[y,m,dd]=ds.split('-').map(Number);const x=new Date(y,m-1,dd,0,0,0);x.setMinutes(x.getMinutes()+min);const p=n=>String(n).padStart(2,'0');return `${x.getFullYear()}${p(x.getMonth()+1)}${p(x.getDate())}T${p(x.getHours())}${p(x.getMinutes())}00`};
