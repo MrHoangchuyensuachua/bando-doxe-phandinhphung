@@ -2805,8 +2805,11 @@ function ivCtx(){const s=apptState();const C=s.C;const h=Math.floor(s.start/60);
  const when=h<11?'một buổi sáng':h<14?'một buổi trưa':h<18?'một buổi chiều':'một buổi tối';
  const act=!C?'đi chơi':C.k==='food'?'đi ăn một bữa thật ngon':C.k==='cafe'?'đi cà phê':C.k==='out'?'đi dạo':'đi chơi';
  const act2=!C?'chơi':C.k==='food'?'ăn tối':C.k==='cafe'?'cà phê':'chơi';
- return{when,act,act2,txt:`${when}, ${act}${C?' ('+CAT[C.k][0].toLowerCase()+')':''}`}}
+ const w=h<11?0:h<14?1:h<18?2:3,a=!C?0:C.k==='food'?1:C.k==='cafe'?2:C.k==='out'?3:0;
+ return{when,act,act2,w,a,txt:`${when}, ${act}${C?' ('+CAT[C.k][0].toLowerCase()+')':''}`}}
 /* mẫu soạn sẵn – dùng khi chưa bật AI hoặc AI lỗi */
+/*IVTPL-START*/
+/* Dùng chung cho bản đồ và thiệp mời (build.py chép khối này sang invite.html) */
 const IV_TPL={
  romantic:['{call}, dạo này mỗi lần thấy điều gì đẹp, {S} đều muốn kể cho {R} nghe đầu tiên. Nên {S} muốn rủ {R} {act} vào {when} sắp tới – chỉ hai đứa mình thôi. {Rc} cho {S} cơ hội đó nhé? 💗',
   '{call}, có những người chỉ cần ngồi cạnh thôi là thấy bình yên – với {S}, người đó là {R}. {Sc} muốn dành {when} để {act} cùng {R}. {Rc} đi với {S} nha?',
@@ -2826,10 +2829,30 @@ const IV_TPL={
  direct:['{call}, {S} nói thẳng nhé: {S} thích nói chuyện với {R} và muốn mời {R} đi hẹn hò. Mình {act} vào {when} được không?',
   '{Sc} muốn mời {R} một buổi hẹn đúng nghĩa: {act} vào {when}, nói chuyện thoải mái, không áp lực gì cả. Nếu {R} cũng muốn thì đồng ý nhé.',
   '{call}, {S} không giỏi nói mấy lời bay bổng, chỉ muốn hỏi: {R} đi {act2} với {S} nhé? {Sc} sẽ rất vui nếu {R} nhận lời.']};
-function ivTemplate(v){const[S,R]=ivPron(v);const c=ivCtx();const set=IV_TPL[v.tone]||IV_TPL.romantic;const t=set[v.seed%set.length];
- const call=v.rn?v.rn.trim():ivCap(R);
- let m=t.replace(/\{call\}/g,call).replace(/\{Sc\}/g,ivCap(S)).replace(/\{Rc\}/g,ivCap(R)).replace(/\{S\}/g,S).replace(/\{R\}/g,R).replace(/\{act2\}/g,c.act2).replace(/\{act\}/g,c.act).replace(/\{when\}/g,c.when);
- if(v.note.trim())m+='\n\nP.S. '+v.note.trim();return m}
+const IV_WHEN=['một buổi sáng','một buổi trưa','một buổi chiều','một buổi tối'];
+const IV_ACT=[['đi chơi','chơi'],['đi ăn một bữa thật ngon','ăn tối'],['đi cà phê','cà phê'],['đi dạo','chơi']];
+const IV_TONES=['romantic','funny','cute','luxury','poetic','direct'];
+const ivCapS=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
+function ivFill(tone,i,S,R,rn,w,a,note){const set=IV_TPL[tone]||IV_TPL.romantic,t=set[i%set.length],call=rn?rn.trim():ivCapS(R),A=IV_ACT[a]||IV_ACT[0];
+ let m=t.replace(/\{call\}/g,call).replace(/\{Sc\}/g,ivCapS(S)).replace(/\{Rc\}/g,ivCapS(R)).replace(/\{S\}/g,S).replace(/\{R\}/g,R).replace(/\{act2\}/g,A[1]).replace(/\{act\}/g,A[0]).replace(/\{when\}/g,IV_WHEN[w]||IV_WHEN[0]);
+ if(note&&note.trim())m+='\n\nP.S. '+note.trim();return m}
+/* 17/12: link thư mời ngắn.
+   #x=…  thiệp soạn từ mẫu: chỉ gửi số mẫu + xưng hô + tên (vài chục ký tự).
+   #z=…  lời tự viết/AI: nén deflate rồi mã base64url.
+   #m=…  kiểu cũ (JSON base64) vẫn mở được. */
+const ivB64u=b=>{let s='';for(let k=0;k<b.length;k++)s+=String.fromCharCode(b[k]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ivUnb64u=s=>{const r=atob(s.replace(/-/g,'+').replace(/_/g,'/'));const b=new Uint8Array(r.length);for(let k=0;k<r.length;k++)b[k]=r.charCodeAt(k);return b};
+const IV_US='\u001f';
+function ivXenc(c){const f=[IV_TONES.indexOf(c.tone),c.i,c.w,c.a,c.S,c.R,c.rn||'',c.sn||'',c.note||''];while(f.length>6&&f[f.length-1]==='')f.pop();return ivB64u(new TextEncoder().encode(f.join(IV_US)))}
+function ivXdec(x){const f=new TextDecoder().decode(ivUnb64u(x)).split(IV_US);const tone=IV_TONES[+f[0]]||'romantic',S=f[4]||'mình',R=f[5]||'bạn',rn=f[6]||'',sn=f[7]||'',note=f[8]||'';
+ return{msg:ivFill(tone,+f[1]||0,S,R,rn,+f[2]||0,+f[3]||0,note),S,R,rn,sn,tone}}
+async function ivZenc(o){const j=JSON.stringify({m:o.msg,S:o.S,R:o.R,...(o.sn?{sn:o.sn}:{}),...(o.rn?{rn:o.rn}:{})});
+ const st=new Blob([j]).stream().pipeThrough(new CompressionStream('deflate-raw'));return ivB64u(new Uint8Array(await new Response(st).arrayBuffer()))}
+async function ivZdec(z){const st=new Blob([ivUnb64u(z)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));const o=JSON.parse(await new Response(st).text());return{msg:o.m,S:o.S,R:o.R,sn:o.sn||'',rn:o.rn||''}}
+/*IVTPL-END*/
+function ivTemplate(v){const[S,R]=ivPron(v);const c=ivCtx();const set=IV_TPL[v.tone]||IV_TPL.romantic;
+ v.code={tone:IV_TPL[v.tone]?v.tone:'romantic',i:v.seed%set.length,w:c.w,a:c.a,S,R,rn:(v.rn||'').trim(),note:(v.note||'').trim()};
+ return ivFill(v.code.tone,v.code.i,S,R,v.code.rn,c.w,c.a,v.code.note)}
 async function ivApi(body){const r=await fetch(IV_API,{method:'POST',body:JSON.stringify(body)});if(!r.ok)throw new Error('http '+r.status);return r.json()}
 async function ivGenerate(){const v=RT.iv;v.seed=(v.seed||0)+(v.msg?1:0);RT.ivBusy=true;rpShow('invite',ivHTML());const[S,R]=ivPron(v);
  if(IV_API){try{const r=await ivApi({action:'gen',params:{message_tone:v.tone,custom_style:v.custom,self:S,other:R,sender_name:v.sn,recipient_name:v.rn,relationship:v.rel,custom_instruction:v.ins,appointment_context:ivCtx().txt}});
@@ -2844,7 +2867,11 @@ function ivPriv(){const s=apptState();const T=timeline();const R0=RT.planR;const
 async function ivConfirm(){const v=RT.iv;const ta=$('ivMsg');if(ta)v.msg=ta.value.trim();if(v.msg.length<2){PDP.toast('Lời mời đang trống');return}
  const[S,R]=ivPron(v);const pub={msg:v.msg,S,R,sn:v.sn.trim(),rn:v.rn.trim(),tone:v.tone,pron:v.pron};
  const base=location.href.split('#')[0].replace(/[^/]*$/,'')+'invite.html';
- if(!IV_API){const url=base+'#m='+b64e(pub);const L=ivList();L.unshift({id:'s'+Date.now(),url,rn:pub.rn,S,R,created:Date.now(),status:'SIMPLE',simple:1});ivSave(L);RT.ivCur=L[0];RT.ivStep='share';rpShow('invite',ivHTML());return}
+ if(!IV_API){let frag='';const c=v.code;
+  if(c&&c.S===S&&c.R===R&&c.rn===pub.rn&&ivFill(c.tone,c.i,S,R,c.rn,c.w,c.a,c.note)===v.msg)frag='x='+ivXenc({...c,sn:pub.sn});
+  else{try{if(window.CompressionStream)frag='z='+await ivZenc(pub)}catch(_){}}
+  if(!frag)frag='m='+b64e(pub);
+  const url=base+'#'+frag;const L=ivList();L.unshift({id:'s'+Date.now(),url,rn:pub.rn,S,R,created:Date.now(),status:'SIMPLE',simple:1});ivSave(L);RT.ivCur=L[0];RT.ivStep='share';rpShow('invite',ivHTML());return}
  RT.ivBusy=true;rpShow('invite',ivHTML());
  const s=apptState();const end=dtAt(s.date,s.start+s.dur).getTime();
  try{const r=await ivApi({action:'create',pub,priv:ivPriv(),expires_at:end,sender_email:v.email.trim(),appointment_id:(s.date+'|'+DM.plan.stops.map(x=>x.id).join(',')).slice(0,60)});

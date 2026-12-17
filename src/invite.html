@@ -140,7 +140,8 @@ const H={mode:0,open:0,target:0,beat:1,t0:performance.now(),ok:false};
 
 /* ============ DỮ LIỆU LỜI MỜI ============ */
 const hp=new URLSearchParams(location.hash.slice(1));
-const TOKEN=hp.get('t'),SIMPLE=hp.get('m');
+const TOKEN=hp.get('t'),SIMPLE=hp.get('m'),XS=hp.get('x'),ZS=hp.get('z');
+/*IVTPL*/
 let INV={status:'',pub:{},priv:null,simple:false};
 const P=()=>({S:INV.pub.S||'mình',R:INV.pub.R||'bạn'});
 function setCard(html){const c=$('card');c.classList.add('out');setTimeout(()=>{c.innerHTML=html;c.classList.remove('out');H.draw&&H.draw()},reduce?0:260)}
@@ -212,6 +213,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 
 /* ============ khởi động ============ */
 (async function(){
+ if(XS||ZS){try{INV.pub=XS?ivXdec(XS):await ivZdec(ZS);INV.simple=true;INV.status='PENDING';s1()}catch(_){sGone('INVALID')}return}
  if(SIMPLE){try{INV.pub=JSON.parse(decodeURIComponent(escape(atob(SIMPLE.replace(/-/g,'+').replace(/_/g,'/')))));INV.simple=true;INV.status='PENDING';s1()}catch(_){sGone('INVALID')}return}
  if(!TOKEN||!API){sGone('INVALID');return}
  try{const r=await api({action:'view',token:TOKEN});

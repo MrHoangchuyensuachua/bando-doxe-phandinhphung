@@ -140,7 +140,49 @@ const H={mode:0,open:0,target:0,beat:1,t0:performance.now(),ok:false};
 
 /* ============ DỮ LIỆU LỜI MỜI ============ */
 const hp=new URLSearchParams(location.hash.slice(1));
-const TOKEN=hp.get('t'),SIMPLE=hp.get('m');
+const TOKEN=hp.get('t'),SIMPLE=hp.get('m'),XS=hp.get('x'),ZS=hp.get('z');
+/*IVTPL-START*/
+/* Dùng chung cho bản đồ và thiệp mời (build.py chép khối này sang invite.html) */
+const IV_TPL={
+ romantic:['{call}, dạo này mỗi lần thấy điều gì đẹp, {S} đều muốn kể cho {R} nghe đầu tiên. Nên {S} muốn rủ {R} {act} vào {when} sắp tới – chỉ hai đứa mình thôi. {Rc} cho {S} cơ hội đó nhé? 💗',
+  '{call}, có những người chỉ cần ngồi cạnh thôi là thấy bình yên – với {S}, người đó là {R}. {Sc} muốn dành {when} để {act} cùng {R}. {Rc} đi với {S} nha?',
+  '{Sc} đã nghĩ khá lâu mới dám viết mấy dòng này 🌷 {Sc} muốn mời {R} {act} vào {when}, để mình có thêm một kỷ niệm thật đẹp cùng nhau. {Rc} đồng ý không?'],
+ funny:['{call}, {S} vừa phát hiện một chuyện nghiêm trọng: lịch của {S} đang trống đúng {when}, mà chỗ trống đó vừa khít với {R} 😌 {Rc} có muốn lấp đầy nó bằng việc {act} cùng {S} không?',
+  'Thông báo khẩn 📢 {Sc} xin trân trọng mời {R} {act} vào {when}. Bao vui, bao chuyện trò, bao luôn tiếng cười. Bấm đồng ý để nhận ưu đãi nhé 😆',
+  '{call}, {S} đã tập nói câu này trước gương ba lần rồi đó: {R} đi hẹn hò với {S} nha? 🙈 Từ chối thì {S} buồn năm phút thôi, mà đồng ý thì {S} vui cả tuần.'],
+ cute:['{call} ơi 🥺 {Sc} muốn rủ {R} {act} vào {when} nè. Có đồ ngon, có chuyện vui, và có {S} ngồi cạnh nữa. {Rc} đi với {S} nhaaa? 💕',
+  'Hôm nay {S} có một món quà nhỏ: một buổi hẹn dành riêng cho {R} 🎀 Mình cùng {act} vào {when} nhé, {S} hứa sẽ làm {R} cười thật nhiều.',
+  '{call}, {S} muốn hỏi một câu nhỏ xíu thôi: {R} có muốn cùng {S} {act} vào {when} không? 💗 {Sc} để dành cả một ngày vui cho {R} rồi đó.'],
+ luxury:['{call}, {S} muốn trân trọng mời {R} cùng {act} vào {when}. Một không gian đẹp, một chút thời gian chậm lại, và một người đồng hành mà {S} thật sự quý. Mong {R} nhận lời.',
+  'Có những cuộc hẹn đáng được chuẩn bị thật chu đáo – và {S} muốn dành điều đó cho {R}. {Rc} có sẵn lòng cùng {S} {act} vào {when} không? 🥂',
+  '{call}, {S} đã chuẩn bị {when} thật chỉn chu, chỉ còn thiếu {R}. {Sc} rất mong được cùng {R} {act}.'],
+ poetic:['Nếu {when} là một thước phim, {S} muốn cảnh đẹp nhất có {R} trong đó 🎞️ Mình cùng {act}, để thành phố lên đèn và câu chuyện tự kể tiếp. {Rc} nhé?',
+  '{call}, có một khoảnh khắc {S} cứ hình dung mãi: {R} cười, đèn vàng, và mình chẳng vội đi đâu cả 🌙 {Sc} muốn biến nó thành thật – {R} {act} với {S} nhé?',
+  'Gió đổi mùa rồi, {S} cũng muốn đổi một thói quen: thay vì chỉ nghĩ về {R}, {S} muốn được gặp {R} 🍂 Mình {act} vào {when} nha?'],
+ direct:['{call}, {S} nói thẳng nhé: {S} thích nói chuyện với {R} và muốn mời {R} đi hẹn hò. Mình {act} vào {when} được không?',
+  '{Sc} muốn mời {R} một buổi hẹn đúng nghĩa: {act} vào {when}, nói chuyện thoải mái, không áp lực gì cả. Nếu {R} cũng muốn thì đồng ý nhé.',
+  '{call}, {S} không giỏi nói mấy lời bay bổng, chỉ muốn hỏi: {R} đi {act2} với {S} nhé? {Sc} sẽ rất vui nếu {R} nhận lời.']};
+const IV_WHEN=['một buổi sáng','một buổi trưa','một buổi chiều','một buổi tối'];
+const IV_ACT=[['đi chơi','chơi'],['đi ăn một bữa thật ngon','ăn tối'],['đi cà phê','cà phê'],['đi dạo','chơi']];
+const IV_TONES=['romantic','funny','cute','luxury','poetic','direct'];
+const ivCapS=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
+function ivFill(tone,i,S,R,rn,w,a,note){const set=IV_TPL[tone]||IV_TPL.romantic,t=set[i%set.length],call=rn?rn.trim():ivCapS(R),A=IV_ACT[a]||IV_ACT[0];
+ let m=t.replace(/\{call\}/g,call).replace(/\{Sc\}/g,ivCapS(S)).replace(/\{Rc\}/g,ivCapS(R)).replace(/\{S\}/g,S).replace(/\{R\}/g,R).replace(/\{act2\}/g,A[1]).replace(/\{act\}/g,A[0]).replace(/\{when\}/g,IV_WHEN[w]||IV_WHEN[0]);
+ if(note&&note.trim())m+='\n\nP.S. '+note.trim();return m}
+/* 17/12: link thư mời ngắn.
+   #x=…  thiệp soạn từ mẫu: chỉ gửi số mẫu + xưng hô + tên (vài chục ký tự).
+   #z=…  lời tự viết/AI: nén deflate rồi mã base64url.
+   #m=…  kiểu cũ (JSON base64) vẫn mở được. */
+const ivB64u=b=>{let s='';for(let k=0;k<b.length;k++)s+=String.fromCharCode(b[k]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ivUnb64u=s=>{const r=atob(s.replace(/-/g,'+').replace(/_/g,'/'));const b=new Uint8Array(r.length);for(let k=0;k<r.length;k++)b[k]=r.charCodeAt(k);return b};
+const IV_US='\u001f';
+function ivXenc(c){const f=[IV_TONES.indexOf(c.tone),c.i,c.w,c.a,c.S,c.R,c.rn||'',c.sn||'',c.note||''];while(f.length>6&&f[f.length-1]==='')f.pop();return ivB64u(new TextEncoder().encode(f.join(IV_US)))}
+function ivXdec(x){const f=new TextDecoder().decode(ivUnb64u(x)).split(IV_US);const tone=IV_TONES[+f[0]]||'romantic',S=f[4]||'mình',R=f[5]||'bạn',rn=f[6]||'',sn=f[7]||'',note=f[8]||'';
+ return{msg:ivFill(tone,+f[1]||0,S,R,rn,+f[2]||0,+f[3]||0,note),S,R,rn,sn,tone}}
+async function ivZenc(o){const j=JSON.stringify({m:o.msg,S:o.S,R:o.R,...(o.sn?{sn:o.sn}:{}),...(o.rn?{rn:o.rn}:{})});
+ const st=new Blob([j]).stream().pipeThrough(new CompressionStream('deflate-raw'));return ivB64u(new Uint8Array(await new Response(st).arrayBuffer()))}
+async function ivZdec(z){const st=new Blob([ivUnb64u(z)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));const o=JSON.parse(await new Response(st).text());return{msg:o.m,S:o.S,R:o.R,sn:o.sn||'',rn:o.rn||''}}
+/*IVTPL-END*/
 let INV={status:'',pub:{},priv:null,simple:false};
 const P=()=>({S:INV.pub.S||'mình',R:INV.pub.R||'bạn'});
 function setCard(html){const c=$('card');c.classList.add('out');setTimeout(()=>{c.innerHTML=html;c.classList.remove('out');H.draw&&H.draw()},reduce?0:260)}
@@ -212,6 +254,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 
 /* ============ khởi động ============ */
 (async function(){
+ if(XS||ZS){try{INV.pub=XS?ivXdec(XS):await ivZdec(ZS);INV.simple=true;INV.status='PENDING';s1()}catch(_){sGone('INVALID')}return}
  if(SIMPLE){try{INV.pub=JSON.parse(decodeURIComponent(escape(atob(SIMPLE.replace(/-/g,'+').replace(/_/g,'/')))));INV.simple=true;INV.status='PENDING';s1()}catch(_){sGone('INVALID')}return}
  if(!TOKEN||!API){sGone('INVALID');return}
  try{const r=await api({action:'view',token:TOKEN});

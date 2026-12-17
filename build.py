@@ -31,6 +31,9 @@ api = os.environ.get('INVITE_API', rd(S('loi-moi-api.txt')).strip() if os.path.e
 assert api == '' or api.startswith('https://script.google.com/') or os.environ.get('INVITE_API'), 'loi-moi-api.txt phải là link Web app của Apps Script'
 out = out.replace("'/*INVITE_API*/'", json.dumps(api))
 inv = rd(S('invite.html')).replace("'/*INVITE_API*/'", json.dumps(api))
+# Mẫu lời mời + cách mã hoá link ngắn: chép đúng khối /*IVTPL-START*/…/*IVTPL-END*/ từ tpl5 sang thiệp mời
+_a = tpl.index('/*IVTPL-START*/'); _b = tpl.index('/*IVTPL-END*/') + len('/*IVTPL-END*/')
+inv = inv.replace('/*IVTPL*/', tpl[_a:_b])
 open(R('invite.html'), 'w', encoding='utf-8').write(inv)
 trk = rd(S('track.html')).replace("'/*INVITE_API*/'", json.dumps(api))  # trang người thân xem hành trình
 open(R('track.html'), 'w', encoding='utf-8').write(trk)
