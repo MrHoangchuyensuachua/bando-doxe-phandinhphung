@@ -31,6 +31,7 @@ Xem bản nháp: https://raw.githack.com/MrHoangchuyensuachua/bando-doxe-phandin
 - 2026-12-16 15:15 · Hoàng: Chơi zì: Điểm xuất phát lên đầu, ẩn Địa điểm đã lưu, Chi phí/người có >500k (88e06ab)
 - 2026-12-16 15:20 · Hoàng: điểm đến không có chỗ đỗ trong 200 m thì mặc định đỗ tại điểm đến (3642ff3)
 - 2026-12-17 11:19 · Hoàng: lớp Đường cấm, đường đóng (OpenStreetMap, TomTom chờ key) (5bf1093)
+- 2026-12-17 13:38 · Hoàng: link thư mời ngắn (5a54630)
 
 ## Duyệt
 

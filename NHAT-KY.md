@@ -9,6 +9,10 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-17 13:38 · Hoàng
+- [Bản nháp] Link thư mời Hẹn hò ngắn hơn nhiều: thiệp soạn từ mẫu có sẵn giờ chỉ thêm khoảng 24 ký tự sau dấu #, thay vì hơn 500 ký tự. Lời tự viết thì được nén, ngắn hơn khoảng 1/4.
+- [Bản nháp] Link thư mời kiểu cũ vẫn mở được.
+
 ## 2026-12-17 11:19 · Hoàng
 - [Bản nháp] Thêm nút "Đường cấm, đường đóng" ở cột nút bên phải: bật lên thì tô đỏ các đoạn trong phường đang thi công hoặc cấm xe, tô cam các đoạn hạn chế (chỉ xe vào điểm đến, hạn chế theo giờ), theo dữ liệu OpenStreetMap. Bấm vào đoạn để xem lý do.
 - [Bản nháp] Đã nối sẵn nguồn TomTom (đóng đường, đóng làn, công trình đang diễn ra), chờ có API key mới chạy.
