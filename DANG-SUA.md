@@ -1,7 +1,9 @@
 # Trạng thái sửa bản đồ
 
-Trạng thái: TRỐNG
-Người chờ: Hoàng · từ 2026-12-17 14:15 · muốn sửa: rà lỗi và độ lag bản đồ (bản nháp)
+Trạng thái: ĐANG SỬA
+Người sửa: Hoàng
+Bắt đầu: 2026-12-17 14:19
+Đang sửa phần: Rà lỗi và độ lag bản đồ (bản nháp)
 
 <!--
 Khi bắt đầu sửa, thay khối trên bằng:
