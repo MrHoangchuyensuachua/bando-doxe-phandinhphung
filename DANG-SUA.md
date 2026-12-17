@@ -1,6 +1,9 @@
 # Trạng thái sửa bản đồ
 
-Trạng thái: TRỐNG
+Trạng thái: ĐANG SỬA
+Người sửa: Hoàng
+Bắt đầu: 2026-12-17 13:45
+Đang sửa phần: Thêm 50 nghệ sĩ cho chế độ Một mình (bản nháp)
 
 <!--
 Khi bắt đầu sửa, thay khối trên bằng:
