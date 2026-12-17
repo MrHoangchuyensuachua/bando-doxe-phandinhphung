@@ -1,9 +1,6 @@
 # Trạng thái sửa bản đồ
 
-Trạng thái: ĐANG SỬA
-Người sửa: Kniusocute
-Bắt đầu: 2026-12-17 15:01
-Đang sửa phần: bảng trái Được đỗ / Cấm đỗ – làm nổi cung đường được chọn, nhóm đoạn cấm đỗ theo quy định
+Trạng thái: TRỐNG
 
 <!--
 Khi bắt đầu sửa, thay khối trên bằng:
