@@ -731,7 +731,10 @@ const wt=dd=>dd<=80?1:Math.max(0,1-(dd-80)/170);
 let SLN=[],SLB=[];
 const RUSH=t=>(t>=390&&t<480)||(t>=990&&t<1110);
 const BIG=new Set(['trunk','primary','secondary']);
-function nearPois(){SLN=[];SLB=[];SL.forEach(s=>{const a=[];let md=1e9;DEST.forEach(d=>{const dd=dist(s.c,d.c);if(dd<md)md=dd;if(dd<250)a.push([d.cat,wt(dd)*tw(d)])});SLN.push(a);
+/* 17/12: tra lưới 400 m thay vì đo từng ô đỗ tới mọi điểm đến (mở trang nhanh hơn ~150 ms); chỉ cần biết điểm trong 400 m */
+function nearPois(){SLN=[];SLB=[];const GY=400/KY,GX=400/KX,G=new Map();DEST.forEach((d,i)=>{const k=Math.floor(d.c[0]/GY)+','+Math.floor(d.c[1]/GX);let r=G.get(k);if(!r)G.set(k,r=[]);r.push(i)});
+ SL.forEach(s=>{const a=[];let md=1e9;const i0=Math.floor(s.c[0]/GY),j0=Math.floor(s.c[1]/GX),cand=[];for(let i=i0-1;i<=i0+1;i++)for(let j=j0-1;j<=j0+1;j++){const r=G.get(i+','+j);if(r)cand.push(...r)}cand.sort((x,y)=>x-y);
+ cand.forEach(n=>{const d=DEST[n],dd=dist(s.c,d.c);if(dd<md)md=dd;if(dd<250)a.push([d.cat,wt(dd)*tw(d)])});SLN.push(a);
  const big=BIG.has(s.p.seg.h)&&s.p.base!=='small',small=s.p.base==='small'||s.p.seg.h==='residential';
  SLB.push(big?(md<=300?'bigNear':'bigFar'):small?(md>400?'alleyFar':'alley'):'mid')})}
 // nền cho đường thường (không gần điểm đặc biệt)
@@ -821,9 +824,9 @@ function drawSlots(){slotL.clearLayers();
  if(NEAR&&VIEW==='dd'){const tp=new Set(NEAR.top.map(x=>x.s));NEAR.inside.forEach(({s,st})=>slotRect(s.p,s.k,st,tp.has(s)?{color:'#202124',weight:2}:null).addTo(slotL));(NEAR.gr||[]).forEach((x,n)=>L.marker(x.c,{icon:L.divIcon({className:'',iconSize:[0,0],html:`<div class="nb">${n+1}</div>`}),interactive:false,zIndexOffset:900}).addTo(slotL));return}
  if(!LINEV.includes(VIEW)||map.getZoom()<17.5)return;const bb=map.getBounds().pad(.15);
  P.forEach(p=>{if(!p.pts.some(c=>bb.contains(c)))return;const s=stat(p);p.pts.forEach((c,k)=>{if(bb.contains(c))slotRect(p,k,s).addTo(slotL)})})}
-function syncLines(){const on=LINEV.includes(VIEW);[casL,pieceL].forEach(g=>on?g.addTo(map):g.remove());segL.remove();VIEW==='cam'?grp.rule.addTo(map):grp.rule.remove()}
-function paint(){const w=lineW();P.forEach((p,i)=>{lines[i].setStyle({color:COL[stat(p)],weight:w,opacity:w?1:0});cas[i].setStyle({weight:w?w+3:0,opacity:w?.9:0})});drawSlots()}
-let mvT=null;map.on('zoomend',()=>{syncLbl();paint()});map.on('moveend',()=>{clearTimeout(mvT);mvT=setTimeout(drawSlots,60)});
+function syncLines(){const on=LINEV.includes(VIEW);[casL,pieceL].forEach(g=>on?g.addTo(map):g.remove());if(on&&paint.dirty)paint(1);segL.remove();VIEW==='cam'?grp.rule.addTo(map):grp.rule.remove()}
+function paint(noSlots){paint.dirty=!map.hasLayer(pieceL);if(!paint.dirty){const w=lineW();P.forEach((p,i)=>{const c=COL[stat(p)],k=c+'|'+w;if(lines[i]._pk===k)return;lines[i]._pk=k;lines[i].setStyle({color:c,weight:w,opacity:w?1:0});cas[i].setStyle({weight:w?w+3:0,opacity:w?.9:0})})}if(!noSlots)drawSlots()}
+let mvT=null;map.on('zoomend',()=>{syncLbl();paint(1)});map.on('moveend',()=>{clearTimeout(mvT);mvT=setTimeout(drawSlots,60)});
 const sideTx=(sg,sd)=>sd===1?`bên phải (hướng ${sg.frm} → ${sg.to})`:sd===-1?`bên trái (hướng ${sg.frm} → ${sg.to})`:'cả 2 bên';
 function svDesc(sg,v){if(!v)return'Chưa kiểm tra';if(v.st==='ok')return'Được đỗ (đã kiểm tra)';if(v.st==='ban')return'Cấm đỗ '+sideTx(sg,v.side||0);return'Cấm '+v.win.map(([a,b])=>hm(a)+'–'+hm(b)).join(', ')+' – '+sideTx(sg,v.side||0)}
 const SVC={none:'#9aa0a6',ok:'#188038',ban:'#d93025',bantime:'#f29900'};
@@ -849,10 +852,21 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(!
 const segL=L.layerGroup();
 function drawBadges(){segL.clearLayers();if(map.getZoom()<15)return;const bb=map.getBounds().pad(.1);
  SEG.forEach(sg=>{if(!bb.contains(sg.mid))return;if(sg.base==='small'&&map.getZoom()<16.5)return;const st=svState(sg.id),loc=!!SURVL[sg.id];L.marker(sg.mid,{icon:L.divIcon({className:'',iconSize:[0,0],html:`<div class="sgb ${st}${loc?' loc':''}">${sg.id}</div>`}),zIndexOffset:500,keyboard:false}).on('click',()=>openSeg(sg,sg.mid)).addTo(segL)})}
-map.on('moveend zoomend',drawBadges);
+map.on('moveend',drawBadges);
 /* ---------- hover a road block ---------- */
 const hitL=L.layerGroup(),hlL=L.layerGroup().addTo(map);let pinB=null,hovB=null;
-BLKS.forEach(b=>{const l=L.polyline(b.g,{weight:14,opacity:0,lineCap:'round'});l.on('mouseover',e=>showBlk(b,e.latlng));l.on('mousemove',e=>hlTip&&hlTip.setLatLng(e.latlng));l.on('mouseout',()=>{if(pinB!==b)clearBlk()});l.on('click',e=>{pinB=b;showBlk(b,e.latlng);selBlk(b)});l.addTo(hitL)});
+/* 17/12: bỏ 3.369 đường vô hình để bắt chuột (mỗi lần phóng/kéo phải tính lại hết, rất lag) –
+   thay bằng lưới tra nhanh: chỉ xét các đoạn gần con trỏ. hitL giờ là lớp rỗng, chỉ để bật/tắt việc bắt chuột. */
+const HITG=new Map(),HC=.002;BLKS.forEach(b=>{const g=b.g;for(let k=0;k<g.length-1;k++){const a=g[k],c=g[k+1];
+ for(let i=Math.floor(Math.min(a[0],c[0])/HC);i<=Math.floor(Math.max(a[0],c[0])/HC);i++)for(let j=Math.floor(Math.min(a[1],c[1])/HC);j<=Math.floor(Math.max(a[1],c[1])/HC);j++){const key=i*1e6+j;let r=HITG.get(key);if(!r)HITG.set(key,r=[]);r.push([b,a,c])}}});
+function hitAt(ll){if(!map.hasLayer(hitL)||!ll)return null;const p=map.latLngToLayerPoint(ll),tol=isMobile()?11:8,q=map.layerPointToLatLng(p.add([tol,tol])),dl=Math.abs(q.lat-ll.lat),dg=Math.abs(q.lng-ll.lng);let best=null,bd=tol;const seen=new Set();
+ for(let i=Math.floor((ll.lat-dl)/HC);i<=Math.floor((ll.lat+dl)/HC);i++)for(let j=Math.floor((ll.lng-dg)/HC);j<=Math.floor((ll.lng+dg)/HC);j++){const r=HITG.get(i*1e6+j);if(!r)continue;
+  for(const sg of r){if(seen.has(sg))continue;seen.add(sg);const d=L.LineUtil.pointToSegmentDistance(p,map.latLngToLayerPoint(sg[1]),map.latLngToLayerPoint(sg[2]));if(d<bd){bd=d;best=sg[0]}}}return best}
+{let raf=0,mll=null;let tch=0;map.getContainer().addEventListener('touchstart',()=>{tch=Date.now()},{passive:true});/* nghe thẳng trên khung bản đồ: sự kiện chuột qua lớp vẽ bị Leaflet bỏ bớt (32 ms/lần) nên vị trí cuối có thể bị sót */
+ map.getContainer().addEventListener('mousemove',e=>{const el=e.target;if(!(el.tagName==='CANVAS'||el.classList.contains('leaflet-tile')||el===map.getContainer()))return;if(map.dragging.moving()||map._animatingZoom||Date.now()-tch<1000)return;mll=map.mouseEventToLatLng(e);if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const b=hitAt(mll);map.getContainer().classList.toggle('hitptr',!!b);
+  if(b){if(hovB!==b||!hlL.getLayers().length)showBlk(b,mll);else if(hlTip)hlTip.setLatLng(mll)}else if(hovB&&pinB!==hovB)clearBlk()})});
+ map.getContainer().addEventListener('mouseleave',()=>{map.getContainer().classList.remove('hitptr');if(hovB&&pinB!==hovB)clearBlk()});
+ map.on('click',e=>{if(typeof ADDING!=='undefined'&&ADDING)return;const b=hitAt(e.latlng);if(b){pinB=b;showBlk(b,e.latlng);selBlk(b)}})}
 function syncHit(){map.getZoom()>=14.5?hitL.addTo(map):hitL.remove()}map.on('zoomend',syncHit);
 let hlTip=null;
 function showBlk(b,ll){if(hovB===b&&hlL.getLayers().length)return;clearBlk(true);hovB=b;
@@ -1131,6 +1145,7 @@ setView(VIEW);syncLines();
 $('toolsBtn').onclick=()=>{const on=document.body.classList.toggle('tools');$('toolsBtn').setAttribute('aria-expanded',on);$('toolsBtn').querySelector('span').textContent=on?'Ẩn bớt':'Bộ lọc & giờ'};
 $('pclose').onclick=()=>closePanel();
 window.PDP={map,BLKS,pick:i=>{const b=BLKS[i];map.setView(b.g[Math.floor(b.g.length/2)],17.5);showBlk(b,b.g[0]);pinB=b;selBlk(b)}};
+PDP.hitAt=hitAt;
 if(isMobile())closePanel();
 setT(now());
 
@@ -1147,7 +1162,7 @@ function zgPrep(m){const el=m._icon;if(!el||el._zg)return;el._zg=1;const o=m.opt
  const c=(String(o.html||'').match(/(?:fill="|background:)(#[0-9a-fA-F]{3,6})/)||[])[1]||'#7b3fd0';el.style.setProperty('--zc',c);
  const tt=m.getTooltip&&m.getTooltip();const nm=tt?String(tt.getContent()).replace(/<span[\s\S]*$/,'').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&#0?39;|&apos;/g,"'").replace(/&quot;/g,'"').trim():'';
  if(nm){const s=document.createElement('span');s.className='zg-nm';s.textContent=nm;el.appendChild(s);m._zgN=nm}}
-function zgSet(m,st){const el=m._icon;if(!el)return;zgPrep(m);el.classList.toggle('zg-hide',st==='hide');el.classList.toggle('zg-dot',st==='dot');el.classList.toggle('zg-full',st==='full');if(st!=='full')el.classList.remove('zg-lbl')}
+function zgSet(m,st){const el=m._icon;if(!el)return;zgPrep(m);if(st!=='full'&&el.classList.contains('zg-'+st))return;el.classList.toggle('zg-hide',st==='hide');el.classList.toggle('zg-dot',st==='dot');el.classList.toggle('zg-full',st==='full');if(st!=='full')el.classList.remove('zg-lbl')}
 function zgState(m){const z=zPct();if(z<ZG.MIN)return'hide';const ll=m.getLatLng(),d=dist([ll.lat,ll.lng],[ZG.focus.lat,ZG.focus.lng]);if(z<ZG.FULL)return d<=ZG.R?'dot':'hide';return d<=ZG.RF?'full':'hide'}
 function zgRun(){const full=[];zgSets().forEach(a=>a.forEach(m=>{if(!m._icon)return;const st=zgState(m);zgSet(m,st);if(st==='full'&&m._zgN)full.push(m)}));
  /* tên: ưu tiên chỗ gần điểm phóng to, bỏ tên bị chồng lên tên khác */
@@ -3444,6 +3459,7 @@ html body .trip .rv .rvq input{background:rgba(255,255,255,.8)!important;color:#
 <style>
 /* 16/12: địa điểm theo mức phóng to, ô % zoom, nút Hôm nay Chơi zì bên phải */
 .zg-hide{display:none!important}
+.leaflet-container.hitptr{cursor:pointer}
 .zg-dot>*{display:none!important}
 .zg-dot::after{content:"";position:absolute;left:var(--zx);top:var(--zy);width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:var(--zc);box-shadow:0 0 0 1px rgba(255,255,255,.75);pointer-events:none}
 .zg-dot{pointer-events:none!important}
