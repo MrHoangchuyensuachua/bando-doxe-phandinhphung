@@ -1,6 +1,9 @@
 # Trạng thái sửa bản đồ
 
-Trạng thái: TRỐNG
+Trạng thái: ĐANG SỬA
+Người sửa: Kniusocute
+Bắt đầu: 2026-12-17 14:14
+Đang sửa phần: căn chỉnh nút và bố cục máy tính theo từng cỡ màn (Chú giải, thanh giờ, cột nút phải)
 
 <!--
 Khi bắt đầu sửa, thay khối trên bằng:
