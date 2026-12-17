@@ -9,6 +9,10 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-17 14:10 · Hoàng
+- [Bản nháp] Hẹn hò: người nhận bấm Đồng ý xong có nút Gửi thư đồng ý (link ngắn #x=, thêm lời nhắn tuỳ ý); người mời mở link thấy thư trả lời. Thư phản hồi từ bản đồ (vai người nhận) cũng dùng mẫu thư đồng ý thay vì mẫu lời mời.
+- [Bản nháp] Thống nhất danh xưng: câu trong thư theo giọng người viết; nút bấm theo giọng người đọc (tớ–cậu, mình–bạn giữ nguyên; anh–em, em–anh đảo lại). Bỏ các câu dễ nhầm ai đang nói.
+
 ## 2026-12-17 13:44 · Hoàng
 - [Bản nháp] Chế độ Một mình: thay 4 nhân vật bằng 54 nghệ sĩ Việt Nam và nước ngoài (giữ 4 người cũ, sửa tên Megan Fox, Cha Eun-woo, Kim Ji-won). Chỉ tên và giới tính là thật; thêm dòng Nghề, nghề, sở thích, điểm nổi bật là hư cấu vui. Có dòng ghi rõ trên thẻ. Kết quả ghép đôi viết thành lời bốc thăm của trò chơi, không gán câu nói cho nghệ sĩ.
 

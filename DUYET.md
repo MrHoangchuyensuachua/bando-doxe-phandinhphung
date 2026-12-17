@@ -33,6 +33,7 @@ Xem bản nháp: https://raw.githack.com/MrHoangchuyensuachua/bando-doxe-phandin
 - 2026-12-17 11:19 · Hoàng: lớp Đường cấm, đường đóng (OpenStreetMap, TomTom chờ key) (5bf1093)
 - 2026-12-17 13:38 · Hoàng: link thư mời ngắn (5a54630)
 - 2026-12-17 13:44 · Hoàng: 54 nghệ sĩ cho chế độ Một mình, nghề và sở thích hư cấu (e35f454)
+- 2026-12-17 14:10 · Hoàng: Hẹn hò có thư đồng ý gửi lại qua link, thống nhất danh xưng (5939c4b)
 
 ## Duyệt
 
