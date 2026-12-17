@@ -1,6 +1,9 @@
 # Trạng thái sửa bản đồ
 
-Trạng thái: TRỐNG
+Trạng thái: ĐANG SỬA
+Người sửa: Hoàng
+Bắt đầu: 2026-12-17 11:25
+Đang sửa phần: Lớp đường cấm, đường đóng (bản nháp)
 
 <!--
 Khi bắt đầu sửa, thay khối trên bằng:
