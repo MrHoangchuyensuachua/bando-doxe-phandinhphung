@@ -36,6 +36,7 @@ Xem bản nháp: https://raw.githack.com/MrHoangchuyensuachua/bando-doxe-phandin
 - 2026-12-17 14:10 · Hoàng: Hẹn hò có thư đồng ý gửi lại qua link, thống nhất danh xưng (5939c4b)
 - 2026-12-17 14:35 · Kniusocute: máy tính – hàng nút đáy căn thẳng ở mọi cỡ màn, Chú giải không nhảy lên trên nữa
 - 2026-12-17 14:58 · Hoàng: rà lỗi và độ lag 3 vòng – nhẹ hơn khi phóng/kéo, sửa 6 lỗi (e81af21)
+- 2026-12-17 15:40 · Kniusocute: Được đỗ / Cấm đỗ – làm nổi tuyến/khu vực được chọn, làm mờ phần còn lại; bảng Cấm đỗ gọn lại, gộp theo loại quy định, đồng bộ hai chiều với bản đồ
 
 ## Duyệt
 

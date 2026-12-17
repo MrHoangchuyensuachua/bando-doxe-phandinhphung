@@ -27,6 +27,51 @@ button{cursor:pointer}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- Bảng Cấm đỗ / Được đỗ: gọn, nhóm theo quy định, làm nổi mục được chọn ---------- */
+.csrch{padding:2px 16px 10px}
+.csrch input{width:100%;height:38px;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;background:var(--hover);color:var(--ink);font:inherit;font-size:13.5px;padding:0 12px 0 34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%239aa0a6'%3E%3Cpath d='M10 2a8 8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:10px center;background-size:16px}
+.csrch input:focus{outline:2px solid rgba(var(--acc-rgb),.5);outline-offset:-1px}
+.fbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 16px 10px;padding:7px 8px 7px 12px;border-radius:10px;background:rgba(242,153,0,.1);border:1px solid rgba(242,153,0,.35);font-size:12.5px;color:var(--ink)}
+.fbar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fbar button{flex:none;border:0;background:none;color:var(--mute);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:2px 4px}
+#camList{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
+.cg{border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden;transition:border-color .2s}
+.cg.on{border-color:rgba(242,153,0,.55)}
+.cgh{display:flex;align-items:center;gap:10px;width:100%;padding:10px 10px 10px 12px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.cgh:hover{background:var(--hover)}
+.cgi{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent)}
+.cgi svg{width:17px;height:17px;fill:var(--c)}
+.cgt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.cgt b{font-size:13.5px;font-weight:600;line-height:1.3}
+.cgt b i{font-style:normal;font-size:11px;font-weight:600;color:#c26a00;background:rgba(242,153,0,.14);border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}
+.cgt small{font-size:12px;color:var(--mute);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cg.open .cgt small{white-space:normal}
+.cgv{flex:none;width:20px;height:20px;color:var(--mute);transition:transform .2s}.cgv svg{width:20px;height:20px;fill:currentColor}
+.cg.open .cgv{transform:rotate(180deg)}
+.cg.more .cgh{padding-left:14px}
+.cgb{padding:0 12px 12px;border-top:1px solid var(--line)}
+.cwin{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 4px}
+.cwin span{font-size:12px;font-weight:600;color:#b45f06;background:rgba(242,153,0,.14);border-radius:8px;padding:4px 9px;font-variant-numeric:tabular-nums}
+html[data-theme=dark] .cwin span,html[data-theme=dark] .cgt b i{color:#f8c46a}
+.ci{margin-top:8px}
+.ci+.ci{border-top:1px dashed var(--line);padding-top:8px}
+.cih{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:4px 0;color:var(--ink);font:inherit;font-size:13px;font-weight:600;text-align:left;cursor:pointer}
+.cih[aria-pressed=true],.clk[aria-pressed=true]{color:#c26a00}
+.cpin{width:8px;height:8px;flex:none;border-radius:50%;border:2px solid #f29900}
+.cdl{margin:2px 0 0;display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:5px;font-size:12.5px;line-height:1.4}
+.cdl dt{color:var(--mute);white-space:nowrap}
+.cdl dd{margin:0;color:var(--ink);min-width:0}
+.cdl dd.cnote{grid-column:1 / -1;color:var(--mute);font-size:11.5px;font-style:italic}
+.cdl a{color:var(--acc-ink);font-weight:600;text-decoration:none}.cdl a:hover{text-decoration:underline}
+.cmu{color:var(--mute);font-size:12px}
+.clk{border:0;background:none;padding:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.crs{display:flex;flex-wrap:wrap;gap:5px}
+.crs button{border:1px solid var(--line);background:var(--hover);color:var(--ink);border-radius:8px;padding:3px 8px;font:inherit;font-size:12px;cursor:pointer}
+.crs button em{font-style:normal;color:var(--mute);font-size:11px}
+.crs button[aria-pressed=true]{border-color:#f29900;background:rgba(242,153,0,.16)}
+.cnote{color:var(--mute);font-size:11.5px;padding-top:8px}
+#pbody .row[aria-current=true]{background:rgba(var(--acc-rgb),.12);box-shadow:inset 3px 0 0 var(--acc)}
 </style>
 </head>
 <body>
@@ -748,15 +793,16 @@ function slotRect(p,k,s,extra){const r=L.polygon(rect(p.pts[k],dirAt(p,k)),Objec
 function drawSlots(){slotL.clearLayers();
  if(NEAR&&VIEW==='dd'){const tp=new Set(NEAR.top.map(x=>x.s));NEAR.inside.forEach(({s,st})=>slotRect(s.p,s.k,st,tp.has(s)?{color:'#202124',weight:2}:null).addTo(slotL));(NEAR.gr||[]).forEach((x,n)=>L.marker(x.c,{icon:L.divIcon({className:'',iconSize:[0,0],html:`<div class="nb">${n+1}</div>`}),interactive:false,zIndexOffset:900}).addTo(slotL));return}
  if(!LINEV.includes(VIEW)||map.getZoom()<17.5)return;const bb=map.getBounds().pad(.15);
- P.forEach(p=>{if(!p.pts.some(c=>bb.contains(c)))return;const s=stat(p);p.pts.forEach((c,k)=>{if(bb.contains(c))slotRect(p,k,s).addTo(slotL)})})}
+ P.forEach(p=>{if(!p.pts.some(c=>bb.contains(c)))return;const s=stat(p),f=focTag(p,s),ex=f==='F'?{color:'#ffb703',weight:2.4}:f==='D'?{fillOpacity:.14,opacity:.25}:f==='M'?{fillOpacity:.3,opacity:.4}:null;p.pts.forEach((c,k)=>{if(bb.contains(c))slotRect(p,k,s,ex).addTo(slotL)})})}
 function syncLines(){const on=LINEV.includes(VIEW);[casL,pieceL].forEach(g=>on?g.addTo(map):g.remove());if(on&&paint.dirty)paint(1);segL.remove();VIEW==='cam'?grp.rule.addTo(map):grp.rule.remove()}
-function paint(noSlots){paint.dirty=!map.hasLayer(pieceL);if(!paint.dirty){const w=lineW();P.forEach((p,i)=>{const c=COL[stat(p)],k=c+'|'+w;if(lines[i]._pk===k)return;lines[i]._pk=k;lines[i].setStyle({color:c,weight:w,opacity:w?1:0});cas[i].setStyle({weight:w?w+3:0,opacity:w?.9:0})})}if(!noSlots)drawSlots()}
+function paint(noSlots){paint.dirty=!map.hasLayer(pieceL);if(!paint.dirty){const w=lineW();const FF=[];P.forEach((p,i)=>{const s=stat(p),c=COL[s],f=focTag(p,s),k=c+'|'+w+'|'+f;if(f==='F')FF.push(i);if(lines[i]._pk===k)return;lines[i]._pk=k;
+  const lo=f==='D'?.13:f==='M'?.28:1,co=f==='D'?.06:f==='M'?.2:.9;lines[i].setStyle({color:c,weight:w?(f==='F'?w+2:w):0,opacity:w?lo:0});cas[i].setStyle({weight:w?(f==='F'?w+7:w+3):0,opacity:w?(f==='F'?1:co):0})});FF.forEach(i=>{cas[i].bringToFront();lines[i].bringToFront()})}if(!noSlots)drawSlots()}
 let mvT=null;map.on('zoomend',()=>{syncLbl();paint(1)});map.on('moveend',()=>{clearTimeout(mvT);mvT=setTimeout(drawSlots,60)});
 const sideTx=(sg,sd)=>sd===1?`bên phải (hướng ${sg.frm} → ${sg.to})`:sd===-1?`bên trái (hướng ${sg.frm} → ${sg.to})`:'cả 2 bên';
 function svDesc(sg,v){if(!v)return'Chưa kiểm tra';if(v.st==='ok')return'Được đỗ (đã kiểm tra)';if(v.st==='ban')return'Cấm đỗ '+sideTx(sg,v.side||0);return'Cấm '+v.win.map(([a,b])=>hm(a)+'–'+hm(b)).join(', ')+' – '+sideTx(sg,v.side||0)}
 const SVC={none:'#9aa0a6',ok:'#188038',ban:'#d93025',bantime:'#f29900'};
 let curSeg=null;
-function openSeg(sg,ll,p,k){curSeg=sg;const v=surv(sg.id),loc=!!SURVL[sg.id];
+function openSeg(sg,ll,p,k){curSeg=sg;if(p&&typeof onPiecePick==='function')onPiecePick(p);const v=surv(sg.id),loc=!!SURVL[sg.id];
  let h=`<div class="mu">Đoạn số</div><h3 style="display:flex;gap:8px;align-items:center"><span class="sgn" style="border-color:${SVC[svState(sg.id)]}">${sg.id}</span>${esc(sg.road)}</h3><div>Từ <b>${esc(sg.frm)}</b> → <b>${esc(sg.to)}</b></div><div class="mu">${fmt(sg.len)} m · tính ${sg.ns===2?'2 bên':'1 bên (lề phải)'} · ${fmt(sg.slots)} ô đỗ lý thuyết</div>`;
  h+=`<div style="margin-top:8px"><span class="badge" style="background:${SVC[svState(sg.id)]}">${esc(svDesc(sg,v))}</span>${loc?' <span class="mu">· ghi trên máy này, chưa gửi</span>':v?' <span class="mu">· đã cập nhật vào bản đồ</span>':''}</div>`;
  if(sg.base==='small'&&!v)h+=`<div class="mu" style="margin-top:6px">Đường nhỏ chưa có tên trên bản đồ. Chỉ tính 1 bên và trừ 40% cho cổng nhà. Nếu đường chỉ đủ 1 làn xe thì theo luật không được đỗ – hãy kiểm tra và ghi kết quả.</div>`;
@@ -832,7 +878,7 @@ const DOT=(bg)=>L.divIcon({className:'',iconSize:[14,14],iconAnchor:[7,7],html:`
 function drawDest(){grp.dest.clearLayers();MK.dest=[];const big=map.getZoom()>=14.75;DEST.forEach((d,i)=>{const ct=CATS[d.cat];const show=VIEW!=='dd'||((DCAT==='all'||DCAT===d.cat)&&(DTIER==='all'||DTIER===(d.tier||'none')));const lite=isMobile()&&map.getZoom()<15.5&&i!==DESTI&&d.tier!=='nhieu'&&!(VIEW==='dd'&&DCAT!=='all');const m=L.marker(d.c,{icon:big?PIN(ct[1],ct[2],d.loc!==undefined):DOT(ct[1]),zIndexOffset:i===DESTI?1000:0}).on('click',()=>showDest(i));tip(m,d.n,(d.rc?rvTxt(d)+' · ':'')+ct[0]+(d.k&&d.k!==ct[0]?' · '+d.k:''),big);MK.dest.push(m);if(show&&!lite)m.addTo(grp.dest)})}
 drawDest();map.on('zoomend',()=>{const b=map.getZoom()>=14.75,l=map.getZoom()<15.5;if(b!==drawDest._b||l!==drawDest._l){drawDest._b=b;drawDest._l=l;drawDest()}});drawDest._l=map.getZoom()<15.5;drawDest._b=map.getZoom()>=14.75;
 D.open.forEach(o=>L.polygon(dec(o.g),{color:C_OPEN,weight:1.5,dashArray:'4 4',fillColor:C_OPEN,fillOpacity:.14}).bindPopup(openPop(o)).addTo(grp.open));
-D.rules.filter(r=>r.zone).forEach(r=>L.circle([r.zone[0],r.zone[1]],{radius:r.zone[2],color:'#f29900',weight:1.5,dashArray:'5 5',fillColor:'#f29900',fillOpacity:.06,interactive:false}).addTo(grp.rule));
+window.RZ={};D.rules.filter(r=>r.zone).forEach(r=>{window.RZ[r.id]=L.circle([r.zone[0],r.zone[1]],{radius:r.zone[2],color:'#f29900',weight:1.5,dashArray:'5 5',fillColor:'#f29900',fillOpacity:.06,interactive:false}).addTo(grp.rule)});
 L.marker(D.X.ngo392,{icon:PIN(C_BAN,'ban',true),title:'Ngõ 392 Phan Đình Phùng'}).bindPopup(`<h3>${esc(RULE.R6.title)}</h3><div>${esc(RULE.R6.detail)}</div><div class="mu">Vị trí ngõ gần đúng. <a href="${esc(RULE.R6.url)}" target="_blank" rel="noopener">Nguồn</a></div>`).addTo(grp.rule);
 const fly=(c,z=17.5)=>map.flyTo(c,z,{duration:.8,easeLinearity:.2});
 const flyB=b=>map.flyToBounds(b,{duration:.8,maxZoom:19,paddingTopLeft:[isMobile()?20:440,90],paddingBottomRight:[40,isMobile()?window.innerHeight*.45:100]});
@@ -871,10 +917,70 @@ const head=(t,s)=>$('phead').innerHTML=`<h2>${t}</h2>${s?`<p>${s}</p>`:''}`;
 function roadRow(o,mode){const tot=o.allow+o.free+o.small+o.ban+o.bantime+o.check;const v=mode==='ok'?o.allow+o.free:mode==='free'?o.free:o.check;const c=mode==='ok'?(o.allow?COL.allow:COL.free):mode==='free'?COL.free:COL.check;
  return `<button class="row" data-road="${esc(o.n)}">${ico('road',c)}<div class="tx"><div class="t"><span>${esc(o.n)}</span><em>${fmt(v)} ô</em></div><div class="bar">${['allow','free','small','bantime','ban','check'].map(k=>o[k]?`<i style="width:${o[k]/tot*100}%;background:${COL[k]}"></i>`:'').join('')}</div></div></button>`}
 const info=(k,bg,t,s,em,data)=>`<${data?'button':'div'} class="row" ${data||''}>${ico(k,bg)}<div class="tx"><div class="t"><span>${t}</span>${em?`<em>${em}</em>`:''}</div>${s?`<div class="s">${s}</div>`:''}</div></${data?'button':'div'}>`;
+/* ---------- 17/12 · Kniusocute: làm nổi cung đường / quy định được chọn (Được đỗ, Cấm đỗ) ----------
+   FOC = null | {k:'road',v:tên đường} | {k:'rule',v:mã quy định} | {k:'rroad',v:mã quy định,r:tên đường}.
+   Có FOC: đoạn được chọn đậm + viền trắng, các đoạn khác mờ hẳn. Không có FOC: ở Cấm đỗ chỉ các đoạn cấm/kiểm tra
+   hiện rõ, ở Được đỗ chỉ các đoạn đỗ được hiện rõ – phần còn lại mờ để bản đồ đỡ rối. */
+var FOC=null,FOCV=null;/* var + function: paint() gọi trước khi tới đoạn này khi mở trang */
+function focIn(p){return !FOC?false:FOC.k==='road'?p.road===FOC.v:FOC.k==='rule'?p.rids.includes(FOC.v):(p.rids.includes(FOC.v)&&p.road===FOC.r)}
+function focRel(p,s){return VIEW==='cam'?(s==='ban'||s==='bantime'||s==='check'):VIEW==='duoc'?(s==='allow'||s==='free'):true}
+function focTag(p,s){if(FOC)return focIn(p)?'F':'D';return focRel(p,s)?'N':'M'}
+/* vòng tròn phạm vi theo mã quy định: window.RZ (tạo ở chỗ vẽ lớp quy định) */
+function focZones(){Object.entries(window.RZ||{}).forEach(([id,c])=>{const on=FOC&&FOC.v===id,dim=FOC&&!on;c.setStyle({weight:on?2.5:1.5,opacity:dim?.25:1,fillOpacity:on?.14:dim?.02:.06})})}
+function setFoc(f,go){FOC=f;FOCV=VIEW;paint();focZones();
+ if(f&&go&&isMobile()&&panel.classList.contains('full')){panel.classList.remove('full');document.body.classList.remove('sheetfull')}/* điện thoại: hạ bảng xuống nửa màn để thấy đoạn được chọn */
+ if(f&&go){const pts=P.filter(focIn).flatMap(p=>p.pts);const r=RULE[f.v];
+  if(pts.length)flyB(L.latLngBounds(pts.concat(f.k==='rule'&&r&&r.zone?[[r.zone[0],r.zone[1]]]:[])).pad(f.k==='rule'&&r&&r.zone?.15:.05));
+  else if(f.k==='rule'&&r&&r.zone)fly([r.zone[0],r.zone[1]],17);
+  else if(f.k==='rule'&&f.v==='R6'&&D.X.ngo392)fly(D.X.ngo392,18)}}
+/* Cấm đỗ: tách sẵn tên quy định / nơi áp dụng / phạm vi / biển báo từ chính tiêu đề và mô tả trong dữ liệu (không thêm thông tin mới) */
+const RUI={
+ R1:{t:'Cấm đỗ giờ cao điểm',loc:'Nút CMT8 – Hoàng Ngân – Xuân Hòa – Xương Rồng',scope:'Các tuyến đường theo hướng vào nút giao'},
+ R2:{t:'Cấm đỗ giờ cao điểm',loc:'Nút CMT8 – Phan Đình Phùng',scope:'Các tuyến theo hướng vào nút giao',note:'Văn bản gốc bị cắt ở phần giờ; trang này áp dụng cùng khung giờ với nút CMT8 – Hoàng Ngân (cần đối chiếu biển thực tế).'},
+ R3:{t:'Cấm dừng và đỗ theo giờ',loc:'Đường Ga Thái Nguyên',sign:'P.130 “Cấm dừng xe và đỗ xe” kèm S.508b',note:'Điều chỉnh từ biển P.131a sang P.130.'},
+ R4:{t:'Cấm đỗ cả ngày',loc:'Đường Bến Tượng (cầu Bến Tượng → đường Đội Cấn)',sign:'“Cấm đỗ xe”',scope:'Bên phải theo hướng từ Đồng Bẩm sang Trưng Vương',note:'Biển “Cấm dừng xe và đỗ xe” được điều chỉnh thành “Cấm đỗ xe”.'},
+ R5:{t:'Cấm dừng và đỗ cả ngày',loc:'Đường Phan Đình Phùng (TT Kiểm định chất lượng xây dựng → nút Thống Nhất)',sign:'Cấm dừng, đỗ',scope:'Theo hướng từ Phan Đình Phùng ra Thống Nhất',note:'Vị trí TT Kiểm định không có toạ độ công khai; đoạn ~300 m trên bản đồ là ước lượng.'},
+ R6:{t:'Cấm đỗ cả ngày',loc:'Ngõ 392 đường Phan Đình Phùng (đến phố Nguyễn Đình Chiểu)',sign:'P.131a “Cấm đỗ xe”'},
+ L1:{t:'Cấm đỗ trên cầu',loc:'Cầu Bến Tượng, cầu Huống và các cầu khác',scope:'Luật TTATGT đường bộ 2024, Điều 18'}};
+const rui=r=>RUI[r.id]||{t:r.title,loc:'',scope:r.detail};
+let CAMX=new Set(),CAMQ='',CAMOPEN=null;
+function camGroups(){const m=new Map();D.rules.forEach(r=>{const u=rui(r),k=u.t+'|'+JSON.stringify(r.win||0);if(!m.has(k))m.set(k,{k,t:u.t,kind:r.kind,win:r.win,items:[]});m.get(k).items.push(r)});return[...m.values()]}
+const camRoads=id=>{const m=new Map();P.forEach(p=>{if(p.rids.includes(id))m.set(p.road,(m.get(p.road)||0)+p.pts.length)});return[...m.entries()].sort((a,b)=>b[1]-a[1])};
+const ICB='<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM4 12a8 8 0 0 1 12.9-6.3L5.7 16.9A8 8 0 0 1 4 12zm8 8a8 8 0 0 1-4.9-1.7L18.3 7.1A8 8 0 0 1 12 20z"/></svg>';
+const ICC='<svg viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg>';
+function camItem(r,multi){const u=rui(r),rr=camRoads(r.id),sel=FOC&&FOC.v===r.id;let h=`<div class="ci${sel?' on':''}" data-rid="${r.id}">`;
+ if(multi)h+=`<button type="button" class="cih" data-cpick="${r.id}" aria-pressed="${sel&&FOC.k==='rule'}"><span class="cpin"></span><span>${esc(u.loc)}</span></button>`;
+ h+=`<dl class="cdl">`;
+ if(!multi)h+=`<dt>Khu vực áp dụng</dt><dd><button type="button" class="clk" data-cpick="${r.id}" aria-pressed="${sel&&FOC.k==='rule'}">${esc(u.loc)}</button>${r.zone?`<span class="cmu"> · bán kính ${fmt(r.zone[2])} m</span>`:''}</dd>`;
+ else if(r.zone)h+=`<dt>Phạm vi</dt><dd>Bán kính ${fmt(r.zone[2])} m quanh nút giao</dd>`;
+ if(u.scope)h+=`<dt>Hướng / căn cứ</dt><dd>${esc(u.scope)}</dd>`;
+ if(u.sign)h+=`<dt>Biển báo</dt><dd>${esc(u.sign)}</dd>`;
+ if(rr.length)h+=`<dt>Đoạn trên bản đồ</dt><dd class="crs">${rr.map(([n,c])=>`<button type="button" data-crr="${r.id}" data-road="${esc(n)}" aria-pressed="${!!(FOC&&FOC.k==='rroad'&&FOC.v===r.id&&FOC.r===n)}">${esc(n)} <em>${fmt(c)} ô</em></button>`).join('')}</dd>`;
+ h+=`<dt>Văn bản nguồn</dt><dd>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener" title="${esc(r.src)}">Xem văn bản nguồn ↗</a><span class="cmu"> · ${esc(r.src)}</span>`:esc(r.src)}</dd>`;
+ if(u.note)h+=`<dd class="cnote">${esc(u.note)}</dd>`;
+ return h+'</dl></div>'}
+function camList(){const q=CAMQ.trim().toLowerCase();let h='';
+ camGroups().forEach(g=>{const its=g.items.filter(r=>!q||[rui(r).t,rui(r).loc,r.title,r.detail,...camRoads(r.id).map(x=>x[0])].join(' ').toLowerCase().includes(q));if(!its.length)return;
+  const open=CAMX.has(g.k)||!!q,multi=its.length>1,col=g.kind==='ban'?COL.ban:COL.bantime,n=its.reduce((a,r)=>a+camRoads(r.id).length,0);
+  const sub=multi?its.map(r=>rui(r).loc).join(' · '):rui(its[0]).loc;
+  h+=`<section class="cg${open?' open':''}${its.some(r=>FOC&&FOC.v===r.id)?' on':''}"><button type="button" class="cgh" data-cg="${esc(g.k)}" aria-expanded="${open}"><span class="cgi" style="--c:${col}">${ICB}</span><span class="cgt"><b>${esc(g.t)}${multi?` <i>${its.length} khu vực</i>`:n>1?` <i>${n} tuyến</i>`:''}</b><small>${esc(sub)}</small></span><span class="cgv">${ICC}</span></button>`;
+  if(open){h+=`<div class="cgb"><div class="cwin">${g.win?g.win.map(([a,b])=>`<span>${hm(a)} – ${hm(b)}</span>`).join(''):'<span>Cả ngày</span>'}</div>`+its.map(r=>camItem(r,multi)).join('')+`</div>`}
+  h+='</section>'});
+ const ck=byRoad().filter(o=>o.check>0);
+ if(!q||ck.some(o=>o.n.toLowerCase().includes(q))){const op=CAMX.has('_more')||!!q;h+=`<section class="cg more${op?' open':''}"><button type="button" class="cgh" data-cg="_more" aria-expanded="${op}"><span class="cgt"><b>Thông tin khác</b><small>Trục chính cần kiểm tra biển · cấm theo sự kiện</small></span><span class="cgv">${ICC}</span></button>`+
+  (op?`<div class="cgb"><div class="cmu" style="padding:2px 2px 6px">Trục chính – kiểm tra biển tại chỗ</div>${ck.filter(o=>!q||o.n.toLowerCase().includes(q)).map(o=>roadRow(o,'chk')).join('')}<div class="cnote">Tạm cấm theo sự kiện (lễ hội, Festival Trà…) quanh Quảng trường Võ Nguyên Giáp không có lịch cố định – xem thông báo của Công an tỉnh.</div></div>`:'')+'</section>'}
+ return h||'<div class="cmu" style="padding:16px 4px">Không tìm thấy quy định nào khớp.</div>'}
+const focBar=()=>{if(!FOC)return'';const t=FOC.k==='road'?FOC.v:FOC.k==='rule'?rui(RULE[FOC.v]).loc||RULE[FOC.v].title:FOC.r;return `<div class="fbar"><span>Đang xem: <b>${esc(t)}</b></span><button type="button" data-unfoc>Bỏ chọn ✕</button></div>`};
+function camHTML(){return `<div class="csrch"><input id="camQ" type="search" placeholder="Tìm tuyến đường hoặc khu vực…" value="${esc(CAMQ)}" aria-label="Tìm quy định cấm đỗ"></div>${focBar()}<div id="camList">${camList()}</div>`}
+/* chạm một đoạn trên bản đồ → chọn quy định của nó trong bảng trái (và ngược lại) */
+function onPiecePick(p){if(VIEW==='cam'&&p.rids.length){const id=p.rids[0],g=camGroups().find(g=>g.items.some(r=>r.id===id));if(g)CAMX.add(g.k);setFoc({k:'rule',v:id});render();openPanel&&openPanel();setTimeout(()=>{const el=document.querySelector(`#pbody .ci[data-rid="${id}"]`);el&&el.scrollIntoView({block:'nearest',behavior:'smooth'})},60)}
+ else if(VIEW==='duoc'){setFoc({k:'road',v:p.road});render();setTimeout(()=>{const el=document.querySelector(`#pbody .row[data-road="${CSS.escape(p.road)}"]`);el&&el.scrollIntoView({block:'nearest',behavior:'smooth'})},60)}}
+
 function render(){
  if(SELB){document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===VIEW));blkBox();return}
  document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===VIEW));
  if(VIEW==='hh'){if(window.DATING)window.DATING.render();else head('Hẹn hò ♡','Đang tải…');return}
+ if(FOC&&FOCV!==VIEW){FOC=null;paint();focZones()}
  const c=cnt(),R=byRoad();let h='';
  /* 16/12: bỏ bảng tổng số chỗ đỗ; bảng trái chỉ dùng khi chọn đường hoặc địa điểm */
  if(VIEW==='tong'){head('Bảng thông tin','Chọn một tuyến đường hoặc địa điểm trên bản đồ để xem số chỗ đỗ');h=''}
@@ -885,9 +991,8 @@ function render(){
   <div class="flt">${[['all','Đường có tên'],['none','Chưa kiểm tra'],['done','Đã kiểm tra'],['small','Đường nhỏ chưa tên']].map(([k,v])=>`<button data-f="${k}" aria-pressed="${KSF===k}">${v}</button>`).join('')}</div>`;
   let last='';LS.filter(sg=>KSF==='all'||KSF==='small'||(KSF==='none')===(svState(sg.id)==='none')).forEach(sg=>{if(sg.road!==last){h+=`<div class="rd">${esc(sg.road)}</div>`;last=sg.road}const st=svState(sg.id);
    h+=`<button class="row" data-seg="${sg.id}"><span class="seg-n" style="border-color:${SVC[st]}">${sg.id}</span><div class="tx"><div class="t"><span>${esc(sg.frm)} → ${esc(sg.to)}</span>${st!=='none'?`<span class="pill" style="background:${SVC[st]}">${st==='ok'?'Được đỗ':st==='ban'?'Cấm':'Cấm giờ'}</span>`:''}</div><div class="s">${fmt(sg.len)} m · ${sg.ns===2?'2 bên':'1 bên'} · ${fmt(sg.slots)} ô${SURVL[sg.id]?' · <b style="color:#0b5cad">chưa gửi</b>':''}</div></div></button>`});}
- if(VIEW==='duoc'){head(`Được đỗ lúc ${hm(T)}`,'Xanh lá: có căn cứ công bố · Xanh ngọc: chưa có quy định riêng');h=R.filter(o=>o.allow+o.free>0).sort((a,b)=>(b.allow+b.free)-(a.allow+a.free)).map(o=>roadRow(o,'ok')).join('')}
- if(VIEW==='cam'){head('Đoạn cấm đỗ','Theo văn bản, báo chí địa phương và luật chung');h=D.rules.map(r=>info('ban',r.kind==='ban'?COL.ban:COL.bantime,esc(r.title),(r.win?'<b>'+r.win.map(([a,b])=>hm(a)+'–'+hm(b)).join(', ')+'</b> · ':'<b>Cả ngày</b> · ')+esc(r.detail)+(r.url?` · <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.src)}</a>`:' · '+esc(r.src)),'',r.zone?`data-go="${r.zone[0]},${r.zone[1]},16.5"`:'')).join('')+
-  `<div class="sec">Trục chính – kiểm tra biển tại chỗ</div>`+R.filter(o=>o.check>0).map(o=>roadRow(o,'chk')).join('')+`<div class="note">Tạm cấm theo sự kiện (lễ hội, Festival Trà…) quanh Quảng trường Võ Nguyên Giáp không có lịch cố định – xem thông báo của Công an tỉnh.</div>`}
+ if(VIEW==='duoc'){head(`Được đỗ lúc ${hm(T)}`,'Xanh lá: có căn cứ công bố · Xanh ngọc: chưa có quy định riêng');h=focBar()+R.filter(o=>o.allow+o.free>0).sort((a,b)=>(b.allow+b.free)-(a.allow+a.free)).map(o=>roadRow(o,'ok').replace('class="row"',`class="row"${FOC&&FOC.k==='road'&&FOC.v===o.n?' aria-current="true"':''}`)).join('')}
+ if(VIEW==='cam'){head('Đoạn cấm đỗ','Các khu vực đang có quy định cấm đỗ');h=camHTML()}
  if(VIEW==='bai'){head('Bãi đỗ & điểm trông giữ','Chưa có biểu giá ô tô công khai trực tuyến – hỏi giá tại chỗ');h=LOTS.map((l,i)=>info('P',l.k==='free'?C_FREE:C_LOT,esc(l.n),esc(l.fee),l.k==='free'?'Miễn phí':'Thu phí',`data-lot="${i}"`)).join('')+`<div class="sec">Chưa định vị được</div>`+LOTS_UNPLACED.map(x=>info('P','#9aa0a6','',esc(x))).join('')}
  if(VIEW==='trong'){head('Chưa có quy định riêng','Đỗ theo luật chung (Luật TTATGT đường bộ 2024, Điều 18)');h=R.filter(o=>o.free>0).sort((a,b)=>b.free-a.free).map(o=>roadRow(o,'free')).join('')+`<div class="sec">Khu đất trống trên bản đồ</div>`+D.open.map((o,i)=>info('area',C_OPEN,esc(openTitle(o)),fmt(o.area)+' m² · không phải bãi chính thức','≈'+fmt(o.slots)+' xe',`data-open="${i}"`)).join('')+`<div class="sec">Đã đề xuất làm bãi đỗ</div>`+PLANNED.map(x=>info('P','#9aa0a6','',esc(x.n))).join('')}
  if(VIEW==='nl'){head('Cây xăng & trạm sạc','Giá Petrolimex vùng 1 từ '+FUEL_PRICE.eff);h=`<table class="r"><tr><th>Mặt hàng</th><th>đ/lít</th></tr>${FUEL_PRICE.rows.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${fmt(b)}</td></tr>`).join('')}</table><div class="note">Kỳ điều chỉnh tiếp theo ${FUEL_PRICE.next}.</div><div class="sec">Cây xăng</div>`+FUEL.map((f,i)=>info('fuel',C_FUEL,esc(f.n),esc(f.a)+' · '+esc(f.acc),'',`data-fuel="${i}"`)).join('')+FUEL_UNPLACED.map(x=>info('fuel','#9aa0a6','',esc(x)+' – chưa định vị')).join('')+
@@ -903,6 +1008,15 @@ function render(){
   [...new Map(D.rules.filter(r=>r.url).map(r=>[r.url,r.src])).entries()].concat([['https://baothainguyen.vn/xa-hoi/202501/thieu-cho-do-o-to-chuyen-khong-nho-70103f4','Báo Thái Nguyên – 23 tuyến phố được đỗ lòng đường'],['https://thainguyen.gov.vn/tin-hoat-dong-cua-don-vi/phuong-phan-dinh-phung-trien-khai-ke-vach-son-bo-tri-loi-di-bo-va-vi-tri-do-xe-tren-cac-tuyen-pho-chinh-272405','Cổng TTĐT tỉnh – kẻ vạch vị trí đỗ xe (6/2026)'],['https://baolaocai.vn/gia-xang-dau-hom-nay-612-dau-the-gioi-giam-xang-e5-con-17840-donglit-post916234.html','Bảng giá Petrolimex từ 3/12/2026'],['https://evcs.vn/tram-sac-vinfast-vincom-plaza-thai-nguyen-ham-b1-c.tng0005.html','EVCS – trạm sạc Vincom Plaza'],['https://news.tuoitre.vn/vietnam-moves-to-standardize-ev-charging-infrastructure-103260729122701001.htm','Tuổi Trẻ News – giá sạc V-Green'],['https://www.openstreetmap.org/relation/19428379','OpenStreetMap – ranh giới phường']]).map(([u,s])=>info('road','#5f6368',`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(s)}</a>`,'')).join('')}
  $('pbody').innerHTML=h;
  if(VIEW==='dd'&&DESTI!==null)destBox()}
+/* Được đỗ / Cấm đỗ: chọn để làm nổi trên bản đồ */
+$('pbody').addEventListener('click',e=>{const t=e.target;
+ if(t.closest('[data-unfoc]')){setFoc(null);render();return}
+ const g=t.closest('[data-cg]');if(g){const k=g.dataset.cg;CAMX.has(k)?CAMX.delete(k):CAMX.add(k);render();return}
+ const cp=t.closest('[data-cpick]');if(cp){const id=cp.dataset.cpick;setFoc(FOC&&FOC.k==='rule'&&FOC.v===id?null:{k:'rule',v:id},true);render();return}
+ const cr=t.closest('[data-crr]');if(cr){const id=cr.dataset.crr,n=cr.dataset.road;setFoc(FOC&&FOC.k==='rroad'&&FOC.v===id&&FOC.r===n?null:{k:'rroad',v:id,r:n},true);render();return}
+ const rw=t.closest('button.row[data-road]');if(rw&&(VIEW==='duoc'||VIEW==='cam')){const n=rw.dataset.road;setTimeout(()=>{setFoc({k:'road',v:n});render()},0)}});
+$('pbody').addEventListener('input',e=>{if(e.target.id!=='camQ')return;CAMQ=e.target.value;const l=$('camList');if(l)l.innerHTML=camList()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FOC&&(VIEW==='cam'||VIEW==='duoc')&&!document.querySelector('.leaflet-popup')){setFoc(null);render()}});
 $('pbody').addEventListener('click',e=>{if(e.target.closest('#ddBack')){DESTI=null;grp.ring.clearLayers();NEAR=null;drawSlots();drawDest();render();return}const f=e.target.closest('[data-f]');if(f){KSF=f.dataset.f;render();return}
  const ct=e.target.closest('[data-cat]');if(ct){DCAT=ct.dataset.cat;render();drawDest();return}const tr=e.target.closest('[data-tier]');if(tr){DTIER=tr.dataset.tier;render();drawDest();return}if(e.target.closest('#addPoi')){startAdd();return}const dp=e.target.closest('#delPoi');if(dp){POIL.splice(+dp.dataset.j,1);savePoi();DESTI=null;grp.ring.clearLayers();buildDest();drawDest();render();return}
  if(e.target.closest('#cpBtn')){copyRes();return}if(e.target.closest('#csvBtn')){csv();return}
@@ -2583,6 +2697,7 @@ if(active())enter();readHash();
  html body .baseld[hidden]{display:none!important}
  html body .tripexit{left:auto!important;right:var(--gap)!important;transform:none!important;height:32px!important;font-size:12.5px!important;z-index:640!important}
  html body #jsBar{left:auto!important;right:var(--gap)!important;height:32px;z-index:640!important}
+ html body.sheetfull #tChip{opacity:0;pointer-events:none}
  html body.tpanel .baseld,html body.tpanel .tripexit,html body.tpanel #jsBar{opacity:0;pointer-events:none}
  html body .toast,html body.sheetoff .toast{top:calc(var(--topR) + 40px)!important;bottom:auto!important;max-width:calc(100% - 2*var(--gap));text-align:center;z-index:1700!important}
  html body.sheetfull .toast{top:auto!important;bottom:calc(var(--nav) + 16px)!important}

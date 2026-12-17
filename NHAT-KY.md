@@ -9,6 +9,11 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-17 15:40 · Kniusocute
+- [Bản nháp] Được đỗ: bấm một tuyến trong danh sách (hoặc chạm trên bản đồ) thì tuyến đó đậm lên, có viền sáng, các tuyến khác mờ hẳn; dòng đó trong danh sách được tô và có thanh "Đang xem … · Bỏ chọn". Khi chưa chọn, các đoạn không đỗ được đã mờ sẵn cho đỡ rối.
+- Cấm đỗ: bảng trái làm lại gọn – ô tìm "Tìm tuyến đường hoặc khu vực…", các quy định gộp theo loại (Cấm đỗ giờ cao điểm · 2 khu vực, Cấm đỗ cả ngày…), đóng lại chỉ còn tên và nơi áp dụng; mở ra mới thấy giờ cấm dạng ô (06:30 – 08:00), phạm vi, biển báo, các đoạn đường trên bản đồ và "Xem văn bản nguồn". Không thêm thông tin mới, chỉ sắp lại từ dữ liệu sẵn có.
+- Bấm một khu vực hoặc một đoạn đường trong bảng thì bản đồ làm nổi đúng chỗ đó (vòng phạm vi đậm lên, các chỗ khác mờ); chạm một đoạn cấm trên bản đồ thì bảng tự mở đúng quy định của nó. Trục chính cần kiểm tra và ghi chú sự kiện chuyển vào mục "Thông tin khác".
+
 ## 2026-12-17 14:58 · Hoàng
 - [Bản nháp] Rà lỗi và độ lag 3 vòng.
   - Vòng 1 (tổng thể): bỏ 3.369 đường ẩn dùng để bắt chuột, thay bằng tra lưới; vẽ lại màu đường chỉ khi đổi; gom tính điểm gần theo lưới 400 m. Script khi phóng/kéo giảm khoảng 45%, mở trang nhanh hơn khoảng 150 ms (đo trên trình duyệt không giao diện).
