@@ -9,6 +9,10 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-17 11:19 · Hoàng
+- [Bản nháp] Thêm nút "Đường cấm, đường đóng" ở cột nút bên phải: bật lên thì tô đỏ các đoạn trong phường đang thi công hoặc cấm xe, tô cam các đoạn hạn chế (chỉ xe vào điểm đến, hạn chế theo giờ), theo dữ liệu OpenStreetMap. Bấm vào đoạn để xem lý do.
+- [Bản nháp] Đã nối sẵn nguồn TomTom (đóng đường, đóng làn, công trình đang diễn ra), chờ có API key mới chạy.
+
 ## 2026-12-16 15:20 · Hoàng
 - [Bản nháp] Điểm đến không có ô đỗ lòng đường hay bãi xe nào trong 200 m thì mặc định đỗ xe tại chính điểm đến: nhãn "P đỗ tại quán" trong danh sách, Trợ lý đỗ xe, lịch trình, chi tiết sau khi quay, khung điểm đến và thẻ hành trình ("Tại quán"). Không còn cảnh báo thiếu chỗ đỗ cho các điểm này. Chỗ đỗ ở điểm đón người ấy giữ nguyên.
 
