@@ -9,6 +9,10 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-17 14:35 · Kniusocute
+- [Bản nháp] Máy tính: hàng nút dưới cùng luôn thẳng một hàng ở mọi cỡ màn – nút Vệ tinh bên trái, thanh giờ ở giữa (tự co giãn), Chú giải và cột nút bên phải. "Chú giải" không còn nhảy lên góc trên khi màn hẹp hơn 1400px; màn hẹp thì thu thành nút tròn ⓘ.
+- Bấm Chú giải thì bảng chú giải nổi lên phía trên, không đè thanh giờ. Màn hẹp dưới 1280px ẩn chữ "giờ cao điểm" trên thanh giờ cho đủ chỗ. Điện thoại không đổi.
+
 ## 2026-12-17 14:10 · Hoàng
 - [Bản nháp] Hẹn hò: người nhận bấm Đồng ý xong có nút Gửi thư đồng ý (link ngắn #x=, thêm lời nhắn tuỳ ý); người mời mở link thấy thư trả lời. Thư phản hồi từ bản đồ (vai người nhận) cũng dùng mẫu thư đồng ý thay vì mẫu lời mời.
 - [Bản nháp] Thống nhất danh xưng: câu trong thư theo giọng người viết; nút bấm theo giọng người đọc (tớ–cậu, mình–bạn giữ nguyên; anh–em, em–anh đảo lại). Bỏ các câu dễ nhầm ai đang nói.

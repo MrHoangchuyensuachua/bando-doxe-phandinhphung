@@ -3262,6 +3262,29 @@ if(active())enter();readHash();
  @media (max-width:359px){#bnav button{font-size:10px}#tChip{font-size:12px}}
 }
 @media (min-width:861px),(max-height:500px){#bnav,#moreS,#tChip,#lyrMenu,#lyrBtn{display:none!important}}
+/* ---------- MÁY TÍNH: hàng đáy căn thẳng ở mọi cỡ màn ----------
+   Trước: từ 861 đến 1400px "Chú giải" bị đẩy lên góc phải trên (để thanh giờ khỏi đè), trên 1400px lại nằm dưới
+   → mỗi cỡ màn một kiểu. Nay luôn một hàng đáy, cùng mép dưới 20px:
+   [Vệ tinh] · [thanh giờ – co giãn ở khoảng trống giữa] · [Chú giải] · [cột nút phải].
+   Màn hẹp (<1400px) Chú giải thu thành nút tròn ⓘ, bấm vẫn mở đủ chú giải. */
+@media (min-width:861px) and (min-height:501px){
+ html body .legend{top:auto!important;bottom:20px!important;right:76px!important;left:auto!important}
+ html body .legend summary{height:40px;box-sizing:border-box;padding:0 14px}
+ /* mở chú giải: nội dung nổi lên phía trên, không nở ngang đè thanh giờ */
+ html body .legend{max-width:none!important;overflow:visible}
+ html body .legend .lg{position:absolute;right:0;bottom:calc(100% + 26px);width:250px;box-sizing:border-box;padding:10px 14px!important;border-radius:14px;background:var(--bg);box-shadow:var(--sh2);border:1px solid var(--line)}
+ html body .timebar{bottom:20px!important;left:452px!important;right:200px!important;width:auto!important;min-width:0!important;max-width:620px!important;margin:0 auto!important;transform:none!important}
+ html body.sheetoff .timebar{left:96px!important}
+ html body .timebar input[type=range]{flex:1 1 auto;min-width:72px;width:auto}
+ html body .layers{bottom:20px!important}
+ html body .mapctl{bottom:20px!important}
+}
+@media (min-width:861px) and (max-width:1399px) and (min-height:501px){
+ html body .legend summary{width:40px;padding:0;justify-content:center;font-size:0;gap:0}
+ html body .legend summary svg{width:18px;height:18px}
+ html body .timebar{right:128px!important}
+}
+@media (min-width:861px) and (max-width:1279px) and (min-height:501px){html body .timebar .tag{display:none!important}}
 /* ---------- Nút "Hôm nay chơi gì?" trong bảng Chơi zì · Premium Aurora ----------
    Không có bảng màu riêng: mọi màu lấy từ biến của chế độ đang chọn (--acc, --acc2, --acc-rgb, --acc-ink)
    – Mặc định xanh, Gia đình xanh lá, Bạn bè cam vàng, Hẹn hò hồng (do body.who-fam / who-fri / dating đặt sẵn).
