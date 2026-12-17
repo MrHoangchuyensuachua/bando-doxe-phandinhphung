@@ -9,6 +9,9 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-17 13:44 · Hoàng
+- [Bản nháp] Chế độ Một mình: thay 4 nhân vật bằng 54 nghệ sĩ Việt Nam và nước ngoài (giữ 4 người cũ, sửa tên Megan Fox, Cha Eun-woo, Kim Ji-won). Chỉ tên và giới tính là thật; thêm dòng Nghề, nghề, sở thích, điểm nổi bật là hư cấu vui. Có dòng ghi rõ trên thẻ. Kết quả ghép đôi viết thành lời bốc thăm của trò chơi, không gán câu nói cho nghệ sĩ.
+
 ## 2026-12-17 13:38 · Hoàng
 - [Bản nháp] Link thư mời Hẹn hò ngắn hơn nhiều: thiệp soạn từ mẫu có sẵn giờ chỉ thêm khoảng 24 ký tự sau dấu #, thay vì hơn 500 ký tự. Lời tự viết thì được nén, ngắn hơn khoảng 1/4.
 - [Bản nháp] Link thư mời kiểu cũ vẫn mở được.
