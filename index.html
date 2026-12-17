@@ -125,6 +125,10 @@ table.r tr.hit td{font-weight:700;color:var(--blue)}
 .mapctl{right:12px;bottom:20px;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
 .mbtn{width:40px;height:40px;border-radius:8px;border:0;background:var(--bg);box-shadow:var(--sh);display:grid;place-items:center;color:var(--mute);transition:background .15s}
 .mbtn:hover{background:var(--hover);color:var(--ink)}
+.mbtn[aria-pressed=true]{background:#d93025;color:#fff}
+.clinfo{left:12px;top:112px;max-width:320px;background:var(--bg);color:var(--ink);box-shadow:var(--sh);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.45}
+.clinfo b{font-weight:600}.clinfo .clk{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;color:var(--mute)}.clinfo .clk i{display:inline-block;width:18px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:4px}
+.clinfo .clx{float:right;border:0;background:none;color:var(--mute);font-size:16px;line-height:1;padding:0 0 4px 8px}
 .mbtn svg{width:22px;height:22px;fill:currentColor}
 .zoomgrp{background:var(--bg);border-radius:8px;box-shadow:var(--sh);overflow:hidden;display:flex;flex-direction:column}
 .zoomgrp .mbtn{box-shadow:none;border-radius:0}
@@ -159,10 +163,12 @@ table.r tr.hit td{font-weight:700;color:var(--blue)}
 </div>
 <details class="ui legend" id="lgd"><summary><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"/></svg>Chú giải</summary><div class="lg" id="legend"></div></details>
 <div class="ui mapctl">
+  <button class="mbtn" id="clBtn" aria-label="Đường cấm, đường đóng" title="Đường cấm, đường đóng" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 7h18v6H3zm2 2v2h3.2l2-2zm6.8 0-2 2h3.4l2-2zm6 0-2 2H19V9z"/><path d="M6 13h2v8H6zm10 0h2v8h-2z"/></svg></button>
   <button class="mbtn" id="locBtn" aria-label="Vị trí của tôi"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 3h-2.1A7 7 0 0 0 13 5.1V3h-2v2.1A7 7 0 0 0 5.1 11H3v2h2.1a7 7 0 0 0 5.9 5.9V21h2v-2.1a7 7 0 0 0 5.9-5.9H21v-2zm-9 6a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/></svg></button>
   <div class="zoomgrp"><button class="mbtn" id="zin" aria-label="Phóng to"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg></button><hr><button class="mbtn" id="zout" aria-label="Thu nhỏ"><svg viewBox="0 0 24 24"><path d="M19 13H5v-2h14z"/></svg></button></div>
 </div>
 <div class="ui tilenote" id="tilenote">Đang dùng nền sơ đồ đơn giản vì khung xem này chặn ảnh bản đồ. Mở bản GitHub Pages để xem nền thật.</div>
+<div class="ui clinfo" id="clInfo" hidden></div>
 <div class="ui toast" id="toast"></div>
 <div class="ui baseld" id="baseLd" role="status" hidden></div>
 
@@ -1052,6 +1058,57 @@ let me=null;
 $('locBtn').onclick=()=>{map.locate({setView:false,enableHighAccuracy:true});toast('Đang tìm vị trí của bạn…')};
 map.on('locationfound',e=>{if(me)me.remove();me=L.layerGroup([L.circle(e.latlng,{radius:e.accuracy,color:'#0b5cad',weight:0,fillOpacity:.12}),L.circleMarker(e.latlng,{radius:8,color:'#fff',weight:3,fillColor:'#0b5cad',fillOpacity:1})]).addTo(map);fly(e.latlng,17)});
 map.on('locationerror',()=>toast('Không lấy được vị trí. Hãy cho phép trình duyệt dùng vị trí'));
+/* 17/12: Lớp "Đường cấm, đường đóng".
+   1) OpenStreetMap qua Overpass (không cần key): đường đang thi công, cấm ô tô/cấm xe, chỉ xe vào điểm đến, hạn chế theo giờ.
+   2) TomTom Traffic Incidents (đóng đường, đóng làn, công trình đang diễn ra): cần API key.
+      Dán key vào TOMTOM_KEY. Trang tĩnh công khai nên ai xem mã cũng thấy key:
+      vào TomTom Developer Portal giới hạn key chỉ chạy trên tên miền của bản đồ. */
+const TOMTOM_KEY='';
+const OVP=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+const CLL=L.layerGroup();let clOn=false,clBusy=false,clRes=null;
+const clPip=(la,lo)=>bndPolys.some(P=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[y1,x1]=P[i],[y2,x2]=P[j];if((y1>la)!==(y2>la)&&lo<(x2-x1)*(la-y1)/(y2-y1)+x1)c=!c}return c});
+const clBB=()=>{const b=HOME.pad(.02);return{s:b.getSouth(),w:b.getWest(),n:b.getNorth(),e:b.getEast()}};
+const clFmtD=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'})};
+const CL_V={no:'cấm',private:'đường riêng',destination:'chỉ xe vào điểm đến trong đường',delivery:'chỉ xe giao hàng'};
+const CL_K={access:'mọi phương tiện',vehicle:'mọi xe',motor_vehicle:'xe cơ giới',motorcar:'ô tô'};
+function clWhy(t){const r=[];let hard=false;
+ if(t.highway==='construction'){r.push('Đang thi công, chưa thông xe'+(t.construction?' ('+t.construction+')':''));hard=true}
+ else if(t.construction&&t.construction!=='no'){r.push('Đang sửa, thi công');hard=true}
+ for(const k of ['access','vehicle','motor_vehicle','motorcar']){const v=t[k];if(v&&CL_V[v]){r.push(v==='no'?'Cấm '+CL_K[k]:CL_K[k][0].toUpperCase()+CL_K[k].slice(1)+': '+CL_V[v]);if(v==='no'||v==='private')hard=true}
+  const c=t[k+':conditional'];if(c)r.push('Hạn chế '+CL_K[k]+' theo điều kiện: '+c)}
+ return{r,hard}}
+async function clOSM(){const b=clBB(),bb=`${b.s},${b.w},${b.n},${b.e}`,H='motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|road|primary_link|secondary_link|tertiary_link';
+ const q=`[out:json][timeout:25];(way[highway=construction](${bb});way[highway][construction](${bb});way[highway~"^(${H})$"][~"^(access|vehicle|motor_vehicle|motorcar)$"~"^(no|private|destination|delivery)$"](${bb});way[highway~"^(${H})$"][~"^(access|vehicle|motor_vehicle|motorcar):conditional$"~"."](${bb}););out tags geom;`;
+ let err;for(const u of OVP){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ac.signal});clearTimeout(to);if(!r.ok)throw new Error(r.status);const j=await r.json();
+   const ws=(j.elements||[]).filter(e=>e.geometry&&e.geometry.some(g=>clPip(g.lat,g.lon))).map(e=>({id:e.id,ll:e.geometry.map(g=>[g.lat,g.lon]),t:e.tags||{},...clWhy(e.tags||{})})).filter(w=>w.r.length);
+   return{ws,date:j.osm3s&&j.osm3s.timestamp_osm_base}}catch(e){err=e}}throw err}
+async function clTT(){if(!TOMTOM_KEY)return null;const b=clBB();
+ const f='{incidents{type,geometry{type,coordinates},properties{iconCategory,events{description},startTime,endTime,from,to}}}';
+ const u=`https://api.tomtom.com/traffic/services/5/incidentDetails?key=${encodeURIComponent(TOMTOM_KEY)}&bbox=${b.w},${b.s},${b.e},${b.n}&fields=${encodeURIComponent(f)}&language=vi-VN&categoryFilter=7,8,9&timeValidityFilter=present`;
+ const r=await fetch(u);if(!r.ok)throw new Error(r.status);const j=await r.json();
+ return(j.incidents||[]).map(x=>{const g=x.geometry||{},c=g.type==='Point'?[g.coordinates]:g.coordinates||[];const ll=c.map(p=>[p[1],p[0]]);const p=x.properties||{};
+  return{ll,cat:p.iconCategory,d:(p.events||[]).map(e=>e.description).filter(Boolean).join('; '),from:p.from,to:p.to,st:p.startTime,en:p.endTime}}).filter(x=>x.ll.length&&x.ll.some(q=>clPip(q[0],q[1])))}
+function clDraw(){CLL.clearLayers();if(!clRes)return;const{osm,tt}=clRes;
+ for(const w of osm.ws){const col=w.hard?'#d93025':'#f29900';const pl=L.polyline(w.ll,{color:col,weight:6,opacity:.9,dashArray:'8 6',lineCap:'butt'});
+  pl.bindPopup(`<h3>${esc(w.t.name||'Đoạn đường không tên')}</h3>${w.r.map(x=>`<div>• ${esc(x)}</div>`).join('')}<div style="margin-top:6px;color:var(--mute);font-size:12px">Nguồn: OpenStreetMap${osm.date?', dữ liệu đến '+clFmtD(osm.date):''}. <a href="https://www.openstreetmap.org/way/${w.id}" target="_blank" rel="noopener">Xem trên OSM</a></div>`);CLL.addLayer(pl)}
+ if(tt)for(const x of tt){const col=x.cat===8?'#a50e0e':'#e37400',nm={7:'Đóng làn',8:'Đóng đường',9:'Công trình trên đường'}[x.cat]||'Sự cố';
+  const pop=`<h3>${nm}</h3>${x.d?`<div>${esc(x.d)}</div>`:''}${x.from||x.to?`<div>${esc([x.from,x.to].filter(Boolean).join(' → '))}</div>`:''}${x.en?`<div>Dự kiến đến ${esc(clFmtD(x.en))}</div>`:''}<div style="margin-top:6px;color:var(--mute);font-size:12px">Nguồn: TomTom, đang diễn ra</div>`;
+  CLL.addLayer((x.ll.length>1?L.polyline(x.ll,{color:col,weight:7,opacity:.95}):L.circleMarker(x.ll[0],{radius:8,color:'#fff',weight:2,fillColor:col,fillOpacity:1})).bindPopup(pop))}}
+function clInfo(){const el=$('clInfo');if(!clOn){el.hidden=true;return}el.hidden=false;
+ if(clBusy&&!clRes){el.innerHTML='<b>Đường cấm, đường đóng</b><br>Đang tải dữ liệu…';return}
+ const o=clRes&&clRes.osm,n=o?o.ws.length:0,hd=o?o.ws.filter(w=>w.hard).length:0;
+ const ttTxt=!TOMTOM_KEY?'TomTom: chưa có API key nên chưa xem được đóng đường thời gian thực.':!clRes||clRes.ttErr?'TomTom: chưa tải được'+(clRes&&clRes.ttErr?' ('+esc(clRes.ttErr)+')':'')+'.':`TomTom: ${(clRes.tt||[]).length} sự cố đóng đường hoặc công trình đang diễn ra trong phường.`;
+ el.innerHTML=`<button class="clx" aria-label="Tắt lớp">×</button><b>Đường cấm, đường đóng trong phường</b><br>${o?`OpenStreetMap: ${n} đoạn${n?` (${hd} cấm hoặc đang thi công, ${n-hd} hạn chế)`:', không thấy đoạn nào bị cấm hay đang thi công'}${o.date?', dữ liệu đến '+clFmtD(o.date):''}.`:'OpenStreetMap: chưa tải được, thử lại sau.'}<br>${ttTxt}<div class="clk"><span><i style="color:#d93025"></i>Cấm, thi công</span><span><i style="color:#f29900"></i>Hạn chế</span></div>`;
+ el.querySelector('.clx').onclick=()=>clToggle(false)}
+async function clToggle(on){clOn=on;$('clBtn').setAttribute('aria-pressed',on);if(!on){CLL.remove();clInfo();return}
+ CLL.addTo(map);if(clRes&&Date.now()-clRes.at<36e5){clDraw();clInfo();return}
+ clBusy=true;clInfo();const res={at:Date.now(),osm:null,tt:null,ttErr:null};
+ const[a,b]=await Promise.allSettled([clOSM(),clTT()]);if(a.status==='fulfilled')res.osm=a.value;
+ if(b.status==='fulfilled')res.tt=b.value;else res.ttErr=String(b.reason&&b.reason.message||b.reason);
+ clBusy=false;if(res.osm||res.tt)clRes=res;else clRes=null;if(!clOn)return;
+ if(!res.osm&&!res.tt){clRes={at:0,osm:null,tt:null,ttErr:res.ttErr};clDraw();clInfo();clRes=null;return}
+ clDraw();clInfo();if(res.osm&&res.osm.ws.length){try{map.fitBounds(L.featureGroup(CLL.getLayers()).getBounds(),{maxZoom:17,padding:[40,40]})}catch(e){}}}
+$('clBtn').onclick=()=>clToggle(!clOn);
 /* Esc: đóng vòng quay → popup → bảng bên phải, lần lượt */
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;if(e.target&&e.target.id==='q')return;
  const sm=$('slotM');if(sm&&sm.classList.contains('on')){closeSlot();return}
