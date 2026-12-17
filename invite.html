@@ -189,7 +189,7 @@ const ivB64u=b=>{let s='';for(let k=0;k<b.length;k++)s+=String.fromCharCode(b[k]
 const ivUnb64u=s=>{const r=atob(s.replace(/-/g,'+').replace(/_/g,'/'));const b=new Uint8Array(r.length);for(let k=0;k<r.length;k++)b[k]=r.charCodeAt(k);return b};
 const IV_US='\u001f';
 function ivXenc(c){const f=[IV_TONES.indexOf(c.tone),c.i,c.w,c.a,c.S,c.R,c.rn||'',c.sn||'',c.note||'',c.reply?'r':''];while(f.length>6&&f[f.length-1]==='')f.pop();return ivB64u(new TextEncoder().encode(f.join(IV_US)))}
-function ivXdec(x){const f=new TextDecoder().decode(ivUnb64u(x)).split(IV_US);const tone=IV_TONES[+f[0]]||'romantic',S=f[4]||'mình',R=f[5]||'bạn',rn=f[6]||'',sn=f[7]||'',note=f[8]||'',reply=f[9]==='r';
+function ivXdec(x){const f=new TextDecoder('utf-8',{fatal:true}).decode(ivUnb64u(x)).split(IV_US);/* 17/12: link bị cắt cụt thì báo lỗi, không hiện thiệp sai tên */if(f.length<6||!IV_TONES[+f[0]]||[f[1],f[2],f[3]].some(v=>!/^\d+$/.test(v))||!f[4]||!f[5])throw new Error('bad');const tone=IV_TONES[+f[0]]||'romantic',S=f[4]||'mình',R=f[5]||'bạn',rn=f[6]||'',sn=f[7]||'',note=f[8]||'',reply=f[9]==='r';
  return{msg:ivFill(tone,+f[1]||0,S,R,rn,+f[2]||0,+f[3]||0,note,reply),S,R,rn,sn,tone,reply}}
 async function ivZenc(o){const j=JSON.stringify({m:o.msg,S:o.S,R:o.R,...(o.sn?{sn:o.sn}:{}),...(o.rn?{rn:o.rn}:{}),...(o.reply?{r:1}:{})});
  const st=new Blob([j]).stream().pipeThrough(new CompressionStream('deflate-raw'));return ivB64u(new Uint8Array(await new Response(st).arrayBuffer()))}
