@@ -1072,7 +1072,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search'))sg.classLi
 $('zin').onclick=()=>map.zoomIn(1);$('zout').onclick=()=>map.zoomOut(1);
 let me=null;
 $('locBtn').onclick=()=>{map.locate({setView:false,enableHighAccuracy:true});toast('Đang tìm vị trí của bạn…')};
-map.on('locationfound',e=>{if(me)me.remove();me=L.layerGroup([L.circle(e.latlng,{radius:e.accuracy,color:'#0b5cad',weight:0,fillOpacity:.12}),L.circleMarker(e.latlng,{radius:8,color:'#fff',weight:3,fillColor:'#0b5cad',fillOpacity:1})]).addTo(map);fly(e.latlng,17)});
+map.on('locationfound',e=>{const tw=$('toast');if(tw&&/^Đang tìm vị trí/.test(tw.textContent))tw.classList.remove('on');if(me)me.remove();me=L.layerGroup([L.circle(e.latlng,{radius:e.accuracy,color:'#0b5cad',weight:0,fillOpacity:.12}),L.circleMarker(e.latlng,{radius:8,color:'#fff',weight:3,fillColor:'#0b5cad',fillOpacity:1})]).addTo(map);fly(e.latlng,17)});
 map.on('locationerror',()=>toast('Không lấy được vị trí. Hãy cho phép trình duyệt dùng vị trí'));
 /* 17/12: Lớp "Đường cấm, đường đóng".
    1) OpenStreetMap qua Overpass (không cần key): đường đang thi công, cấm ô tô/cấm xe, chỉ xe vào điểm đến, hạn chế theo giờ.
