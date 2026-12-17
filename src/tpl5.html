@@ -2189,11 +2189,22 @@ const IV_TPL={
  direct:['{call}, {S} nói thẳng nhé: {S} thích nói chuyện với {R} và muốn mời {R} đi hẹn hò. Mình {act} vào {when} được không?',
   '{Sc} muốn mời {R} một buổi hẹn đúng nghĩa: {act} vào {when}, nói chuyện thoải mái, không áp lực gì cả. Nếu {R} cũng muốn thì đồng ý nhé.',
   '{call}, {S} không giỏi nói mấy lời bay bổng, chỉ muốn hỏi: {R} đi {act2} với {S} nhé? {Sc} sẽ rất vui nếu {R} nhận lời.']};
+/* 17/12: thư trả lời ĐỒNG Ý (người nhận gửi lại cho người mời). {S} = người viết thư trả lời tự xưng, {R} = cách gọi người mời. */
+const IV_RTPL={
+ romantic:['{call}, {S} đọc lời mời của {R} mấy lần liền rồi đó 💗 {Sc} đồng ý nha. Hẹn gặp {R}, {S} mong lắm.','{call}, cảm ơn {R} đã rủ {S}. {Sc} đồng ý đi cùng {R} rồi nè, giờ chỉ chờ tới ngày đó thôi 🌷'],
+ funny:['{call}, {S} đã suy nghĩ rất kỹ… trong đúng ba giây 😆 Câu trả lời là: đồng ý! {Rc} nhớ giữ lời làm {S} cười nhé.','Thông báo: lời mời của {R} đã được {S} duyệt ✅ {Sc} đồng ý rồi nha, không đổi ý đâu 😌'],
+ cute:['{call} ơi 🥺 {Sc} đồng ý rồi nè! {Sc} chờ ngày được đi với {R} lắm luôn 💕','{call}, {S} nhận lời rồi nha 🎀 Nhớ đến đúng giờ, {S} đợi {R} đó.'],
+ luxury:['{call}, {S} rất vui khi nhận được lời mời của {R}. {Sc} xin nhận lời và mong tới ngày được gặp {R}.','{call}, cảm ơn {R} đã chuẩn bị thật chu đáo. {Sc} đồng ý và rất mong buổi hẹn này 🥂'],
+ poetic:['{call}, lời mời của {R} như một buổi chiều nắng nhẹ 🌙 {Sc} đồng ý, để mình cùng viết tiếp câu chuyện nhé.','{call}, {S} gật đầu rồi đó 🍂 Hẹn {R} ở cảnh đẹp nhất trong thước phim của mình.'],
+ direct:['{call}, {S} đồng ý. Hẹn gặp {R} nhé.','{call}, {S} nhận lời. {Sc} cũng muốn đi với {R} lâu rồi.']};
+/* Người đọc thư đáp lại thì xưng hô thế nào: cặp ngang hàng (tớ–cậu, mình–bạn…) giữ nguyên; cặp anh–em, chị–em… thì đảo lại. Trả về [tự xưng, gọi người kia]. */
+const IV_PEER=['tớ','mình','tôi','tui','tao'];
+const ivFlip=(S,R)=>IV_PEER.includes((S||'').toLowerCase())?[S,R]:[R,S];
 const IV_WHEN=['một buổi sáng','một buổi trưa','một buổi chiều','một buổi tối'];
 const IV_ACT=[['đi chơi','chơi'],['đi ăn một bữa thật ngon','ăn tối'],['đi cà phê','cà phê'],['đi dạo','chơi']];
 const IV_TONES=['romantic','funny','cute','luxury','poetic','direct'];
 const ivCapS=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
-function ivFill(tone,i,S,R,rn,w,a,note){const set=IV_TPL[tone]||IV_TPL.romantic,t=set[i%set.length],call=rn?rn.trim():ivCapS(R),A=IV_ACT[a]||IV_ACT[0];
+function ivFill(tone,i,S,R,rn,w,a,note,rp){const B=rp?IV_RTPL:IV_TPL,set=B[tone]||B.romantic,t=set[i%set.length],call=rn?rn.trim():ivCapS(R),A=IV_ACT[a]||IV_ACT[0];
  let m=t.replace(/\{call\}/g,call).replace(/\{Sc\}/g,ivCapS(S)).replace(/\{Rc\}/g,ivCapS(R)).replace(/\{S\}/g,S).replace(/\{R\}/g,R).replace(/\{act2\}/g,A[1]).replace(/\{act\}/g,A[0]).replace(/\{when\}/g,IV_WHEN[w]||IV_WHEN[0]);
  if(note&&note.trim())m+='\n\nP.S. '+note.trim();return m}
 /* 17/12: link thư mời ngắn.
@@ -2203,16 +2214,16 @@ function ivFill(tone,i,S,R,rn,w,a,note){const set=IV_TPL[tone]||IV_TPL.romantic,
 const ivB64u=b=>{let s='';for(let k=0;k<b.length;k++)s+=String.fromCharCode(b[k]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const ivUnb64u=s=>{const r=atob(s.replace(/-/g,'+').replace(/_/g,'/'));const b=new Uint8Array(r.length);for(let k=0;k<r.length;k++)b[k]=r.charCodeAt(k);return b};
 const IV_US='\u001f';
-function ivXenc(c){const f=[IV_TONES.indexOf(c.tone),c.i,c.w,c.a,c.S,c.R,c.rn||'',c.sn||'',c.note||''];while(f.length>6&&f[f.length-1]==='')f.pop();return ivB64u(new TextEncoder().encode(f.join(IV_US)))}
-function ivXdec(x){const f=new TextDecoder().decode(ivUnb64u(x)).split(IV_US);const tone=IV_TONES[+f[0]]||'romantic',S=f[4]||'mình',R=f[5]||'bạn',rn=f[6]||'',sn=f[7]||'',note=f[8]||'';
- return{msg:ivFill(tone,+f[1]||0,S,R,rn,+f[2]||0,+f[3]||0,note),S,R,rn,sn,tone}}
-async function ivZenc(o){const j=JSON.stringify({m:o.msg,S:o.S,R:o.R,...(o.sn?{sn:o.sn}:{}),...(o.rn?{rn:o.rn}:{})});
+function ivXenc(c){const f=[IV_TONES.indexOf(c.tone),c.i,c.w,c.a,c.S,c.R,c.rn||'',c.sn||'',c.note||'',c.reply?'r':''];while(f.length>6&&f[f.length-1]==='')f.pop();return ivB64u(new TextEncoder().encode(f.join(IV_US)))}
+function ivXdec(x){const f=new TextDecoder().decode(ivUnb64u(x)).split(IV_US);const tone=IV_TONES[+f[0]]||'romantic',S=f[4]||'mình',R=f[5]||'bạn',rn=f[6]||'',sn=f[7]||'',note=f[8]||'',reply=f[9]==='r';
+ return{msg:ivFill(tone,+f[1]||0,S,R,rn,+f[2]||0,+f[3]||0,note,reply),S,R,rn,sn,tone,reply}}
+async function ivZenc(o){const j=JSON.stringify({m:o.msg,S:o.S,R:o.R,...(o.sn?{sn:o.sn}:{}),...(o.rn?{rn:o.rn}:{}),...(o.reply?{r:1}:{})});
  const st=new Blob([j]).stream().pipeThrough(new CompressionStream('deflate-raw'));return ivB64u(new Uint8Array(await new Response(st).arrayBuffer()))}
-async function ivZdec(z){const st=new Blob([ivUnb64u(z)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));const o=JSON.parse(await new Response(st).text());return{msg:o.m,S:o.S,R:o.R,sn:o.sn||'',rn:o.rn||''}}
+async function ivZdec(z){const st=new Blob([ivUnb64u(z)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));const o=JSON.parse(await new Response(st).text());return{msg:o.m,S:o.S,R:o.R,sn:o.sn||'',rn:o.rn||'',reply:!!o.r}}
 /*IVTPL-END*/
-function ivTemplate(v){const[S,R]=ivPron(v);const c=ivCtx();const set=IV_TPL[v.tone]||IV_TPL.romantic;
- v.code={tone:IV_TPL[v.tone]?v.tone:'romantic',i:v.seed%set.length,w:c.w,a:c.a,S,R,rn:(v.rn||'').trim(),note:(v.note||'').trim()};
- return ivFill(v.code.tone,v.code.i,S,R,v.code.rn,c.w,c.a,v.code.note)}
+function ivTemplate(v){const[S,R]=ivPron(v);const c=ivCtx();const rp=RCV(),B=rp?IV_RTPL:IV_TPL;const set=B[v.tone]||B.romantic;
+ v.code={tone:B[v.tone]?v.tone:'romantic',i:v.seed%set.length,w:c.w,a:c.a,S,R,rn:(v.rn||'').trim(),note:(v.note||'').trim(),reply:rp};
+ return ivFill(v.code.tone,v.code.i,S,R,v.code.rn,c.w,c.a,v.code.note,rp)}
 async function ivApi(body){const r=await fetch(IV_API,{method:'POST',body:JSON.stringify(body)});if(!r.ok)throw new Error('http '+r.status);return r.json()}
 async function ivGenerate(){const v=RT.iv;v.seed=(v.seed||0)+(v.msg?1:0);RT.ivBusy=true;rpShow('invite',ivHTML());const[S,R]=ivPron(v);
  if(IV_API){try{const r=await ivApi({action:'gen',params:{message_tone:v.tone,custom_style:v.custom,self:S,other:R,sender_name:v.sn,recipient_name:v.rn,relationship:v.rel,custom_instruction:v.ins,appointment_context:ivCtx().txt}});
@@ -2225,13 +2236,13 @@ function ivPriv(){const s=apptState();const T=timeline();const R0=RT.planR;const
   B:s.meet==='B'&&DM.B?{n:DM.B.n,c:DM.B.c}:null,C:C?{n:C.n,c:C.c,kind:CAT[C.k][0]}:null,
   stops:T?T.items.filter(x=>x.k==='stop').map(x=>({n:x.v.n,t:x.t%1440})):[],legs,note:RT.iv.mnote.trim()}}
 async function ivConfirm(){const v=RT.iv;const ta=$('ivMsg');if(ta)v.msg=ta.value.trim();if(v.msg.length<2){PDP.toast('Lời mời đang trống');return}
- const[S,R]=ivPron(v);const pub={msg:v.msg,S,R,sn:v.sn.trim(),rn:v.rn.trim(),tone:v.tone,pron:v.pron};
+ const[S,R]=ivPron(v);const pub={msg:v.msg,S,R,sn:v.sn.trim(),rn:v.rn.trim(),tone:v.tone,pron:v.pron,reply:RCV()};
  const base=location.href.split('#')[0].replace(/[^/]*$/,'')+'invite.html';
  if(!IV_API){let frag='';const c=v.code;
-  if(c&&c.S===S&&c.R===R&&c.rn===pub.rn&&ivFill(c.tone,c.i,S,R,c.rn,c.w,c.a,c.note)===v.msg)frag='x='+ivXenc({...c,sn:pub.sn});
+  if(c&&c.S===S&&c.R===R&&c.rn===pub.rn&&!!c.reply===pub.reply&&ivFill(c.tone,c.i,S,R,c.rn,c.w,c.a,c.note,c.reply)===v.msg)frag='x='+ivXenc({...c,sn:pub.sn});
   else{try{if(window.CompressionStream)frag='z='+await ivZenc(pub)}catch(_){}}
   if(!frag)frag='m='+b64e(pub);
-  const url=base+'#'+frag;const L=ivList();L.unshift({id:'s'+Date.now(),url,rn:pub.rn,S,R,created:Date.now(),status:'SIMPLE',simple:1});ivSave(L);RT.ivCur=L[0];RT.ivStep='share';rpShow('invite',ivHTML());return}
+  const url=base+'#'+frag;const L=ivList();L.unshift({id:'s'+Date.now(),url,rn:pub.rn,S,R,created:Date.now(),status:'SIMPLE',simple:1,reply:pub.reply});ivSave(L);RT.ivCur=L[0];RT.ivStep='share';rpShow('invite',ivHTML());return}
  RT.ivBusy=true;rpShow('invite',ivHTML());
  const s=apptState();const end=dtAt(s.date,s.start+s.dur).getTime();
  try{const r=await ivApi({action:'create',pub,priv:ivPriv(),expires_at:end,sender_email:v.email.trim(),appointment_id:(s.date+'|'+DM.plan.stops.map(x=>x.id).join(',')).slice(0,60)});
@@ -2239,7 +2250,7 @@ async function ivConfirm(){const v=RT.iv;const ta=$('ivMsg');if(ta)v.msg=ta.valu
   const L=ivList();L.unshift({id:r.invitation_id,owner:r.owner_token,url:base+'#t='+r.token,rn:pub.rn,S,R,created:r.created_at,exp:r.expires_at,status:'PENDING'});ivSave(L);
   RT.ivCur=L[0];RT.ivStep='share';RT.ivBusy=false;rpShow('invite',ivHTML());ivPoll()}
  catch(e){RT.ivBusy=false;rpShow('invite',ivHTML());PDP.toast('Chưa tạo được lời mời – kiểm tra mạng rồi thử lại')}}
-function ivShareText(x){return `${ivCap(x.S||'mình')} có một bất ngờ nhỏ dành cho ${x.R||'bạn'} 💗 Mở thiệp ở đây nhé: ${x.url}`}
+function ivShareText(x){return x.reply?`${ivCap(x.S||'mình')} gửi thư trả lời cho ${x.R||'bạn'} nè 💗 Mở thư ở đây nhé: ${x.url}`:`${ivCap(x.S||'mình')} có một bất ngờ nhỏ dành cho ${x.R||'bạn'} 💗 Mở thiệp ở đây nhé: ${x.url}`}
 async function ivMessenger(x){const text=ivShareText(x);
  try{if(navigator.share){await navigator.share({title:'Có một bất ngờ nhỏ dành cho bạn 💗',text,url:x.url});return}}catch(_){return}
  const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -2260,22 +2271,22 @@ function ivRow(x){return `<div class="iv-row"><div><b>${esc(x.rn||'Người ấy
 function ivHTML(){const v=RT.iv,st=RT.ivStep||'form';const[S,R]=ivPron(v);
  const head=(t,p)=>`<div class="thead"><span class="thic">💌</span><div class="thtx"><h3>${t}</h3><p>${p}</p></div><button class="tclose" data-dm="ivback" aria-label="Quay lại">${svg('x')}</button></div>`;
  const chips=(k,opts)=>`<div class="iv-chips">${opts.map(([val,lab])=>`<button type="button" class="iv-c" data-dm="ivset" data-k="${k}" data-v="${val}" aria-pressed="${v[k]===val}">${lab}</button>`).join('')}</div>`;
- if(st==='share'){const x=RT.ivCur;return head('Gửi lời mời 💗','Gửi link cho người ấy qua Messenger')+`<div class="tbody">
+ if(st==='share'){const x=RT.ivCur;return head(x.reply?'Gửi thư trả lời 💗':'Gửi lời mời 💗','Gửi link cho người ấy qua Messenger')+`<div class="tbody">
   <div class="iv-ok">${x.simple?'💌 Thiệp đã sẵn sàng':'✅ Lời mời đã được tạo'}</div>
-  <section class="tsec"><h4>Link lời mời</h4><div class="dm-share" id="ivUrl">${esc(x.url)}</div>
-  <div class="dm-acts"><button class="dm-btn pri full iv-msgr" data-dm="ivsend" data-id="${x.id}">Gửi lời mời qua Messenger 💗</button><button class="dm-btn" data-dm="ivcopy" data-id="${x.id}">Sao chép link</button><button class="dm-btn" data-dm="ivcopytxt" data-id="${x.id}">Sao chép tin nhắn</button></div>
+  <section class="tsec"><h4>${x.reply?'Link thư trả lời':'Link lời mời'}</h4><div class="dm-share" id="ivUrl">${esc(x.url)}</div>
+  <div class="dm-acts"><button class="dm-btn pri full iv-msgr" data-dm="ivsend" data-id="${x.id}">${x.reply?'Gửi thư trả lời qua Messenger 💗':'Gửi lời mời qua Messenger 💗'}</button><button class="dm-btn" data-dm="ivcopy" data-id="${x.id}">Sao chép link</button><button class="dm-btn" data-dm="ivcopytxt" data-id="${x.id}">Sao chép tin nhắn</button></div>
   <div class="iv-prev-msg">${esc(ivShareText(x))}</div></section>
   <section class="tsec"><h4>Trạng thái</h4><div class="iv-list">${ivRow(ivList().find(z=>z.id===x.id)||x)}</div>
   ${x.simple?`<div class="dm-warn">Chưa kết nối máy chủ lời mời nên đây là <b>thiệp đơn giản</b>: link chỉ chứa lời nhắn (không có ngày giờ, địa điểm). Người ấy bấm Đồng ý sẽ nhắn lại cho bạn; ứng dụng không tự biết người ấy trả lời gì. Bạn gửi giờ hẹn và địa điểm riêng sau.</div>`:`<div class="dm-note">Ngày giờ, địa điểm và đường đi chỉ hiện cho người ấy <b>sau khi bấm Đồng ý</b>. Trạng thái tự cập nhật khi bạn đang mở chế độ Hẹn hò${RT.iv.email?'; bạn cũng nhận email khi người ấy trả lời':''}.</div>`}</section>
   <div class="dm-note">Ứng dụng không tự gửi tin nhắn Messenger thay bạn – nút trên mở khung chia sẻ để bạn chọn người nhận và bấm Gửi.</div></div>
   <div class="tfoot"><button class="tappt" data-dm="ivdone">Xong</button></div>`}
  if(st==='preview'){const ai=v.src==='ai';return head('Xem trước lời mời','Sửa thoải mái trước khi gửi')+`<div class="tbody">
-  <div class="iv-phone"><div class="iv-heart">💗</div><small>A LITTLE SURPRISE FOR YOU</small><b>Hey, ${esc(v.rn||'my favorite person')}!</b><p>${esc(ivCap(S))} có một điều muốn hỏi ${esc(R)}…</p></div>
-  <section class="tsec"><h4 class="tsh"><span>Lời mời ${ai?'<em class="iv-src ai">✨ AI viết</em>':'<em class="iv-src">Mẫu soạn sẵn</em>'}</span><button class="dm-btn sm" data-dm="ivgen" ${RT.ivBusy?'disabled':''}>↺ Viết bản khác</button></h4>
+  <div class="iv-phone"><div class="iv-heart">💗</div><small>${RCV()?'A REPLY FOR YOU':'A LITTLE SURPRISE FOR YOU'}</small><b>Hey, ${esc(v.rn||'my favorite person')}!</b><p>${RCV()?`${esc(ivCap(S))} có thư trả lời cho ${esc(R)} nè…`:`${esc(ivCap(S))} có một điều muốn hỏi ${esc(R)}…`}</p></div>
+  <section class="tsec"><h4 class="tsh"><span>${RCV()?'Thư trả lời':'Lời mời'} ${ai?'<em class="iv-src ai">✨ AI viết</em>':'<em class="iv-src">Mẫu soạn sẵn</em>'}</span><button class="dm-btn sm" data-dm="ivgen" ${RT.ivBusy?'disabled':''}>↺ Viết bản khác</button></h4>
   <textarea class="dm-ip ap-msg" id="ivMsg" rows="8">${esc(v.msg)}</textarea>
   <div class="dm-cm" style="margin-top:6px">Xưng hô: <b>${esc(S)} – ${esc(R)}</b> · Giọng: <b>${(IV_TONE.find(t=>t[0]===v.tone)||IV_TONE[0])[2]}</b> · <button class="tlink iv-l" data-dm="ivedit">Đổi giọng, xưng hô</button></div>
   ${!ai&&(v.tone==='custom'||v.ins.trim())?`<div class="dm-note warn">Chưa bật AI nên chưa viết được theo mô tả riêng – đây là mẫu gần nhất, bạn sửa thêm cho đúng ý nhé.</div>`:''}</section>
-  <section class="tsec"><h4>Người ấy sẽ thấy gì?</h4><div class="dm-cm" style="line-height:1.6">1. Trái tim 3D và lời chào → 2. Lời mời này + câu hỏi “${esc(ivCap(R))} đồng ý đi hẹn hò với ${esc(S)} nha?” → 3. Chỉ khi bấm <b>Đồng ý</b> mới thấy ngày giờ, địa điểm, đường đi và nút Google Calendar.</div></section>
+  <section class="tsec"><h4>Người ấy sẽ thấy gì?</h4><div class="dm-cm" style="line-height:1.6">${RCV()?`1. Trái tim 3D và lời chào → 2. Thư trả lời này, báo là ${esc(S)} đã đồng ý đi hẹn với ${esc(R)}.`:`1. Trái tim 3D và lời chào → 2. Lời mời này + câu hỏi “${esc(ivCap(R))} đồng ý đi hẹn hò với ${esc(S)} nha?” → 3. Chỉ khi bấm <b>Đồng ý</b> mới thấy ngày giờ, địa điểm, đường đi và nút Google Calendar.`}</div></section>
   </div><div class="tfoot"><button class="tspin" data-dm="ivconfirm" ${RT.ivBusy?'disabled':''}>${RT.ivBusy?'Đang tạo…':RCV()?'Gửi thư phản hồi 💗':'Xác nhận lời mời 💗'}</button></div>`}
  const sugg=v.pron==='ai'?`<div class="dm-cm">Gợi ý: <b>${ivPron(v).join(' – ')}</b> · bạn có thể chọn cách khác</div>`:'';
  return head(RCV()?'Viết thư phản hồi':'Cá nhân hoá lời mời',RCV()?'Gửi lại cho người ấy':'Personalize Your Invitation')+`<div class="tbody">
