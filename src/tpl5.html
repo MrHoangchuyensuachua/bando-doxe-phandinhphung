@@ -1141,6 +1141,7 @@ async function clOSM(){const b=clBB(),bb=`${b.s},${b.w},${b.n},${b.e}`,H='motorw
   try{const r=await fetch(u+'?data='+encodeURIComponent(q),{signal:ac.signal});if(!r.ok)throw new Error(r.status);const j=JSON.parse(await r.text());
    if(!Array.isArray(j.elements)||(j.remark&&/error/i.test(j.remark)))throw new Error('bad');return j}finally{clearTimeout(to)}};
  let j=null;try{j=await Promise.any(OVP.map(one))}catch(e){}ctl.forEach(c=>{try{c.abort()}catch(_){}});
+ if(j&&!(new Date(j.osm3s&&j.osm3s.timestamp_osm_base)>=new Date(CL_SNAP.date)))j=null;/* máy chủ dữ liệu cũ hơn bản lưu sẵn thì dùng bản lưu sẵn */
  const snap=!j;if(snap)j={elements:CL_SNAP.els,osm3s:{timestamp_osm_base:CL_SNAP.date}};
  const ws=(j.elements||[]).filter(e=>e.geometry&&e.geometry.some(g=>clPip(g.lat,g.lon))).map(e=>({id:e.id,ll:e.geometry.map(g=>[g.lat,g.lon]),t:e.tags||{},...clWhy(e.tags||{})})).filter(w=>w.r.length);
  return{ws,date:j.osm3s&&j.osm3s.timestamp_osm_base,snap}}
@@ -1160,7 +1161,7 @@ function clInfo(){const el=$('clInfo');if(!clOn){el.hidden=true;return}el.hidden
  if(clBusy&&!clRes){el.innerHTML='<b>Đường cấm, đường đóng</b><br>Đang tải dữ liệu…';return}
  const o=clRes&&clRes.osm,n=o?o.ws.length:0,hd=o?o.ws.filter(w=>w.hard).length:0;
  const ttTxt=!TOMTOM_KEY?'TomTom: chưa có API key nên chưa xem được đóng đường thời gian thực.':!clRes||clRes.ttErr?'TomTom: chưa tải được'+(clRes&&clRes.ttErr?' ('+esc(clRes.ttErr)+')':'')+'.':`TomTom: ${(clRes.tt||[]).length} sự cố đóng đường hoặc công trình đang diễn ra trong phường.`;
- el.innerHTML=`<button class="clx" aria-label="Tắt lớp">×</button><b>Đường cấm, đường đóng trong phường</b><br>${o?`OpenStreetMap${o.snap?' (máy chủ OSM đang lỗi, tạm dùng bản lưu sẵn)':''}: ${n} đoạn${n?` (${hd} cấm hoặc đang thi công, ${n-hd} hạn chế)`:', không thấy đoạn nào bị cấm hay đang thi công'}${o.date?', dữ liệu đến '+clFmtD(o.date):''}.`:'OpenStreetMap: chưa tải được, thử lại sau.'}<br>${ttTxt}<div class="clk"><span><i style="color:#d93025"></i>Cấm, thi công</span><span><i style="color:#f29900"></i>Hạn chế</span></div>`;
+ el.innerHTML=`<button class="clx" aria-label="Tắt lớp">×</button><b>Đường cấm, đường đóng trong phường</b><br>${o?`OpenStreetMap${o.snap?' (bản lưu sẵn)':''}: ${n} đoạn${n?` (${hd} cấm hoặc đang thi công, ${n-hd} hạn chế)`:', không thấy đoạn nào bị cấm hay đang thi công'}${o.date?', dữ liệu đến '+clFmtD(o.date):''}.`:'OpenStreetMap: chưa tải được, thử lại sau.'}<br>${ttTxt}<div class="clk"><span><i style="color:#d93025"></i>Cấm, thi công</span><span><i style="color:#f29900"></i>Hạn chế</span></div>`;
  el.querySelector('.clx').onclick=()=>clToggle(false)}
 async function clToggle(on){clOn=on;$('clBtn').setAttribute('aria-pressed',on);if(!on){CLL.remove();clInfo();return}
  CLL.addTo(map);if(clRes&&Date.now()-clRes.at<36e5){clDraw();clInfo();return}
