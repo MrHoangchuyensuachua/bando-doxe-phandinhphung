@@ -25,6 +25,22 @@ out = (tpl.replace('/*REF*/', ref)
           .replace('/*DATA*/', json.dumps(d, ensure_ascii=False, separators=(',', ':')))
           .replace('/*SURVEY*/', sv)
           .replace('/*TRIP*/', rd(S('trip.js'))))
+# Thiệp mời hẹn hò: địa chỉ máy chủ Apps Script (tools/loi-moi.gs) lấy từ src/loi-moi-api.txt;
+# để trống = "thiệp đơn giản" (không lưu trạng thái). Có thể ghi đè bằng biến môi trường INVITE_API khi chạy thử.
+api = os.environ.get('INVITE_API', rd(S('loi-moi-api.txt')).strip() if os.path.exists(S('loi-moi-api.txt')) else '')
+assert api == '' or api.startswith('https://script.google.com/') or os.environ.get('INVITE_API'), 'loi-moi-api.txt phải là link Web app của Apps Script'
+out = out.replace("'/*INVITE_API*/'", json.dumps(api))
+inv = rd(S('invite.html')).replace("'/*INVITE_API*/'", json.dumps(api))
+# Mẫu lời mời + cách mã hoá link ngắn: chép đúng khối /*IVTPL-START*/…/*IVTPL-END*/ từ tpl5 sang thiệp mời
+_a = tpl.index('/*IVTPL-START*/'); _b = tpl.index('/*IVTPL-END*/') + len('/*IVTPL-END*/')
+inv = inv.replace('/*IVTPL*/', tpl[_a:_b])
+open(R('invite.html'), 'w', encoding='utf-8').write(inv)
+trk = rd(S('track.html')).replace("'/*INVITE_API*/'", json.dumps(api))  # trang người thân xem hành trình
+open(R('track.html'), 'w', encoding='utf-8').write(trk)
+shutil.copy(S('invite-og.jpg'), R('invite-og.jpg'))
+# số phiên bản đang xuất bản (CLAUDE.md mục 1c) – ghi vào trang để biết đang xem bản nào
+ver = rd(R('PHIEN-BAN')).strip() if os.path.exists(R('PHIEN-BAN')) else '1'
+out = out.replace('<head>', f'<head>\n<meta name="pdp-version" content="{ver}">', 1)
 open(R('index.html'), 'w', encoding='utf-8').write(out)
 open(R('survey.json'), 'w', encoding='utf-8').write(sv + '\n')
 shutil.copy(S('venues.json'), R('venues.json'))

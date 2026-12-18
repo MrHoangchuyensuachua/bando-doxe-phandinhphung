@@ -9,6 +9,153 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-18 11:27 · Hoàng
+- [Bản nháp] Làm nổi đoạn đường cấm, hạn chế (lớp Đường cấm, đường đóng): viền trắng và vầng sáng nhấp nháy nhẹ quanh đoạn; cấm/thi công nét đỏ liền, hạn chế nét cam đứt; nét chính vẫn mảnh (5 px). Thêm biển nhỏ ở giữa đoạn (đỏ có vạch trắng = cấm, cam có dấu ! = hạn chế), gộp biển gần nhau, để đoạn ngắn vẫn thấy khi thu nhỏ; bấm biển mở thông tin đoạn.
+
+## 2026-12-18 11:17 · Hoàng
+- [Bản nháp] Sửa nút Đường cấm, đường đóng báo "chưa tải được". Nguyên nhân: các máy chủ dữ liệu OpenStreetMap công cộng (Overpass) đang hỏng hoặc trả dữ liệu cũ. Giờ hỏi song song 4 máy chủ, chờ tối đa 15 giây, máy chủ nào trả dữ liệu mới thì dùng; nếu không có thì dùng bản lưu sẵn lấy từ OpenStreetMap ngày 18/12/2026 (9 đoạn trong phường), 5 phút sau thử tải lại.
+
+## 2026-12-17 15:40 · Kniusocute
+- [Bản nháp] Được đỗ: bấm một tuyến trong danh sách (hoặc chạm trên bản đồ) thì tuyến đó đậm lên, có viền sáng, các tuyến khác mờ hẳn; dòng đó trong danh sách được tô và có thanh "Đang xem … · Bỏ chọn". Khi chưa chọn, các đoạn không đỗ được đã mờ sẵn cho đỡ rối.
+- Cấm đỗ: bảng trái làm lại gọn – ô tìm "Tìm tuyến đường hoặc khu vực…", các quy định gộp theo loại (Cấm đỗ giờ cao điểm · 2 khu vực, Cấm đỗ cả ngày…), đóng lại chỉ còn tên và nơi áp dụng; mở ra mới thấy giờ cấm dạng ô (06:30 – 08:00), phạm vi, biển báo, các đoạn đường trên bản đồ và "Xem văn bản nguồn". Không thêm thông tin mới, chỉ sắp lại từ dữ liệu sẵn có.
+- Bấm một khu vực hoặc một đoạn đường trong bảng thì bản đồ làm nổi đúng chỗ đó (vòng phạm vi đậm lên, các chỗ khác mờ); chạm một đoạn cấm trên bản đồ thì bảng tự mở đúng quy định của nó. Trục chính cần kiểm tra và ghi chú sự kiện chuyển vào mục "Thông tin khác".
+
+## 2026-12-17 14:58 · Hoàng
+- [Bản nháp] Rà lỗi và độ lag 3 vòng.
+  - Vòng 1 (tổng thể): bỏ 3.369 đường ẩn dùng để bắt chuột, thay bằng tra lưới; vẽ lại màu đường chỉ khi đổi; gom tính điểm gần theo lưới 400 m. Script khi phóng/kéo giảm khoảng 45%, mở trang nhanh hơn khoảng 150 ms (đo trên trình duyệt không giao diện).
+  - Vòng 2 (từng chức năng): sửa Đường cấm khi mất mạng bị lỗi, bấm Đường cấm 2 lần khi đang tải, gợi ý tìm kiếm (xếp khớp đầu từ lên trước, xoá ô thì xoá gợi ý), ghim A/B Hẹn hò lấy vị trí từ Chơi zì, link thư mời hỏng giờ báo "Không tìm thấy lời mời"; tắt làm mờ nền khi đang kéo bản đồ.
+  - Vòng 3 (bấm loạn xạ, 7 lượt × 250 thao tác trên máy tính và điện thoại): không lỗi JS, không rò bộ nhớ; sửa thông báo "Đang tìm vị trí" treo sau khi đã tìm thấy.
+  - Chưa sửa: link thư mời bị cắt cụt mà còn đủ trường vẫn hiện thẻ; chưa đo lag trên điện thoại thật.
+
+## 2026-12-17 14:35 · Kniusocute
+- [Bản nháp] Máy tính: hàng nút dưới cùng luôn thẳng một hàng ở mọi cỡ màn – nút Vệ tinh bên trái, thanh giờ ở giữa (tự co giãn), Chú giải và cột nút bên phải. "Chú giải" không còn nhảy lên góc trên khi màn hẹp hơn 1400px; màn hẹp thì thu thành nút tròn ⓘ.
+- Bấm Chú giải thì bảng chú giải nổi lên phía trên, không đè thanh giờ. Màn hẹp dưới 1280px ẩn chữ "giờ cao điểm" trên thanh giờ cho đủ chỗ. Điện thoại không đổi.
+
+## 2026-12-17 14:10 · Hoàng
+- [Bản nháp] Hẹn hò: người nhận bấm Đồng ý xong có nút Gửi thư đồng ý (link ngắn #x=, thêm lời nhắn tuỳ ý); người mời mở link thấy thư trả lời. Thư phản hồi từ bản đồ (vai người nhận) cũng dùng mẫu thư đồng ý thay vì mẫu lời mời.
+- [Bản nháp] Thống nhất danh xưng: câu trong thư theo giọng người viết; nút bấm theo giọng người đọc (tớ–cậu, mình–bạn giữ nguyên; anh–em, em–anh đảo lại). Bỏ các câu dễ nhầm ai đang nói.
+
+## 2026-12-17 13:44 · Hoàng
+- [Bản nháp] Chế độ Một mình: thay 4 nhân vật bằng 54 nghệ sĩ Việt Nam và nước ngoài (giữ 4 người cũ, sửa tên Megan Fox, Cha Eun-woo, Kim Ji-won). Chỉ tên và giới tính là thật; thêm dòng Nghề, nghề, sở thích, điểm nổi bật là hư cấu vui. Có dòng ghi rõ trên thẻ. Kết quả ghép đôi viết thành lời bốc thăm của trò chơi, không gán câu nói cho nghệ sĩ.
+
+## 2026-12-17 13:38 · Hoàng
+- [Bản nháp] Link thư mời Hẹn hò ngắn hơn nhiều: thiệp soạn từ mẫu có sẵn giờ chỉ thêm khoảng 24 ký tự sau dấu #, thay vì hơn 500 ký tự. Lời tự viết thì được nén, ngắn hơn khoảng 1/4.
+- [Bản nháp] Link thư mời kiểu cũ vẫn mở được.
+
+## 2026-12-17 11:19 · Hoàng
+- [Bản nháp] Thêm nút "Đường cấm, đường đóng" ở cột nút bên phải: bật lên thì tô đỏ các đoạn trong phường đang thi công hoặc cấm xe, tô cam các đoạn hạn chế (chỉ xe vào điểm đến, hạn chế theo giờ), theo dữ liệu OpenStreetMap. Bấm vào đoạn để xem lý do.
+- [Bản nháp] Đã nối sẵn nguồn TomTom (đóng đường, đóng làn, công trình đang diễn ra), chờ có API key mới chạy.
+
+## 2026-12-16 15:20 · Hoàng
+- [Bản nháp] Điểm đến không có ô đỗ lòng đường hay bãi xe nào trong 200 m thì mặc định đỗ xe tại chính điểm đến: nhãn "P đỗ tại quán" trong danh sách, Trợ lý đỗ xe, lịch trình, chi tiết sau khi quay, khung điểm đến và thẻ hành trình ("Tại quán"). Không còn cảnh báo thiếu chỗ đỗ cho các điểm này. Chỗ đỗ ở điểm đón người ấy giữ nguyên.
+
+## 2026-12-16 15:15 · Hoàng
+- [Bản nháp] Hôm nay Chơi zì: Điểm xuất phát đưa lên mục 1 (trên Bạn muốn đi đâu); ẩn ô Địa điểm đã lưu (vẫn tự lưu, gõ tìm vẫn hiện); Phạm vi hẹn hò chuyển xuống cuối mục Đi với ai. "Giá mỗi người" đổi thành "Chi phí/người", "Tuỳ" đổi thành "Không giới hạn", thêm ">500k".
+
+## 2026-12-16 14:55 · Hoàng
+- [Bản nháp] Rà soát toàn bộ thao tác: chuyển tab/chế độ/ô tìm kiếm/nút Chơi zì/nút Thoát Hẹn hò giờ dọn sạch chế độ cũ (popup, khung chọn điểm, chế độ chạm bản đồ, ghim chuyến đi). Sửa ghim xuất phát/đón nằm chồng dưới ghim A/B, ghim số 1/2/3 còn lại sau khi người nhận chọn quán, hiệu ứng tim chạy ở mọi tab, nút Chơi zì phát sáng vẽ lại liên tục gây lag.
+
+## 2026-12-16 14:37 · Hoàng
+- [Bản nháp] Thư mời Hẹn hò bên người nhận: quán chỉ hiện khi zoom từ 1000%, trong 1 km quanh chỗ phóng to; A · Người đón bạn / B · Bạn; bảng thư mời gọn, 2 kiểu (thiệp, thư tình) chọn ngẫu nhiên theo link, có lí do rủ đi chơi; sửa được điểm đón hoặc bỏ đón (gặp nhau ở quán); nút "Hãy gợi ý cho tôi" ✦; sau khi chọn quán hỏi "Bạn muốn cùng người ấy làm gì sau đó?" rồi quay tiếp; "Gửi phản hồi tới người ấy" mở bảng tại chỗ (địa điểm, thời gian, tên buổi hẹn, Phản hồi người ấy, Gửi thư phản hồi, Thêm vào Lịch trên điện thoại của bạn).
+
+## 2026-12-16 11:32 · Hoàng
+- [Bản nháp] Link thư mời Hẹn hò rút gọn: phần sau # từ ~320 xuống ~45–60 ký tự (dạng #h=), khung hiện gọn "💌 Thư mời gửi người ấy", link đầy đủ trong "Xem link"; điện thoại chia sẻ với tiêu đề "Thư mời gửi người ấy", máy tính sao chép kèm tiêu đề; link cũ #hq= vẫn mở được (ed2ae49).
+
+## 2026-12-16 10:45 · Hoàng
+- [Bản nháp] Nút nổi "Hôm nay Chơi zì": bỏ dòng chữ nhỏ, mũi tên, ngôi sao, lửa; thêm 2 dấu hỏi vàng viền cam đối xứng 2 bên, lắc lư ngược chiều; giữ vầng sáng nhấp nháy và vị trí (fc29c29)
+
+## 2026-12-16 10:38 · Hoàng
+- [Bản nháp] Nút cuối Hẹn hò: bỏ "Hoặc bạn tự quay luôn"; nút trên "Tạo link jackpot gửi người ấy (để người ấy chọn địa điểm)" nhấp nháy hồng, tim hiện rồi mờ ở 2 góc; nút dưới "Tạo lịch hẹn cho bạn và người ấy" màu tím nổi bật (2d379fa)
+
+## 2026-12-16 10:23 · Hoàng
+- [Bản nháp] Hẹn hò chia 2 bước: người gửi chọn điểm đón, giờ, phong cách món, món mình không ăn được rồi bấm "Tạo link gửi người ấy"; người nhận mở link thấy tóm tắt, chọn món cụ thể (lẩu, nướng…) và món mình không ăn được rồi quay. Kết quả loại món cả 2 không ăn được. Vẫn có nút tự quay luôn. Không đổi dữ liệu địa điểm.
+
+## 2026-12-16 10:05 · Hoàng
+- [Bản nháp] Hôm nay Chơi zì: bấm sang lựa chọn khác ở "Đi với ai?" thì xoá hết điểm đã chọn của lựa chọn trước (điểm xuất phát A, nhà người ấy B, đường A→B, kết quả quay, điểm hẹn trong bảng Hẹn hò) – coi như chọn mới hoàn toàn. Mục 1 và sở thích giữ nguyên.
+
+## 2026-12-16 09:52 · Hoàng
+- [Bản nháp] Hẹn hò: dời mục chọn phạm vi (Quanh điểm xuất phát / Quanh nhà người ấy / Dọc đường A → B / Cả 3 vùng) xuống dưới "3. Điểm xuất phát (A)", đổi tên thành "Phạm vi hẹn hò". Chức năng giữ nguyên.
+
+## 2026-12-16 09:50 · Hoàng
+- [Bản nháp] Dời nút "Hôm nay Chơi zì" xuống thấp hơn và sang phải (khoảng 1/3 chiều cao màn hình).
+- [Bản nháp] Địa điểm chỉ hiện từ mức zoom 1000%, trong bán kính 2 km quanh chỗ phóng to; dưới 1000% ẩn hết (bỏ mốc 400%/500%).
+
+## 2026-12-16 09:45 · Hoàng
+- [Bản nháp] Vầng sáng quanh nút "Hôm nay Chơi zì" sáng và rộng hơn, nhấp nháy liên tục (cả khi máy tắt hiệu ứng động). Vị trí nút giữ như bản 09:00 (phía trên, gần giữa bản đồ).
+
+## 2026-12-16 09:00 · Hoàng
+- [Bản nháp] Bảng Chơi zì có mục "Thời gian đi chơi" trên cùng (ngày, giờ, phút theo nấc 5 phút); chọn xong thì thanh giờ của bản đồ và số chỗ đỗ ước tính đổi theo giờ đó.
+- Nút nổi "Hôm nay Chơi zì" làm theo kiểu nút của Kniusocute tối 15/12 (màu theo "Đi với ai", ánh sáng lướt, lấp lánh, mũi tên), thêm vầng sáng nhấp nháy, giữ lửa; dời lên phía trên gần giữa bản đồ (màn dưới 1180px thì nằm giữa). Chỉ máy tính.
+- Cần quay luôn màu đỏ dù chọn đi với ai; vòng quay kéo dài 3 giây.
+- Địa điểm theo mức zoom: dưới 400% ẩn hết; 400% đến dưới 500% chỉ hiện chấm vị trí trong 2 km quanh chỗ phóng to; từ 500% hiện rõ biểu tượng và tên trong 1,5 km. Thay mốc 150% hôm trước.
+- Tổng quan ẩn hẳn bảng trái (cả mũi tên và chú thích); bấm vào đường hay địa điểm thì bảng mới hiện.
+
+## 2026-12-16 08:25 · Hoàng
+- [Bản nháp] Máy tính: mở web ở mức zoom 100% (bản đồ toàn phường), không hiện địa điểm nào. Thêm ô hiện % zoom cạnh nút +/−; mỗi nấc +/− gấp đôi/giảm nửa, lăn chuột thì nấc nhỏ hơn.
+- Từ 150% trở lên mới hiện địa điểm: trong bán kính 2 km quanh chỗ phóng to (chỗ con trỏ chuột khi lăn, chỗ bấm đúp, hoặc giữa màn) hiện rõ biểu tượng + tên (tên chồng nhau thì ẩn bớt); ngoài 2 km chỉ còn chấm nhỏ bằng 30%. Thu nhỏ dưới 150% thì ẩn lại.
+- Nút nổi "Hôm nay Chơi zì" có lửa, nằm giữa mép phải hơi lệch lên; bỏ "Hôm nay Chơi zì" khỏi thanh trên. Chỉ máy tính; điện thoại giữ thanh dưới của Kniusocute.
+- Bảng số chỗ đỗ bên trái ẩn khi mở web (còn mũi tên), Tổng quan không hiện bảng tổng nữa; chọn đường, địa điểm hay tab khác thì bảng mở như cũ.
+
+## 2026-12-15 23:25 · Kniusocute
+- [Bản nháp] Nút "Hôm nay chơi gì?" trong bảng Chơi zì làm lại cho tinh tế: một viền mảnh, bóng nhỏ, biểu tượng lấp lánh bên trái, mũi tên bên phải; chữ giữ nguyên "Hôm nay chơi gì?" / "Tìm địa điểm phù hợp & quay chọn".
+- Màu nút tự theo "Đi với ai?" đúng màu sẵn có của app (Gia đình xanh lá, Bạn bè cam, Hẹn hò hồng, Một mình xanh dương), đổi màu mượt khi chọn lại.
+- Hiệu ứng nhẹ: vệt sáng mềm lướt chậm trên mặt nút rồi nghỉ, ngôi sao thỉnh thoảng lấp lánh, bấm thì nút lún nhẹ và ánh sáng hội tụ vào giữa lúc bắt đầu quay. Phần đáy chứa nút mỏng hơn, bỏ đường kẻ đậm.
+
+## 2026-12-15 23:20 · Kniusocute
+- [Bản nháp] Điện thoại: bỏ thanh tab ngang trên bản đồ – thanh điều hướng dưới (Tổng quan · Chơi zì · Bãi đỗ · Xăng & sạc · Thêm) là điều hướng duy nhất; nút bộ lọc cạnh ô tìm mở bảng mọi chế độ xem + chú giải, không mất tab nào.
+- Bỏ nút nổi "Hôm nay chơi gì?" khỏi bản đồ. Nút lớn "Hôm nay chơi gì?" (xanh dương kính, viền cyan, ánh sáng chạy quanh, gợn sóng, ánh sáng hội tụ rồi bung khi bắt đầu quay) nay nằm trong bảng Chơi zì, thay nút "Tìm địa điểm phù hợp" – quay, kết quả vẫn như cũ.
+- Giờ xem thu thành chip nhỏ "Thứ 3 · 23:00 ⌄", bấm mới mở bảng chỉnh ngày/giờ/Bây giờ. Kiểu bản đồ + giao diện sáng/tối gom vào nút Lớp; bên phải chỉ còn 2 nút Lớp và Định vị.
+
+## 2026-12-15 22:58 · Kniusocute
+- [Bản nháp] Điện thoại gọn hơn: ô tìm, nút lọc, nút Bản đồ/Vệ tinh/Địa hình, thanh giờ, thanh điều hướng, dòng "Bảng thông tin" và các nút nổi đều nhỏ lại để thấy được nhiều bản đồ hơn.
+- Nút "Hôm nay chơi gì?" đổi màu cực quang (tím → xanh → cyan), có viền sáng chạy quanh khi nút hiện ra và tia lấp lánh khi bấm; đã bỏ hẳn chữ "Mới" ở mọi cỡ màn.
+
+## 2026-12-15 23:05 · Kniusocute
+- [Bản nháp] Điện thoại (đứng dọc): giao diện mới kiểu kính mờ. Ô tìm kiếm có nút bộ lọc vuông bên phải; ngay dưới là 3 nút "Bản đồ · Vệ tinh · Địa hình"; dưới cùng có thanh điều hướng Tổng quan · Chơi zì · Bãi đỗ · Xăng & sạc · Thêm (Thêm gồm Được đỗ, Cấm đỗ, Địa điểm, Khảo sát đoạn, chú giải).
+- Nút "Hôm nay chơi gì?" mới: xanh dương sâu, viền cyan, biểu tượng lấp lánh, bỏ chữ "Mới", gợn sóng khi bấm; luôn nằm giữa, ngay trên bảng thông tin, không đè nút định vị.
+- Bảng thông tin: thu gọn chỉ còn dòng "Bảng thông tin", kéo lên mở nửa màn hoặc gần hết màn, không che thanh điều hướng; nút nổi tự nâng theo bảng, không còn chồng lên nhau ở 320–430 px và máy tính bảng.
+- Sửa Vệ tinh: trước đây mạng chậm hơn 6 giây là app tự chuyển hẳn sang "sơ đồ đơn giản" và nhớ luôn, nên bấm Vệ tinh không hiện ảnh. Nay chọn lại là tải lại ảnh vệ tinh thật (Esri), có chữ "Đang tải…", lỗi thì báo rõ và quay về kiểu trước. Máy tính và điện thoại xoay ngang giữ bố cục cũ.
+
+## 2026-12-15 22:12 · Kniusocute
+- [Bản nháp] Quy tắc mới: mỗi lần cả Hoàng và Kniusocute đồng ý xuất bản là lên một phiên bản mới (1, 2, 3…).
+- Bản web đang chạy được lưu nguyên vào thư mục "kỳ lân tái sinh" trước khi thay bằng bản mới; mỗi bản cũ vẫn mở xem được, có trang mục lục liệt kê tất cả.
+- Bản đang chạy bây giờ tính là phiên bản 1; lần xuất bản tới sẽ là phiên bản 2.
+
+## 2026-12-15 22:00 · Kniusocute
+- [Bản nháp] Hành trình có nút mới "Báo người thân" (Một mình) / "Chia sẻ hành trình" (Gia đình, Bạn bè) / "📤 Báo người thân" (Hẹn hò): gửi link cho người thân qua Zalo, Messenger… để họ xem bạn đi đâu, xuất phát lúc mấy giờ, dự kiến tới và về lúc mấy giờ.
+- Người thân mở link thấy bản đồ đường đi, điểm đến và vị trí của bạn; khi tới nơi bấm "✓ Đã tới nơi an toàn" là họ biết ngay. Có thể dừng chia sẻ bất cứ lúc nào; tự dừng sau 12 giờ.
+- Mặc định giấu vị trí nhà: không hiện điểm xuất phát và không gửi vị trí khi bạn còn trong 300 m quanh đó (bật được nếu muốn).
+- Vị trí cập nhật liên tục chỉ chạy khi đã cài máy chủ Apps Script (cùng máy chủ thiệp mời) và cần giữ trang mở; chưa cài thì link chỉ chứa hành trình + vị trí lúc bấm gửi.
+
+## 2026-12-15 21:26 · Kniusocute
+- [Bản nháp] Hẹn hò → bảng Lịch hẹn có nút mới "💌 Tạo thiệp mời online": chọn giới tính hai người (không bắt buộc), giọng văn (Lãng mạn, Hài hước, Đáng yêu, Sang trọng, Thơ mộng, Chân thành, Tùy chỉnh), cách xưng hô, biệt danh… rồi máy viết sẵn lời mời; sửa thoải mái hoặc bấm "Viết bản khác".
+- Bấm "Xác nhận lời mời" → có link thiệp + nút "Gửi lời mời qua Messenger 💗" (mở khung chia sẻ để tự chọn người gửi, không tự gửi). Người nhận mở link thấy trái tim hồng 3D, đọc lời mời, chọn "Đồng ý 💗" hoặc "Để em suy nghĩ một chút"; chỉ khi Đồng ý mới thấy ngày giờ, chỗ đón, điểm hẹn, quãng đường từng chặng và nút "Thêm vào Google Calendar".
+- Người gửi thấy trạng thái thiệp (Đang chờ / Đã đồng ý / Từ chối / Hết hạn / Đã thu hồi) và có thể thu hồi. Phần này cần cài thêm máy chủ nhỏ trên Google Apps Script (hướng dẫn trong tools/loi-moi.gs); chưa cài thì thiệp chỉ chứa lời nhắn, người nhận đồng ý xong tự nhắn lại.
+
+## 2026-12-15 17:41 · Hoàng
+- [Bản nháp] Màu theo "Đi với ai": Gia đình đổi cả giao diện sang xanh lá, Bạn bè sang cam pha vàng; Hẹn hò và Một mình giữ màu cũ.
+- Hẹn hò: từ khi bấm Hẹn hò, mỗi lần bấm tiếp sẽ có chùm tim hồng bay lên rồi mờ dần (1,2 giây); tắt khi đã hiện hành trình.
+- Một mình: sau khi chọn điểm xuất phát có nút "Nếu buồn khi đi 1 mình, hãy để tôi giúp bạn !" → hiện ngẫu nhiên 1 trong 4 người đề xuất (dữ liệu mẫu, chưa phải người dùng thật) → "Gửi lời mời tới người ấy" → sau 2 giây báo ngẫu nhiên đồng ý/chê; nếu đồng ý thì đặt vị trí người ấy trong bán kính 1 km và chuyển sang Hẹn hò, tới bước chọn món.
+- Thông báo trong issue gọi Kniusocute là "Kniucute" (thẻ @kniuuu giữ nguyên).
+
+
+## 2026-12-15 15:06 · Hoàng
+- [Bản nháp] Sắp lại bố cục cho màn hình nhỏ, không đổi chữ hay dữ liệu nào.
+- Laptop nhỏ (1024–1400 px): thanh chọn giờ nằm gọn giữa bảng trái và nút phóng to, không còn đè "Chú giải"; "Chú giải" chuyển lên góc trên phải; bảng trái dài theo chiều cao màn hình; thanh nút trên cùng gọn hơn, mép bị che có mũi tên mờ và cuộn chuột để kéo ngang.
+- Điện thoại: thanh kéo giờ nằm riêng một hàng rộng hết màn, hiện lại nhãn "giờ cao điểm"; thanh nút trên cùng có mũi tên báo còn nút bên cạnh.
+- Điện thoại xoay ngang: ô tìm kiếm và thanh nút chung một hàng, thanh giờ một dòng, các nút bản đồ xếp ngang nên không còn đè lên nhau.
+
+## 2026-12-15 14:37 · Hoàng
+- [Bản nháp] Sửa lỗi theo báo cáo kiểm thử: đổi tab khi bảng "Hôm nay Chơi zì" đang mở không còn làm mất ghim/kẹt giao diện; rời tab hoặc bấm "Hiện lại mọi địa điểm" là thoát hẳn Hành trình.
+- Thông báo nổi lên trên mọi bảng; bấm "Tìm địa điểm phù hợp" khi chưa chọn điểm xuất phát thì dòng đó báo đỏ. Phím Esc đóng vòng quay, popup đoạn đường, bảng bên phải.
+- Màn Hành trình: số chỗ đỗ trống hiện ngay, không còn danh sách 245 địa điểm dài phía dưới. Trên điện thoại nút nổi tự ẩn khi bảng mở.
+- Tìm kiếm hiểu địa chỉ có số nhà ("12 Hoàng Văn Thụ"); nhãn hẹn hò đổi sang tiếng Việt; thêm biểu tượng trang (favicon).
+
+## 2026-12-15 14:17 · Hoàng
+- [Bản nháp] Bỏ tab "Hẹn hò" ở thanh trên cùng cho đỡ trùng; muốn hẹn hò thì vào "Hôm nay Chơi zì" → Đi với ai? → Hẹn hò như trước.
+- Đổi tên "Hôm nay đi đâu?" thành **"Hôm nay Chơi zì"** (cả nút trên thanh và nút lớn ở dưới).
+- Thêm một ngọn lửa nhỏ bập bùng cạnh tab "Hôm nay Chơi zì" cho nổi bật.
+
 ## 2026-12-15 11:46 · Kniusocute
 - Từ giờ ai sửa bản đồ thì **cả Hoàng và Kniusocute** đều nhận thông báo trên GitHub (trước đây chỉ người còn lại được báo).
 - Quy tắc mới: Hoàng và Kniusocute dùng chung một **bản nháp**, luôn dựng từ bản đang chạy trên web. Claude của hai người chỉ sửa trên bản nháp; xem thử tại https://raw.githack.com/MrHoangchuyensuachua/bando-doxe-phandinhphung/ban-nhap/index.html

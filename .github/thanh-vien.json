@@ -1,5 +1,5 @@
 {
-  "ghi_chu": "Danh sách người cùng sửa. 'ten' là tên gọi trong NHAT-KY.md, 'github' là tài khoản GitHub để nhận thông báo.",
+  "ghi_chu": "Danh sách người cùng sửa. 'ten' là tên gọi trong NHAT-KY.md và DUYET.md, 'goi' là tên hiện trong thông báo (bỏ trống thì dùng 'ten'), 'github' là tài khoản GitHub để nhận thông báo.",
   "thanh_vien": [
     {
       "ten": "Hoàng",
@@ -7,6 +7,7 @@
     },
     {
       "ten": "Kniusocute",
+      "goi": "Kniucute",
       "github": "kniuuu",
       "email": "ldkluu.ba@gmail.com"
     }

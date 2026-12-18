@@ -27,6 +27,9 @@ jobs:
             const web = 'https://' + owner.toLowerCase() + '.github.io/' + repo + '/';
             const preview = 'https://raw.githack.com/' + owner + '/' + repo + '/ban-nhap/index.html';
             const tv = JSON.parse(fs.readFileSync('.github/thanh-vien.json', 'utf8')).thanh_vien;
+            // tên hiện trong thông báo ('goi'), giữ 'ten' để khớp NHAT-KY/DUYET
+            const nm = n => { const m = tv.find(x => x.ten === n); return (m && m.goi) || n; };
+            const both = tv.map(m => m.goi || m.ten).join(' và ');
             const gh = n => { const m = tv.find(x => x.ten === n); return m && m.github ? '@' + m.github : n; };
             // Gắn tên CẢ 2 người: ai sửa thì cả hai đều nhận thông báo (người sửa cũng được báo để biết đã đăng)
             const all = tv.filter(m => m.github).map(m => '@' + m.github).join(' ');
@@ -56,11 +59,11 @@ jobs:
               const pending = /^Bản nháp:\s*CÓ THAY ĐỔI/m.test(d);
               const touched = lines.some(([, s]) => /✅|❌/.test(s));
               if (pending && touched) {
-                const st = lines.map(([n, s]) => '- **' + n + '**: ' + s).join('\n');
+                const st = lines.map(([n, s]) => '- **' + nm(n) + '**: ' + s).join('\n');
                 const key = '<!-- duyet: ' + lines.map(([n, s]) => n + '=' + s).join('|') + ' -->';
                 const ok = lines.every(([, s]) => s.startsWith('✅'));
                 if (!posted(key)) await say(all + ' Trạng thái duyệt **bản nháp**:\n' + st + '\n\n' +
-                  (ok ? '🎉 Cả 2 đã đồng ý – Claude của người duyệt sau sẽ xuất bản lên web.' : 'Cần cả Hoàng và Kniusocute ✅ thì mới xuất bản.') +
+                  (ok ? '🎉 Cả 2 đã đồng ý – Claude của người duyệt sau sẽ xuất bản lên web.' : 'Cần cả ' + both + ' ✅ thì mới xuất bản.') +
                   '\nXem bản nháp: ' + preview + '\n' + key);
               }
             }
@@ -74,6 +77,6 @@ jobs:
             const who = (head.split('·')[1] || '').trim();
             // mục đã đăng lúc còn là bản nháp thì không đăng lại khi xuất bản
             if (posted('<!-- ' + head + ' -->') || posted('<!-- nhap: ' + head + ' -->')) return;
-            await say(all + ' **' + who + '** vừa sửa ' + (draft ? '**bản nháp**' : 'bản đồ') + ':\n\n' + entry.split('\n').slice(1).join('\n') +
-              (draft ? '\n\nXem bản nháp: ' + preview + '\nChưa lên web – cần cả Hoàng và Kniusocute đồng ý.\n<!-- nhap: ' + head + ' -->'
+            await say(all + ' **' + nm(who) + '** vừa sửa ' + (draft ? '**bản nháp**' : 'bản đồ') + ':\n\n' + entry.split('\n').slice(1).join('\n') +
+              (draft ? '\n\nXem bản nháp: ' + preview + '\nChưa lên web – cần cả ' + both + ' đồng ý.\n<!-- nhap: ' + head + ' -->'
                      : '\n\nXem bản mới: ' + web + '\n<!-- ' + head + ' -->'));
