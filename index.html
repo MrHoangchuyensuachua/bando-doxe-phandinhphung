@@ -172,7 +172,11 @@ table.r tr.hit td{font-weight:700;color:var(--blue)}
 .mbtn:hover{background:var(--hover);color:var(--ink)}
 .mbtn[aria-pressed=true]{background:#d93025;color:#fff}
 .clinfo{left:12px;top:112px;max-width:320px;background:var(--bg);color:var(--ink);box-shadow:var(--sh);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.45}
-.clinfo b{font-weight:600}.clinfo .clk{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;color:var(--mute)}.clinfo .clk i{display:inline-block;width:18px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:4px}
+.clinfo b{font-weight:600}.clinfo .clk{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;color:var(--mute)}.clinfo .clk i{display:inline-block;width:20px;height:0;vertical-align:middle;margin-right:5px;border-radius:3px;box-shadow:0 0 0 2px #fff}.clinfo .clk i.h{border-top:4px solid #e0101a}.clinfo .clk i.s{border-top:4px dashed #f57c00}
+.clglow{animation:clpulse 1.6s ease-in-out infinite}@keyframes clpulse{0%,100%{stroke-opacity:.6}50%{stroke-opacity:.15}}
+.clbg{display:flex!important;align-items:center;justify-content:center;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);font:800 13px/1 system-ui,sans-serif;color:#fff;cursor:pointer}
+.clbg.h{background:#e0101a}.clbg.h i{display:block;width:10px;height:3px;background:#fff;border-radius:1px}.clbg.s{background:#f57c00}
+@media (prefers-reduced-motion:reduce){.clglow{animation:none}}
 .clinfo .clx{float:right;border:0;background:none;color:var(--mute);font-size:16px;line-height:1;padding:0 0 4px 8px}
 .mbtn svg{width:22px;height:22px;fill:currentColor}
 .zoomgrp{background:var(--bg);border-radius:8px;box-shadow:var(--sh);overflow:hidden;display:flex;flex-direction:column}
@@ -1226,17 +1230,27 @@ async function clTT(){if(!TOMTOM_KEY)return null;const b=clBB();
  const r=await fetch(u);if(!r.ok)throw new Error(r.status);const j=await r.json();
  return(j.incidents||[]).map(x=>{const g=x.geometry||{},c=g.type==='Point'?[g.coordinates]:g.coordinates||[];const ll=c.map(p=>[p[1],p[0]]);const p=x.properties||{};
   return{ll,cat:p.iconCategory,d:(p.events||[]).map(e=>e.description).filter(Boolean).join('; '),from:p.from,to:p.to,st:p.startTime,en:p.endTime}}).filter(x=>x.ll.length&&x.ll.some(q=>clPip(q[0],q[1])))}
+/* 18/12: làm nổi đoạn cấm/hạn chế: viền trắng + vầng sáng nhấp nháy nhẹ + biển nhỏ ở giữa đoạn (để đoạn ngắn vẫn thấy khi thu nhỏ) */
+const clSvg=L.svg({padding:.5});
+function clLine(ll,hard){const g=L.featureGroup();const o={renderer:clSvg,lineCap:'round',lineJoin:'round',interactive:false};
+ L.polyline(ll,{...o,color:hard?'#ff1a1a':'#ff9800',weight:18,opacity:.55,className:'clglow'}).addTo(g);
+ L.polyline(ll,{...o,color:'#fff',weight:9,opacity:.95}).addTo(g);
+ L.polyline(ll,{...o,interactive:true,color:hard?'#e0101a':'#f57c00',weight:5,opacity:1,dashArray:hard?null:'9 6',lineCap:hard?'round':'butt'}).addTo(g);return g}
+function clBadge(ll,hard,pl){const m=ll[Math.floor((ll.length-1)/2)],n=ll[Math.ceil((ll.length-1)/2)],c=[(m[0]+n[0])/2,(m[1]+n[1])/2];
+ if(CLL.getLayers().some(l=>l._clb&&l._clb.hard===hard&&map.distance(l.getLatLng(),c)<250))return;
+ const mk=L.marker(c,{icon:L.divIcon({className:'clbg '+(hard?'h':'s'),iconSize:[20,20],html:hard?'<i></i>':'!'}),zIndexOffset:950,keyboard:false,title:hard?'Đoạn cấm hoặc đang thi công':'Đoạn hạn chế'});
+ mk._clb={hard};mk.on('click',()=>pl.openPopup(c));CLL.addLayer(mk)}
 function clDraw(){CLL.clearLayers();if(!clRes)return;const{osm,tt}=clRes;
- if(osm)for(const w of osm.ws){const col=w.hard?'#d93025':'#f29900';const pl=L.polyline(w.ll,{color:col,weight:6,opacity:.9,dashArray:'8 6',lineCap:'butt'});
-  pl.bindPopup(`<h3>${esc(w.t.name||'Đoạn đường không tên')}</h3>${w.r.map(x=>`<div>• ${esc(x)}</div>`).join('')}<div style="margin-top:6px;color:var(--mute);font-size:12px">Nguồn: OpenStreetMap${osm.date?', dữ liệu đến '+clFmtD(osm.date):''}. <a href="https://www.openstreetmap.org/way/${w.id}" target="_blank" rel="noopener">Xem trên OSM</a></div>`);CLL.addLayer(pl)}
+ if(osm)for(const w of osm.ws){const pl=clLine(w.ll,w.hard);
+  pl.bindPopup(`<h3>${esc(w.t.name||'Đoạn đường không tên')}</h3>${w.r.map(x=>`<div>• ${esc(x)}</div>`).join('')}<div style="margin-top:6px;color:var(--mute);font-size:12px">Nguồn: OpenStreetMap${osm.date?', dữ liệu đến '+clFmtD(osm.date):''}. <a href="https://www.openstreetmap.org/way/${w.id}" target="_blank" rel="noopener">Xem trên OSM</a></div>`);CLL.addLayer(pl);clBadge(w.ll,w.hard,pl)}
  if(tt)for(const x of tt){const col=x.cat===8?'#a50e0e':'#e37400',nm={7:'Đóng làn',8:'Đóng đường',9:'Công trình trên đường'}[x.cat]||'Sự cố';
   const pop=`<h3>${nm}</h3>${x.d?`<div>${esc(x.d)}</div>`:''}${x.from||x.to?`<div>${esc([x.from,x.to].filter(Boolean).join(' → '))}</div>`:''}${x.en?`<div>Dự kiến đến ${esc(clFmtD(x.en))}</div>`:''}<div style="margin-top:6px;color:var(--mute);font-size:12px">Nguồn: TomTom, đang diễn ra</div>`;
-  CLL.addLayer((x.ll.length>1?L.polyline(x.ll,{color:col,weight:7,opacity:.95}):L.circleMarker(x.ll[0],{radius:8,color:'#fff',weight:2,fillColor:col,fillOpacity:1})).bindPopup(pop))}}
+  if(x.ll.length>1){const pl=clLine(x.ll,x.cat===8).bindPopup(pop);CLL.addLayer(pl);clBadge(x.ll,x.cat===8,pl)}else CLL.addLayer(L.circleMarker(x.ll[0],{radius:8,color:'#fff',weight:2,fillColor:col,fillOpacity:1}).bindPopup(pop))}}
 function clInfo(){const el=$('clInfo');if(!clOn){el.hidden=true;return}el.hidden=false;
  if(clBusy&&!clRes){el.innerHTML='<b>Đường cấm, đường đóng</b><br>Đang tải dữ liệu…';return}
  const o=clRes&&clRes.osm,n=o?o.ws.length:0,hd=o?o.ws.filter(w=>w.hard).length:0;
  const ttTxt=!TOMTOM_KEY?'TomTom: chưa có API key nên chưa xem được đóng đường thời gian thực.':!clRes||clRes.ttErr?'TomTom: chưa tải được'+(clRes&&clRes.ttErr?' ('+esc(clRes.ttErr)+')':'')+'.':`TomTom: ${(clRes.tt||[]).length} sự cố đóng đường hoặc công trình đang diễn ra trong phường.`;
- el.innerHTML=`<button class="clx" aria-label="Tắt lớp">×</button><b>Đường cấm, đường đóng trong phường</b><br>${o?`OpenStreetMap${o.snap?' (bản lưu sẵn)':''}: ${n} đoạn${n?` (${hd} cấm hoặc đang thi công, ${n-hd} hạn chế)`:', không thấy đoạn nào bị cấm hay đang thi công'}${o.date?', dữ liệu đến '+clFmtD(o.date):''}.`:'OpenStreetMap: chưa tải được, thử lại sau.'}<br>${ttTxt}<div class="clk"><span><i style="color:#d93025"></i>Cấm, thi công</span><span><i style="color:#f29900"></i>Hạn chế</span></div>`;
+ el.innerHTML=`<button class="clx" aria-label="Tắt lớp">×</button><b>Đường cấm, đường đóng trong phường</b><br>${o?`OpenStreetMap${o.snap?' (bản lưu sẵn)':''}: ${n} đoạn${n?` (${hd} cấm hoặc đang thi công, ${n-hd} hạn chế)`:', không thấy đoạn nào bị cấm hay đang thi công'}${o.date?', dữ liệu đến '+clFmtD(o.date):''}.`:'OpenStreetMap: chưa tải được, thử lại sau.'}<br>${ttTxt}<div class="clk"><span><i class="h"></i>Cấm, thi công</span><span><i class="s"></i>Hạn chế</span></div>`;
  el.querySelector('.clx').onclick=()=>clToggle(false)}
 async function clToggle(on){clOn=on;$('clBtn').setAttribute('aria-pressed',on);if(!on){CLL.remove();clInfo();return}
  CLL.addTo(map);if(clRes&&Date.now()-clRes.at<36e5){clDraw();clInfo();return}
