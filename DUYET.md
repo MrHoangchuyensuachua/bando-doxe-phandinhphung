@@ -38,6 +38,7 @@ Xem bản nháp: https://raw.githack.com/MrHoangchuyensuachua/bando-doxe-phandin
 - 2026-12-17 14:58 · Hoàng: rà lỗi và độ lag 3 vòng – nhẹ hơn khi phóng/kéo, sửa 6 lỗi (e81af21)
 - 2026-12-17 15:40 · Kniusocute: Được đỗ / Cấm đỗ – làm nổi tuyến/khu vực được chọn, làm mờ phần còn lại; bảng Cấm đỗ gọn lại, gộp theo loại quy định, đồng bộ hai chiều với bản đồ
 - 2026-12-18 11:17 · Hoàng: nút Đường cấm không còn báo lỗi khi máy chủ OSM hỏng, có bản lưu sẵn (96fafad)
+- 2026-12-18 11:27 · Hoàng: làm nổi đoạn đường cấm, hạn chế (viền trắng, vầng sáng, biển giữa đoạn) (480afa6)
 
 ## Duyệt
 

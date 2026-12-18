@@ -9,6 +9,9 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-18 11:27 · Hoàng
+- [Bản nháp] Làm nổi đoạn đường cấm, hạn chế (lớp Đường cấm, đường đóng): viền trắng và vầng sáng nhấp nháy nhẹ quanh đoạn; cấm/thi công nét đỏ liền, hạn chế nét cam đứt; nét chính vẫn mảnh (5 px). Thêm biển nhỏ ở giữa đoạn (đỏ có vạch trắng = cấm, cam có dấu ! = hạn chế), gộp biển gần nhau, để đoạn ngắn vẫn thấy khi thu nhỏ; bấm biển mở thông tin đoạn.
+
 ## 2026-12-18 11:17 · Hoàng
 - [Bản nháp] Sửa nút Đường cấm, đường đóng báo "chưa tải được". Nguyên nhân: các máy chủ dữ liệu OpenStreetMap công cộng (Overpass) đang hỏng hoặc trả dữ liệu cũ. Giờ hỏi song song 4 máy chủ, chờ tối đa 15 giây, máy chủ nào trả dữ liệu mới thì dùng; nếu không có thì dùng bản lưu sẵn lấy từ OpenStreetMap ngày 18/12/2026 (9 đoạn trong phường), 5 phút sau thử tải lại.
 
