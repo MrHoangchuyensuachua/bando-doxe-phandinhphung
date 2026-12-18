@@ -9,6 +9,9 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-18 16:45 · Kniusocute
+- Xuất bản phiên bản 2 lên web (Hoàng và Kniusocute đã đồng ý): Hôm nay Chơi zì + Hẹn hò 2 bước và thư mời, thiệp mời online, chia sẻ hành trình cho người thân, giao diện điện thoại mới (thanh điều hướng dưới, chip giờ, nút Lớp), máy tính căn thẳng hàng nút, Được đỗ / Cấm đỗ làm nổi đoạn được chọn, Đường cấm – đường đóng, sửa Vệ tinh, giảm lag. Bản cũ (phiên bản 1) lưu trong "kỳ lân tái sinh".
+
 ## 2026-12-18 11:27 · Hoàng
 - [Bản nháp] Làm nổi đoạn đường cấm, hạn chế (lớp Đường cấm, đường đóng): viền trắng và vầng sáng nhấp nháy nhẹ quanh đoạn; cấm/thi công nét đỏ liền, hạn chế nét cam đứt; nét chính vẫn mảnh (5 px). Thêm biển nhỏ ở giữa đoạn (đỏ có vạch trắng = cấm, cam có dấu ! = hạn chế), gộp biển gần nhau, để đoạn ngắn vẫn thấy khi thu nhỏ; bấm biển mở thông tin đoạn.
 
