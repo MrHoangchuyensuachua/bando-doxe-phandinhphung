@@ -43,7 +43,7 @@ Xem bản nháp: https://raw.githack.com/MrHoangchuyensuachua/bando-doxe-phandin
 ## Duyệt
 
 - Hoàng: ✅ đồng ý · 2026-12-18 16:13
-- Kniusocute: ⏳ chưa duyệt
+- Kniusocute: ✅ đồng ý · 2026-12-18 16:42
 
 <!--
 Quy tắc (xem CLAUDE.md mục 1b):
