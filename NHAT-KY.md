@@ -9,6 +9,9 @@ Mục mới nhất ở trên cùng. Mỗi lần sửa xong, Claude của ngườ
 
 <!-- MỤC MỚI THÊM NGAY DƯỚI DÒNG NÀY -->
 
+## 2026-12-18 11:17 · Hoàng
+- [Bản nháp] Sửa nút Đường cấm, đường đóng báo "chưa tải được". Nguyên nhân: các máy chủ dữ liệu OpenStreetMap công cộng (Overpass) đang hỏng hoặc trả dữ liệu cũ. Giờ hỏi song song 4 máy chủ, chờ tối đa 15 giây, máy chủ nào trả dữ liệu mới thì dùng; nếu không có thì dùng bản lưu sẵn lấy từ OpenStreetMap ngày 18/12/2026 (9 đoạn trong phường), 5 phút sau thử tải lại.
+
 ## 2026-12-17 15:40 · Kniusocute
 - [Bản nháp] Được đỗ: bấm một tuyến trong danh sách (hoặc chạm trên bản đồ) thì tuyến đó đậm lên, có viền sáng, các tuyến khác mờ hẳn; dòng đó trong danh sách được tô và có thanh "Đang xem … · Bỏ chọn". Khi chưa chọn, các đoạn không đỗ được đã mờ sẵn cho đỡ rối.
 - Cấm đỗ: bảng trái làm lại gọn – ô tìm "Tìm tuyến đường hoặc khu vực…", các quy định gộp theo loại (Cấm đỗ giờ cao điểm · 2 khu vực, Cấm đỗ cả ngày…), đóng lại chỉ còn tên và nơi áp dụng; mở ra mới thấy giờ cấm dạng ô (06:30 – 08:00), phạm vi, biển báo, các đoạn đường trên bản đồ và "Xem văn bản nguồn". Không thêm thông tin mới, chỉ sắp lại từ dữ liệu sẵn có.
